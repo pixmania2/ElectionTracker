@@ -1,0 +1,41 @@
+{
+  "name": "election-tracker",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "build:data": "node scripts/build-data.mjs && node scripts/build-extra.mjs",
+    "fetch:images": "node scripts/fetch-images.mjs"
+  },
+  "dependencies": {
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
+    "fast-xml-parser": "^5.12.1",
+    "motion": "^15.0.3",
+    "next": "16.5.3",
+    "node-html-parser": "^9.0.22",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "server-only": "^0.0.1",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/d3-geo": "^3.1.1",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@types/three": "^0.187.0",
+    "csv-parse": "^7.0.3",
+    "d3-geo": "^3.1.2",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.3",
+    "mapshaper": "^0.8.25",
+    "sharp": "^0.35.6",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5"
+  }
+}

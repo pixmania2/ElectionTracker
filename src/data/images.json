@@ -1,0 +1,306 @@
+{
+  "places": [
+    {
+      "id": "taj",
+      "name": "Taj Mahal",
+      "hi": "ताज महल",
+      "city": "Agra",
+      "src": "/images/places/taj.jpg",
+      "credit": {
+        "artist": "Yann; edited by Jim Carter",
+        "license": "CC BY-SA 4.0",
+        "page": "https://commons.wikimedia.org/wiki/File:Taj_Mahal_(Edited).jpeg"
+      }
+    },
+    {
+      "id": "ghats",
+      "name": "Ghats of Varanasi",
+      "hi": "काशी के घाट",
+      "city": "Varanasi",
+      "src": "/images/places/ghats.jpg",
+      "credit": {
+        "artist": "Ken Wieland",
+        "license": "CC BY-SA 2.0",
+        "page": "https://commons.wikimedia.org/wiki/File:Ahilya_Ghat_by_the_Ganges,_Varanasi.jpg"
+      }
+    },
+    {
+      "id": "imambara",
+      "name": "Bara Imambara",
+      "hi": "बड़ा इमामबाड़ा",
+      "city": "Lucknow",
+      "src": "/images/places/imambara.jpg",
+      "credit": {
+        "artist": "Muhammad Mahdi Karim",
+        "license": "GFDL 1.2",
+        "page": "https://commons.wikimedia.org/wiki/File:Bara_Imambara_Lucknow.jpg"
+      }
+    },
+    {
+      "id": "rammandir",
+      "name": "Ram Mandir",
+      "hi": "राम मंदिर",
+      "city": "Ayodhya",
+      "src": "/images/places/rammandir.jpg",
+      "credit": {
+        "artist": "Prime Minister's Office",
+        "license": "GODL-India",
+        "page": "https://commons.wikimedia.org/wiki/File:Shri_Ram_Janambhoomi_Mandir,_Ayodhya_Dham.jpg"
+      }
+    },
+    {
+      "id": "sangam",
+      "name": "Triveni Sangam",
+      "hi": "त्रिवेणी संगम",
+      "city": "Prayagraj",
+      "src": "/images/places/sangam.jpg",
+      "credit": {
+        "artist": "L1CENSET0K1LL at English Wikipedia",
+        "license": "Public domain",
+        "page": "https://commons.wikimedia.org/wiki/File:NorthIndiaCircuit_250.jpg"
+      }
+    },
+    {
+      "id": "sikri",
+      "name": "Fatehpur Sikri",
+      "hi": "फ़तेहपुर सीकरी",
+      "city": "Agra",
+      "src": "/images/places/sikri.jpg",
+      "credit": {
+        "artist": "Marcin Białek",
+        "license": "CC BY-SA 3.0",
+        "page": "https://commons.wikimedia.org/wiki/File:Fatehput_Sikiri_Buland_Darwaza_gate_2010.jpg"
+      }
+    },
+    {
+      "id": "jhansi",
+      "name": "Jhansi Fort",
+      "hi": "झांसी का किला",
+      "city": "Jhansi",
+      "src": "/images/places/jhansi.jpg",
+      "credit": {
+        "artist": "Ppan279",
+        "license": "CC BY-SA 4.0",
+        "page": "https://commons.wikimedia.org/wiki/File:Jhansi_Fort.jpg"
+      }
+    },
+    {
+      "id": "sarnath",
+      "name": "Dhamek Stupa, Sarnath",
+      "hi": "सारनाथ",
+      "city": "Varanasi",
+      "src": "/images/places/sarnath.jpg",
+      "credit": {
+        "artist": "GONG JIE",
+        "license": "CC BY-SA 3.0",
+        "page": "https://commons.wikimedia.org/wiki/File:Dhamek_Stupa,_Sarnath.jpg"
+      }
+    },
+    {
+      "id": "rumi",
+      "name": "Rumi Darwaza",
+      "hi": "रूमी दरवाज़ा",
+      "city": "Lucknow",
+      "src": "/images/places/rumi.jpg",
+      "credit": {
+        "artist": "Rishabhgpt",
+        "license": "CC BY-SA 4.0",
+        "page": "https://commons.wikimedia.org/wiki/File:Rumi_Darwaza_-_DSC2797-01.jpg"
+      }
+    },
+    {
+      "id": "dudhwa",
+      "name": "Dudhwa National Park",
+      "hi": "दुधवा",
+      "city": "Lakhimpur Kheri",
+      "src": "/images/places/dudhwa.jpg",
+      "credit": {
+        "artist": "Biswarup11",
+        "license": "CC BY-SA 4.0",
+        "page": "https://commons.wikimedia.org/wiki/File:Dudhwa_Tiger.jpg"
+      }
+    }
+  ],
+  "people": [
+    {
+      "id": "yogi",
+      "party": "BJP",
+      "role": "Chief Minister since 2017",
+      "name": "Yogi Adityanath",
+      "src": "/images/people/yogi.jpg",
+      "credit": {
+        "artist": "Prime Minister's Office",
+        "license": "GODL-India",
+        "page": "https://commons.wikimedia.org/wiki/File:Yogi_Adityanath_2026.jpg"
+      }
+    },
+    {
+      "id": "modi",
+      "party": "BJP",
+      "role": "Prime Minister, MP from Varanasi",
+      "name": "Narendra Modi",
+      "src": "/images/people/modi.jpg",
+      "credit": {
+        "artist": "Prime Minister's Office",
+        "license": "GODL-India",
+        "page": "https://commons.wikimedia.org/wiki/File:Narendra_Modi_Portrait_2026.jpg"
+      }
+    },
+    {
+      "id": "keshav",
+      "party": "BJP",
+      "role": "Deputy Chief Minister",
+      "name": "Keshav Prasad Maurya",
+      "src": "/images/people/keshav.jpg",
+      "credit": {
+        "artist": "Ministry of Tourism",
+        "license": "GODL-India",
+        "page": "https://commons.wikimedia.org/wiki/File:Shri_Keshav_Prasad_Maurya,_MP,_Phoolpur_(U.P)_and_Shri_Satyapal_Singh_Saini,_MP,_Sambhal_(U.P)_meeting_the_Minister_of_State_for_Culture_(Independent_Charge),_Tourism_(Independent_Charge)_and_Civil_Aviation_(cropped).jpg"
+      }
+    },
+    {
+      "id": "brajesh",
+      "party": "BJP",
+      "role": "Deputy Chief Minister",
+      "name": "Brajesh Pathak",
+      "src": "/images/people/brajesh.jpg",
+      "credit": {
+        "artist": "Editorratul",
+        "license": "CC BY-SA 4.0",
+        "page": "https://commons.wikimedia.org/wiki/File:Brajesh_Pathak.jpg"
+      }
+    },
+    {
+      "id": "akhilesh",
+      "party": "SP",
+      "role": "SP president, Chief Minister 2012 to 2017",
+      "name": "Akhilesh Yadav",
+      "src": "/images/people/akhilesh.jpg",
+      "credit": {
+        "artist": "Harshv7777",
+        "license": "CC0",
+        "page": "https://commons.wikimedia.org/wiki/File:Shri_Akhilesh_Yadav.png"
+      }
+    },
+    {
+      "id": "mulayam",
+      "party": "SP",
+      "role": "SP founder, three-time Chief Minister (died 2022)",
+      "name": "Mulayam Singh Yadav",
+      "src": "/images/people/mulayam.jpg",
+      "credit": {
+        "artist": "Planning Commission",
+        "license": "GODL-India",
+        "page": "https://commons.wikimedia.org/wiki/File:Uttar_Pradesh_Chief_Minister_Shri.Mulayam_Singh_Yadav,_addressing_at_the_National_Development_Council_52nd_Meeting,_at_Vigyan_Bhawan,_New_Delhi_on_December_9,_2006.jpg"
+      }
+    },
+    {
+      "id": "dimple",
+      "party": "SP",
+      "role": "MP from Mainpuri",
+      "name": "Dimple Yadav",
+      "src": "/images/people/dimple.jpg",
+      "credit": {
+        "artist": "HarshY17",
+        "license": "CC BY 4.0",
+        "page": "https://commons.wikimedia.org/wiki/File:DimpleMP.jpg"
+      }
+    },
+    {
+      "id": "mayawati",
+      "party": "BSP",
+      "role": "BSP president, four-time Chief Minister",
+      "name": "Mayawati",
+      "src": "/images/people/mayawati.jpg",
+      "credit": {
+        "artist": "BSP Supremo Mayawati",
+        "license": "CC BY-SA 2.0",
+        "page": "https://commons.wikimedia.org/wiki/File:Mayawati_in_2016.jpg"
+      }
+    },
+    {
+      "id": "rahul",
+      "party": "INC",
+      "role": "Leader of the Opposition, MP from Rae Bareli",
+      "name": "Rahul Gandhi",
+      "src": "/images/people/rahul.jpg",
+      "credit": {
+        "artist": "Himanshu Arya Khowal",
+        "license": "CC BY 4.0",
+        "page": "https://commons.wikimedia.org/wiki/File:Rahul_Gandhi.png"
+      }
+    },
+    {
+      "id": "priyanka",
+      "party": "INC",
+      "role": "Congress general secretary",
+      "name": "Priyanka Gandhi",
+      "src": "/images/people/priyanka.jpg",
+      "credit": {
+        "artist": "The Times of India",
+        "license": "CC BY 3.0",
+        "page": "https://commons.wikimedia.org/wiki/File:Priyanka_Gandhi_Vadra_(7).jpg"
+      }
+    },
+    {
+      "id": "ajayrai",
+      "party": "INC",
+      "role": "UP Congress president",
+      "name": "Ajay Rai",
+      "src": "/images/people/ajayrai.jpg",
+      "credit": {
+        "artist": "Ajit Anjum",
+        "license": "CC BY 3.0",
+        "page": "https://commons.wikimedia.org/wiki/File:Ajay_Rai_Varanasi.jpg"
+      }
+    },
+    {
+      "id": "jayant",
+      "party": "RLD",
+      "role": "RLD president, Union minister",
+      "name": "Jayant Chaudhary",
+      "src": "/images/people/jayant.jpg",
+      "credit": {
+        "artist": "Ministry of Skill Development and Entrepreneurship",
+        "license": "GODL-India",
+        "page": "https://commons.wikimedia.org/wiki/File:Shri_Jayant_Chaudhary.jpg"
+      }
+    },
+    {
+      "id": "anupriya",
+      "party": "ADAL",
+      "role": "Apna Dal (Soneylal) president, Union minister",
+      "name": "Anupriya Patel",
+      "src": "/images/people/anupriya.jpg",
+      "credit": {
+        "artist": "Prime Minister's Office",
+        "license": "GODL-India",
+        "page": "https://commons.wikimedia.org/wiki/File:The_official_portrait_of_State_Minister_Anupriya_Patel.jpg"
+      }
+    },
+    {
+      "id": "rajbhar",
+      "party": "SBSP",
+      "role": "SBSP president, UP minister",
+      "name": "Om Prakash Rajbhar",
+      "src": "/images/people/rajbhar.jpg",
+      "credit": {
+        "artist": "Sachin96700",
+        "license": "CC0",
+        "page": "https://commons.wikimedia.org/wiki/File:Om_Prakash_Rajbhar.jpg"
+      }
+    },
+    {
+      "id": "chandrashekhar",
+      "name": "Chandrashekhar Azad",
+      "party": "ASPKR",
+      "role": "Azad Samaj Party founder, MP from Nagina",
+      "src": "/images/people/chandrashekhar.jpg",
+      "credit": {
+        "artist": "sansad.in",
+        "license": "GODL-India",
+        "page": "https://commons.wikimedia.org/wiki/File:Chandrashekhar_Azad_(politician).jpg"
+      }
+    }
+  ]
+}

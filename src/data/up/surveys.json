@@ -1,0 +1,46 @@
+{
+  "note": "CSDS-Lokniti post-poll surveys, Uttar Pradesh, as published in The Hindu and tabulated in ISAS Insights 752 (National University of Singapore, July 2024). Per cent of each group voting for each side. Survey estimates, not counts.",
+  "sources": [
+    { "label": "The Hindu, 8 June 2024: CSDS-Lokniti post-poll survey, why the BJP underperformed in U.P.", "url": "https://www.thehindu.com/elections/lok-sabha/csds-lokniti-post-poll-survey-why-the-bjp-underperformed-in-up/article68264434.ece" },
+    { "label": "The Hindu, 2019: post-poll survey, why Uttar Pradesh's mahagathbandhan failed", "url": "https://www.thehindu.com/elections/lok-sabha-2019/post-poll-survey-why-uttar-pradeshs-mahagathbandhan-failed/article27249310.ece" },
+    { "label": "ISAS Insights 752, The BJP debacle in Uttar Pradesh (July 2024)", "url": "https://www.isas.nus.edu.sg/wp-content/uploads/2024/07/ISAS-Insights-752.pdf" }
+  ],
+  "caste": [
+    {
+      "year": 2019,
+      "sides": [
+        { "key": "NDA", "label": "BJP+", "party": "BJP" },
+        { "key": "MGB", "label": "SP-BSP-RLD", "party": "BSP" },
+        { "key": "INC", "label": "Congress", "party": "INC" },
+        { "key": "OTH", "label": "Others", "party": "IND" }
+      ],
+      "groups": [
+        { "group": "Upper castes", "NDA": 83, "MGB": 7, "INC": 6, "OTH": 4 },
+        { "group": "Yadav", "NDA": 23, "MGB": 60, "INC": 5, "OTH": 12 },
+        { "group": "Kurmi-Koeri", "NDA": 80, "MGB": 14, "INC": 5, "OTH": 1 },
+        { "group": "Other OBCs", "NDA": 72, "MGB": 18, "INC": 5, "OTH": 5 },
+        { "group": "Jatav", "NDA": 17, "MGB": 75, "INC": 1, "OTH": 7 },
+        { "group": "Other SCs", "NDA": 48, "MGB": 42, "INC": 7, "OTH": 3 },
+        { "group": "Muslim", "NDA": 8, "MGB": 73, "INC": 14, "OTH": 5 }
+      ]
+    },
+    {
+      "year": 2024,
+      "sides": [
+        { "key": "NDA", "label": "NDA", "party": "BJP" },
+        { "key": "INDIA", "label": "SP-Congress", "party": "SP" },
+        { "key": "BSP", "label": "BSP", "party": "BSP" },
+        { "key": "OTH", "label": "Others", "party": "IND" }
+      ],
+      "groups": [
+        { "group": "Upper castes", "NDA": 79, "INDIA": 16, "BSP": 1, "OTH": 4 },
+        { "group": "Yadav", "NDA": 15, "INDIA": 82, "BSP": 2, "OTH": 2 },
+        { "group": "Kurmi-Koeri", "NDA": 61, "INDIA": 34, "BSP": 2, "OTH": 3 },
+        { "group": "Other OBCs", "NDA": 59, "INDIA": 34, "BSP": 3, "OTH": 4 },
+        { "group": "Jatav", "NDA": 24, "INDIA": 25, "BSP": 44, "OTH": 7 },
+        { "group": "Other SCs", "NDA": 29, "INDIA": 56, "BSP": 15, "OTH": 1 },
+        { "group": "Muslim", "NDA": 2, "INDIA": 92, "BSP": 5, "OTH": 1 }
+      ]
+    }
+  ]
+}
