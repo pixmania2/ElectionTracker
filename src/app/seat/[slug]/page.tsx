@@ -67,7 +67,7 @@ async function SeatContent({ params }: { params: PageProps<"/seat/[slug]">["para
       : `${seat.name} has changed hands ${countFlips(seat.elections)} time${countFlips(seat.elections) === 1 ? "" : "s"} since 2012.`;
 
   return (
-    <div className="space-y-16">
+    <div className="space-y-16" data-place={regionOf(seat.subRegion)?.place ?? "taj"}>
       <Stagger className="grid gap-8 lg:grid-cols-[1fr_340px]">
         <div>
           <Rise>

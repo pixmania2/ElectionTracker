@@ -60,7 +60,7 @@ export default async function NewsPage() {
       {c.polls && c.polls.seats.length > 0 && <Polls seats={c.polls.seats} votes={c.polls.votes} />}
 
       {c.stories.length > 0 && (
-        <section>
+        <section data-place="ghats">
           <Head kicker="Same story, different headlines" title="How the outlets framed it" />
           <div className="grid gap-4 lg:grid-cols-2">
             {c.stories.map((story, i) => (
@@ -71,7 +71,7 @@ export default async function NewsPage() {
       )}
 
       {c.outletParty.length > 0 && (
-        <section>
+        <section data-place="rumi">
           <Head kicker="Who is covering whom" title="Party mentions by outlet" />
           <p className="-mt-3 mb-5 max-w-2xl text-sm text-fog-500">
             Share of each outlet&apos;s election headlines that mention a party or its leaders. It shows where attention goes,
@@ -81,7 +81,7 @@ export default async function NewsPage() {
         </section>
       )}
 
-      <section>
+      <section data-place="sangam">
         <Head kicker="Every headline" title="Latest coverage" />
         {c.articles.length > 0 ? (
           <NewsFeed articles={c.articles} topics={TOPIC_RULES.map((t) => ({ id: t.id, label: t.label }))} seatNames={seatNames} />
@@ -137,7 +137,7 @@ function Polls({ seats, votes }: { seats: Poll[]; votes: Poll[] }) {
   };
 
   return (
-    <section>
+    <section data-place="sarnath">
       <Head kicker="Opinion polls" title="What the surveys project" />
       <div className="grid gap-10 lg:grid-cols-[1.3fr_1fr]">
         <div className="min-w-0">

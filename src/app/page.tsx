@@ -1,5 +1,6 @@
 import Link from "next/link";
 import MapExplorer from "@/components/map/MapExplorer";
+import Faces from "@/components/Faces";
 import Regions from "@/components/Regions";
 import { CountUp, GrowBar, Rise, Stagger } from "@/components/motion";
 import { getMap, getSeatSummaries, getSeats, getStateSummary } from "@/lib/data";
@@ -69,7 +70,9 @@ export default function Home() {
       <div className="mx-auto max-w-7xl space-y-24 px-4 pt-20 sm:px-6">
       <Regions />
 
-      <section className="grid gap-12 lg:grid-cols-[1fr_1.1fr]">
+      <Faces />
+
+      <section data-place="imambara" className="grid gap-12 lg:grid-cols-[1fr_1.1fr]">
         <div>
           <SectionHead title="Three elections, three different states" kicker="Seat tallies" />
           <div className="space-y-7">
@@ -146,7 +149,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section>
+      <section data-place="jhansi">
         <SectionHead title="The battlegrounds for 2027" kicker="Closest seats in 2022" />
         <ol className="grid gap-px overflow-hidden rounded-2xl border border-ink-700/70 bg-ink-700/70 sm:grid-cols-2 lg:grid-cols-3">
           {closest.map(({ s, e }, i) => (
@@ -175,7 +178,7 @@ export default function Home() {
         </ol>
       </section>
 
-      <section className="flex flex-col items-start justify-between gap-4 rounded-3xl border border-ink-700/70 bg-gradient-to-br from-ink-850 to-ink-900 p-8 sm:flex-row sm:items-center">
+      <section data-place="ghats" className="flex flex-col items-start justify-between gap-4 rounded-3xl border border-voter/30 bg-ink-900/80 p-8 backdrop-blur-xl sm:flex-row sm:items-center">
         <div>
           <h2 className="font-display text-2xl font-bold">What the campaign trail is saying</h2>
           <p className="mt-1 text-fog-300">The same stories, side by side across outlets, with the latest opinion polls.</p>

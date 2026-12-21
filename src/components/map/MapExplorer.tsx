@@ -145,7 +145,7 @@ export default function MapExplorer({
   );
 
   return (
-    <section className="relative lg:h-[calc(100svh-74px)] lg:min-h-[680px]">
+    <section data-place="taj" className="relative lg:h-[calc(100svh-74px)] lg:min-h-[680px]">
       {/* Heading and controls: above the map on phones, floating over its top-left on wide screens. */}
       <div className="pointer-events-none relative z-10 space-y-5 px-4 pt-8 sm:px-6 lg:absolute lg:left-10 lg:top-10 lg:max-w-[400px] lg:p-0">
         <div className="pointer-events-auto">{intro}</div>

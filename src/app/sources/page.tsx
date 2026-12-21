@@ -1,10 +1,11 @@
+import { PEOPLE, PLACES } from "@/lib/media";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = { title: "Sources and methodology" };
 
 export default function Sources() {
   return (
-    <article className="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6 space-y-8 text-fog-300">
+    <article data-place="imambara" className="mx-auto my-10 w-full max-w-3xl space-y-8 rounded-3xl bg-ink-950/70 px-5 py-10 text-fog-300 backdrop-blur-md sm:px-10">
       <header>
         <h1 className="font-display text-4xl font-extrabold tracking-tight text-fog-100">Sources and methodology</h1>
         <p className="mt-2">Every number on this site comes from a public source listed here.</p>
@@ -88,6 +89,24 @@ export default function Sources() {
             </a>{" "}
             (CC BY-SA), where each row cites the pollster. Ranges are drawn at their midpoint.
           </li>
+        </ul>
+      </Section>
+
+      <Section title="Photographs">
+        <p>
+          Landmark and leader photos come from Wikimedia Commons, using the lead image of each Wikipedia article. Only freely
+          licensed files are used (Creative Commons, public domain, GNU FDL, or India&apos;s Government Open Data Licence), and
+          each is credited below. <code>npm run fetch:images</code> downloads them again.
+        </p>
+        <ul className="grid gap-x-6 gap-y-1 text-xs sm:grid-cols-2">
+          {[...PLACES, ...PEOPLE].map((x) => (
+            <li key={x.src}>
+              <a className="underline decoration-ink-600 underline-offset-2 hover:text-fog-100" href={x.credit.page}>
+                {x.name}
+              </a>
+              : {x.credit.artist.slice(0, 60)}, {x.credit.license}
+            </li>
+          ))}
         </ul>
       </Section>
     </article>

@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Bricolage_Grotesque, Instrument_Sans, JetBrains_Mono, Tiro_Devanagari_Hindi, Yatra_One } from "next/font/google";
 import "./globals.css";
+import PlaceBackdrop from "@/components/PlaceBackdrop";
+import { PLACES } from "@/lib/media";
 
 const bricolage = Bricolage_Grotesque({ variable: "--font-bricolage", subsets: ["latin"] });
 const instrument = Instrument_Sans({ variable: "--font-instrument", subsets: ["latin"] });
@@ -26,6 +28,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${bricolage.variable} ${instrument.variable} ${jetbrains.variable} ${tiro.variable} ${yatra.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col text-fog-100">
+        <PlaceBackdrop places={PLACES} fallback="taj" />
         <header className="sticky top-0 z-30 bg-ink-950/75 backdrop-blur-xl">
           <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
             <Link href="/" className="group flex items-center gap-3">
@@ -35,8 +38,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               </span>
               <span className="hidden font-poster text-base text-voter/80 sm:inline">उत्तर प्रदेश चुनाव</span>
             </Link>
-            <nav className="flex gap-1 text-sm">
+            <nav className="flex gap-0.5 text-sm sm:gap-1">
               <NavLink href="/">Map</NavLink>
+              <NavLink href="/story">Story</NavLink>
+              <NavLink href="/party">Parties</NavLink>
               <NavLink href="/news">Coverage</NavLink>
               <NavLink href="/sources">Sources</NavLink>
             </nav>
@@ -61,7 +66,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
 
 function NavLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (
-    <Link href={href} className="rounded-md px-3 py-1.5 text-fog-300 transition hover:bg-ink-800 hover:text-fog-100">
+    <Link href={href} className="rounded-md px-2 py-1.5 text-fog-300 sm:px-3 transition hover:bg-ink-800 hover:text-fog-100">
       {children}
     </Link>
   );

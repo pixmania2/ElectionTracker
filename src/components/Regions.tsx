@@ -32,7 +32,7 @@ export default function Regions() {
   const pathByNo = new Map(map.seats.map((s) => [s.no, s.d]));
 
   return (
-    <section>
+    <section data-place="sikri">
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="font-poster text-xl text-voter">सात अंचल</p>

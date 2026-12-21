@@ -45,3 +45,12 @@ The build fails unless that gives UP's 75 districts. Lok Sabha seat names come f
 - Save it as `data/raw/rivers/ne_10m_rivers.geojson` (7 MB, not committed) before running `npm run build:data`.
 - The build keeps the Ganga, Yamuna, Ghaghara, Betwa, Chambal, Gandak and Son, clipped to UP's boundary.
 - City label positions are coordinates typed into `scripts/build-data.mjs`.
+
+## Photographs
+
+- **Source:** Wikimedia Commons, using the lead image of each Wikipedia article listed in `scripts/fetch-images.mjs`.
+- **Licences:** only CC BY, CC BY-SA, CC0, public domain, GNU FDL or GODL-India files are kept; anything else is skipped.
+- `npm run fetch:images` downloads them to `public/images/` and writes the artist, licence and file page of each to
+  `src/data/images.json`. The site credits every photo on the Sources page and under the backdrop.
+- Party background text in `src/lib/partyProfiles.ts` is written from the parties' Wikipedia articles; all numbers on
+  party pages come from the TCPD results.
