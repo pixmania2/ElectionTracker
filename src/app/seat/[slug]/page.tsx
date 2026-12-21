@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { LocatorMap, VoteShareChart } from "@/components/charts";
+import { GrowBar, Rise, Stagger } from "@/components/motion";
 import { getMap, getSeat, getSeats } from "@/lib/data";
 import { party, partyColor } from "@/lib/parties";
 import type { Contest } from "@/lib/types";
@@ -22,94 +24,132 @@ export async function generateMetadata({ params }: PageProps<"/seat/[slug]">): P
   };
 }
 
-export default async function SeatPage({ params }: PageProps<"/seat/[slug]">) {
+export default function SeatPage({ params }: PageProps<"/seat/[slug]">) {
+  // Reading params inside Suspense lets every seat link share one prefetched shell.
+  return (
+    <Suspense fallback={<SeatSkeleton />}>
+      <SeatContent params={params} />
+    </Suspense>
+  );
+}
+
+function SeatSkeleton() {
+  return (
+    <div className="animate-pulse space-y-6" aria-hidden>
+      <div className="h-4 w-48 rounded bg-ink-800" />
+      <div className="h-16 w-96 max-w-full rounded-xl bg-ink-800" />
+      <div className="h-5 w-[32rem] max-w-full rounded bg-ink-800" />
+      <div className="grid gap-4 md:grid-cols-3">
+        {[0, 1, 2].map((i) => (
+          <div key={i} className="h-44 rounded-2xl bg-ink-850" />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+async function SeatContent({ params }: { params: PageProps<"/seat/[slug]">["params"] }) {
   const seat = getSeat((await params).slug);
   if (!seat) notFound();
 
   const latest = seat.elections[seat.elections.length - 1];
+  const holder = party(latest.winner.party);
   const all = getSeats();
   const prev = all[seat.no - 2];
   const next = all[seat.no];
+  const parties = new Set(seat.elections.map((e) => e.winner.party));
+  const story =
+    parties.size === 1
+      ? `${seat.name} has voted the same way in all three elections since 2012.`
+      : `${seat.name} has changed hands ${countFlips(seat.elections)} time${countFlips(seat.elections) === 1 ? "" : "s"} since 2012.`;
 
   return (
-    <div className="space-y-10">
-      <div className="text-sm text-stone-500">
-        <Link href="/" className="hover:underline">
-          Uttar Pradesh
-        </Link>{" "}
-        / {seat.district}
-      </div>
-
-      <section className="grid gap-8 md:grid-cols-[1fr_260px]">
+    <div className="space-y-16">
+      <Stagger className="grid gap-8 lg:grid-cols-[1fr_340px]">
         <div>
-          <p className="text-sm font-medium text-stone-500">Assembly constituency {seat.no}</p>
-          <h1 className="mt-1 text-3xl font-bold tracking-tight sm:text-4xl">
-            {seat.name}
-            {seat.type !== "GEN" && (
-              <span className="ml-3 rounded-md bg-stone-200 px-2 py-0.5 align-middle text-sm font-semibold text-stone-700">
-                Reserved {seat.type}
-              </span>
-            )}
-          </h1>
-          <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-2 text-sm sm:grid-cols-4">
-            <Fact k="District" v={seat.district} />
-            <Fact k="Lok Sabha seat" v={seat.parliamentary ?? "–"} />
-            <Fact k="Region" v={seat.subRegion || "–"} />
-            <Fact k="Electors (2022)" v={fmt(latest.electors)} />
-          </dl>
-
-          <div className="mt-6 grid gap-3 sm:grid-cols-3">
-            {[...seat.elections].reverse().map((e) => (
-              <ResultCard key={e.year} e={e} />
-            ))}
+          <Rise>
+            <div className="flex items-center gap-2 text-sm text-fog-500">
+              <Link href="/" className="hover:text-fog-100">
+                Uttar Pradesh
+              </Link>
+              <span>/</span>
+              <span>{seat.district}</span>
+              <span className="ml-auto font-mono text-xs">AC {String(seat.no).padStart(3, "0")}</span>
+            </div>
+          </Rise>
+          <Rise>
+            <h1 className="mt-3 font-display text-5xl font-extrabold tracking-tight sm:text-7xl">{seat.name}</h1>
+          </Rise>
+          <Rise>
+            <p className="mt-3 max-w-xl text-lg text-fog-300">
+              {story} The {holder.name} (<span style={{ color: holder.color }}>{holder.short}</span>) won it in 2022.
+              {seat.type !== "GEN" && ` Reserved for ${seat.type === "SC" ? "Scheduled Caste" : "Scheduled Tribe"} candidates.`}
+            </p>
+          </Rise>
+          <Rise>
+            <dl className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-ink-700/70 bg-ink-700/70 sm:grid-cols-4">
+              <Fact k="District" v={seat.district} />
+              <Fact k="Lok Sabha seat" v={seat.parliamentary ?? "–"} />
+              <Fact k="Region" v={seat.subRegion || "–"} />
+              <Fact k="Electors, 2022" v={fmt(latest.electors)} mono />
+            </dl>
+          </Rise>
+        </div>
+        <Rise className="self-end">
+          <div className="rounded-2xl border border-ink-700/70 bg-ink-900/60 p-3">
+            <LocatorMap map={getMap()} no={seat.no} color={holder.color} />
           </div>
-        </div>
-        <div className="rounded-xl border border-stone-200 bg-white p-3">
-          <LocatorMap map={getMap()} no={seat.no} color={partyColor(latest.winner.party)} />
-        </div>
+        </Rise>
+      </Stagger>
+
+      <section>
+        <h2 className="mb-5 font-display text-3xl font-bold tracking-tight">Every result since 2012</h2>
+        <ol className="relative grid gap-4 md:grid-cols-3">
+          {[...seat.elections].reverse().map((e) => (
+            <ResultCard key={e.year} e={e} />
+          ))}
+        </ol>
       </section>
 
       <section>
-        <h2 className="text-lg font-semibold">Vote share over time</h2>
-        <p className="mb-3 text-sm text-stone-500">Parties that won at least 5% of the vote in any election here.</p>
-        <div className="rounded-xl border border-stone-200 bg-white p-4">
+        <h2 className="font-display text-3xl font-bold tracking-tight">Vote share over time</h2>
+        <p className="mb-4 mt-1 text-sm text-fog-500">Parties that won at least 5% here in any of the three elections.</p>
+        <div className="rounded-2xl border border-ink-700/70 bg-ink-900/60 p-5">
           <VoteShareChart elections={seat.elections} />
         </div>
       </section>
 
-      <section className="space-y-8">
-        <h2 className="text-lg font-semibold">Full results</h2>
+      <section className="space-y-10">
+        <h2 className="font-display text-3xl font-bold tracking-tight">Full results</h2>
         {[...seat.elections].reverse().map((e) => (
           <ResultTable key={e.year} e={e} title={`${e.year} general election`} />
         ))}
         {seat.byElections.map((e) => (
-          <ResultTable
-            key={`${e.year}-${e.month}`}
-            e={e}
-            title={`${e.month ? MONTHS[e.month] + " " : ""}${e.year} by-election`}
-          />
+          <ResultTable key={`${e.year}-${e.month}`} e={e} title={`${e.month ? MONTHS[e.month] + " " : ""}${e.year} by-election`} />
         ))}
       </section>
 
-      <nav className="flex justify-between border-t border-stone-200 pt-5 text-sm">
+      <nav className="grid grid-cols-2 gap-4 border-t border-ink-700/70 pt-6 text-sm">
         {prev ? (
-          <Link href={`/seat/${prev.slug}`} className="hover:underline">
-            ← {prev.no}. {prev.name}
+          <Link href={`/seat/${prev.slug}`} className="group rounded-xl p-3 hover:bg-ink-850">
+            <div className="text-xs text-fog-500">Previous seat</div>
+            <div className="font-display text-lg font-bold group-hover:text-voter">← {prev.name}</div>
           </Link>
         ) : (
           <span />
         )}
         {next && (
-          <Link href={`/seat/${next.slug}`} className="hover:underline">
-            {next.no}. {next.name} →
+          <Link href={`/seat/${next.slug}`} className="group rounded-xl p-3 text-right hover:bg-ink-850">
+            <div className="text-xs text-fog-500">Next seat</div>
+            <div className="font-display text-lg font-bold group-hover:text-voter">{next.name} →</div>
           </Link>
         )}
       </nav>
 
-      <p className="text-xs text-stone-500">
-        Source: TCPD Lok Dhaba (Trivedi Centre for Political Data, Ashoka University), from ECI statistical reports.
-        Constituency name in source data: {seat.tcpdName}.{" "}
-        <Link href="/sources" className="underline">
+      <p className="text-xs text-fog-500">
+        Source: TCPD Lok Dhaba (Trivedi Centre for Political Data, Ashoka University), from ECI statistical reports. Name in
+        source data: {seat.tcpdName}.{" "}
+        <Link href="/sources" className="text-fog-300 underline decoration-ink-600 underline-offset-2">
           Methodology
         </Link>
       </p>
@@ -117,76 +157,103 @@ export default async function SeatPage({ params }: PageProps<"/seat/[slug]">) {
   );
 }
 
-function Fact({ k, v }: { k: string; v: string }) {
+function countFlips(es: Contest[]) {
+  let n = 0;
+  for (let i = 1; i < es.length; i++) if (es[i].winner.party !== es[i - 1].winner.party) n++;
+  return n;
+}
+
+function Fact({ k, v, mono }: { k: string; v: string; mono?: boolean }) {
   return (
-    <div>
-      <dt className="text-xs text-stone-500">{k}</dt>
-      <dd className="font-medium">{v}</dd>
+    <div className="bg-ink-900 px-4 py-3">
+      <dt className="text-xs text-fog-500">{k}</dt>
+      <dd className={`mt-0.5 font-medium ${mono ? "font-mono" : ""}`}>{v}</dd>
     </div>
   );
 }
 
 function ResultCard({ e }: { e: Contest }) {
-  const p = party(e.winner.party);
+  const w = party(e.winner.party);
+  const r = e.runnerUp ? party(e.runnerUp.party) : null;
+  const wShare = e.winner.share ?? 0;
+  const rShare = e.runnerUp?.share ?? 0;
   return (
-    <div className="rounded-xl border border-stone-200 bg-white p-4" style={{ borderTop: `4px solid ${p.color}` }}>
-      <div className="text-xs font-semibold tabular-nums text-stone-500">{e.year}</div>
-      <div className="mt-1 font-semibold" title={p.name}>
-        {p.short} won
+    <li className="relative overflow-hidden rounded-2xl border border-ink-700/70 bg-ink-900/70 p-5">
+      <div className="absolute inset-x-0 top-0 h-1" style={{ background: w.color }} />
+      <div
+        className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full blur-3xl"
+        style={{ background: w.color, opacity: 0.18 }}
+      />
+      <div className="flex items-baseline justify-between">
+        <span className="font-mono text-sm text-fog-500">{e.year}</span>
+        <span className="text-xs text-fog-500">Turnout {e.turnout?.toFixed(1)}%</span>
       </div>
-      <div className="truncate text-sm text-stone-700">{e.winner.name}</div>
-      <div className="mt-2 text-xs text-stone-500">
-        by {fmt(e.margin)} votes ({e.marginPct?.toFixed(1)}%)
-        {e.runnerUp && <> over {party(e.runnerUp.party).short}</>}
+      <div className="mt-3 font-display text-2xl font-extrabold" style={{ color: w.color }} title={w.name}>
+        {w.short}
       </div>
-    </div>
+      <div className="truncate text-fog-100">{e.winner.name}</div>
+
+      <div className="mt-4 space-y-1.5">
+        <div className="flex h-2 overflow-hidden rounded-full bg-ink-800">
+          <GrowBar width={wShare} color={w.color} className="h-full rounded-full" />
+        </div>
+        {r && (
+          <div className="flex h-2 overflow-hidden rounded-full bg-ink-800">
+            <GrowBar width={rShare} color={r.color} delay={0.1} className="h-full rounded-full" />
+          </div>
+        )}
+      </div>
+      <div className="mt-3 text-sm text-fog-300">
+        Won by <span className="font-mono text-fog-100">{fmt(e.margin)}</span> votes{" "}
+        <span className="font-mono text-fog-500">({e.marginPct?.toFixed(1)}%)</span>
+        {r && <> over {r.short}</>}
+      </div>
+    </li>
   );
 }
 
 function ResultTable({ e, title }: { e: Contest; title: string }) {
   return (
     <div>
-      <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
-        <h3 className="font-semibold">{title}</h3>
-        <div className="text-xs text-stone-500">
-          Turnout {e.turnout?.toFixed(1)}% · {fmt(e.validVotes)} valid votes · {e.candidates.length} candidates
+      <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+        <h3 className="font-display text-xl font-bold">{title}</h3>
+        <div className="text-xs text-fog-500">
+          Turnout <span className="font-mono text-fog-300">{e.turnout?.toFixed(1)}%</span> ·{" "}
+          <span className="font-mono text-fog-300">{fmt(e.validVotes)}</span> valid votes · {e.candidates.length} candidates
         </div>
       </div>
-      <div className="overflow-x-auto rounded-xl border border-stone-200 bg-white">
+      <div className="overflow-x-auto rounded-2xl border border-ink-700/70 bg-ink-900/60">
         <table className="w-full text-sm">
-          <thead className="bg-stone-50 text-left text-xs uppercase tracking-wide text-stone-500">
-            <tr>
-              <th className="px-3 py-2 font-semibold">#</th>
-              <th className="px-3 py-2 font-semibold">Candidate</th>
-              <th className="px-3 py-2 font-semibold">Party</th>
-              <th className="px-3 py-2 text-right font-semibold">Votes</th>
-              <th className="w-40 px-3 py-2 font-semibold">Share</th>
+          <thead className="text-left text-xs text-fog-500">
+            <tr className="border-b border-ink-700/70">
+              <th className="px-4 py-2.5 font-medium">#</th>
+              <th className="px-4 py-2.5 font-medium">Candidate</th>
+              <th className="px-4 py-2.5 font-medium">Party</th>
+              <th className="px-4 py-2.5 text-right font-medium">Votes</th>
+              <th className="w-48 px-4 py-2.5 font-medium">Share</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-stone-100">
+          <tbody className="divide-y divide-ink-800">
             {e.candidates.map((c, i) => (
-              <tr key={i} className={c.pos === 1 ? "bg-stone-50/60 font-medium" : ""}>
-                <td className="px-3 py-1.5 tabular-nums text-stone-400">{c.pos ?? "–"}</td>
-                <td className="px-3 py-1.5">
+              <tr key={i} className={c.pos === 1 ? "bg-ink-850/80" : c.party === "NOTA" ? "text-fog-500" : ""}>
+                <td className="px-4 py-2 font-mono text-fog-500">{c.pos ?? "–"}</td>
+                <td className={`px-4 py-2 ${c.pos === 1 ? "font-semibold" : ""}`}>
                   {c.name}
-                  {c.incumbent && <span className="ml-1.5 text-xs font-normal text-stone-400">incumbent</span>}
+                  {c.incumbent && <span className="ml-2 rounded bg-ink-700 px-1.5 py-0.5 text-[10px] text-fog-300">sitting MLA</span>}
                 </td>
-                <td className="px-3 py-1.5">
+                <td className="px-4 py-2">
                   <span className="inline-flex items-center gap-1.5" title={party(c.party).name}>
-                    <span className="h-2.5 w-2.5 rounded-sm" style={{ background: partyColor(c.party) }} />
+                    <span className="h-2 w-2 rounded-full" style={{ background: partyColor(c.party) }} />
                     {party(c.party).short}
                   </span>
                 </td>
-                <td className="px-3 py-1.5 text-right tabular-nums">{fmt(c.votes)}</td>
-                <td className="px-3 py-1.5">
+                <td className="px-4 py-2 text-right font-mono">{fmt(c.votes)}</td>
+                <td className="px-4 py-2">
                   <div className="flex items-center gap-2">
-                    <div className="h-1.5 flex-1 rounded-full bg-stone-100">
-                      <div
-                        className="h-1.5 rounded-full"
-                        style={{ width: `${c.share ?? 0}%`, background: partyColor(c.party) }}
-                      />
+                    <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-ink-800">
+                      <GrowBar width={c.share ?? 0} color={partyColor(c.party)} delay={Math.min(i, 6) * 0.04} className="h-full rounded-full" />
                     </div>
-                    <span className="w-11 text-right tabular-nums text-stone-600">{c.share?.toFixed(1)}%</span>
+                    <span className="w-12 text-right font-mono text-fog-300">{c.share?.toFixed(1)}%</span>
                   </div>
                 </td>
               </tr>

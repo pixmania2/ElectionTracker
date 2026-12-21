@@ -1,11 +1,15 @@
 # UP 2027 Election Tracker
 
-A dashboard for the build-up to the 2027 Uttar Pradesh assembly election. Phase 1 covers history:
-a map of all 403 constituencies coloured by the 2012, 2017 or 2022 winner, and a page for every
-seat with full candidate results, vote share over time and by-elections.
+A dashboard for the build-up to the 2027 Uttar Pradesh assembly election:
 
-Later phases add campaign news tagged by seat, 2027 candidates with their affidavits, and a
-transparent seat-leaning estimate.
+- **Map:** a 3D map of all 403 constituencies (React Three Fiber), coloured by the 2012, 2017 or
+  2022 winner and raised by winning margin or by closeness. A 2D view is one click away.
+- **Seat pages:** full candidate results, vote share over time and by-elections for every seat.
+- **Coverage:** election headlines from 80+ outlets in English and Hindi, grouped so the same
+  story can be compared across outlets, party attention by outlet, and published opinion polls.
+  Refreshed at most hourly, with no API keys and no cron job.
+
+Still to come: 2027 candidates with their affidavits, and a transparent seat-leaning estimate.
 
 ## Running it
 
@@ -32,4 +36,7 @@ from, its licence, the checks run on it, and how to rebuild.
 | `src/app/page.tsx` | State overview with the interactive map |
 | `src/app/seat/[slug]/` | Constituency pages |
 | `src/app/sources/` | Sources and methodology shown on the site |
-| `src/components/` | Map and charts (plain SVG, no map library) |
+| `src/app/news/` | Coverage page |
+| `src/lib/news/` | Feed list, fetching, tagging, story grouping and poll parsing |
+| `src/components/map/` | 3D map (`SeatMap3D`) and the explorer around it, with a 2D fallback |
+| `src/components/motion.tsx` | Shared animation pieces (Motion) |

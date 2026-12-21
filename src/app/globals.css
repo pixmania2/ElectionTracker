@@ -1,14 +1,77 @@
 @import "tailwindcss";
 
+/*
+  "Counting night": an ink-blue night palette so the party colours carry the data and glow
+  against it. The one non-party accent is the violet of the indelible ink voters get on
+  their finger, used sparingly for focus and highlights.
+*/
 @theme inline {
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+  --font-deva: var(--font-tiro), serif;
+
+  --color-ink-950: #0a1120;
+  --color-ink-900: #0f1829;
+  --color-ink-850: #131e33;
+  --color-ink-800: #18243d;
+  --color-ink-700: #22304e;
+  --color-ink-600: #31416a;
+  --color-fog-100: #eef1f8;
+  --color-fog-300: #c3cbe0;
+  --color-fog-500: #8b97b4;
+  --color-fog-700: #5d6a8a;
+  --color-voter: #b9a6ff;
 }
 
 :root {
-  color-scheme: light;
+  color-scheme: dark;
+}
+
+html {
+  background: var(--color-ink-950);
 }
 
 body {
-  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  font-family: var(--font-sans);
+  background:
+    radial-gradient(1200px 600px at 70% -10%, rgb(185 166 255 / 0.08), transparent 60%),
+    radial-gradient(900px 500px at -10% 30%, rgb(244 114 22 / 0.05), transparent 60%),
+    var(--color-ink-950);
+  background-attachment: fixed;
+}
+
+/* A faint dotted grid, like squared ballot paper, behind the content. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(rgb(195 203 224 / 0.07) 1px, transparent 1px);
+  background-size: 22px 22px;
+  mask-image: linear-gradient(to bottom, black, transparent 85%);
+  z-index: 0;
+}
+
+body > * {
+  position: relative;
+  z-index: 1;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-voter);
+  outline-offset: 2px;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

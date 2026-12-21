@@ -1,91 +1,214 @@
 import Link from "next/link";
-import StateMap from "@/components/StateMap";
-import { SeatBar } from "@/components/charts";
+import MapExplorer from "@/components/map/MapExplorer";
+import { CountUp, GrowBar, Rise, Stagger } from "@/components/motion";
 import { getMap, getSeatSummaries, getSeats, getStateSummary } from "@/lib/data";
-import { party } from "@/lib/parties";
+import { party, partyColor } from "@/lib/parties";
 
 export default function Home() {
   const state = getStateSummary();
   const seats = getSeats();
   const latest = state[state.length - 1];
+  const leader = latest.parties[0];
 
-  // Seats that changed hands between the last two general elections.
-  const flipped = seats.filter((s) => {
+  // Seats that changed hands between the last two general elections, grouped by who held them.
+  const flows = new Map<string, Map<string, number>>();
+  let flipped = 0;
+  for (const s of seats) {
     const [a, b] = s.elections.slice(-2);
-    return a.winner.party !== b.winner.party;
-  }).length;
+    const from = a.winner.party;
+    const to = b.winner.party;
+    if (from !== to) flipped++;
+    if (!flows.has(from)) flows.set(from, new Map());
+    flows.get(from)!.set(to, (flows.get(from)!.get(to) ?? 0) + 1);
+  }
+  const flowRows = [...flows.entries()]
+    .map(([from, tos]) => ({
+      from,
+      total: [...tos.values()].reduce((a, b) => a + b, 0),
+      tos: [...tos.entries()].sort((a, b) => (a[0] === from ? -1 : b[0] === from ? 1 : b[1] - a[1])),
+    }))
+    .sort((a, b) => b.total - a.total)
+    .slice(0, 5);
 
-  // Closest contests in 2022: the obvious seats to watch in 2027.
   const closest = seats
     .map((s) => ({ s, e: s.elections[s.elections.length - 1] }))
     .sort((a, b) => (a.e.marginPct ?? 0) - (b.e.marginPct ?? 0))
-    .slice(0, 10);
+    .slice(0, 12);
+  const under5 = seats.filter((s) => (s.elections[s.elections.length - 1].marginPct ?? 0) < 5).length;
 
   return (
-    <div className="space-y-10">
-      <section>
-        <p className="text-sm font-medium text-orange-700">Uttar Pradesh Vidhan Sabha · 403 seats</p>
-        <h1 className="mt-1 text-3xl font-bold tracking-tight sm:text-4xl">The road to UP 2027</h1>
-        <p className="mt-3 max-w-2xl text-stone-600">
-          The current assembly&apos;s five-year term ends in 2027, so polling is expected early in the year. Start with
-          the last three elections: pick a year, hover a constituency for its result, or click through for its full history.
-        </p>
-      </section>
+    <div className="space-y-20">
+      <Stagger className="space-y-8">
+        <div className="grid items-end gap-8 lg:grid-cols-[1.4fr_1fr]">
+          <div>
+            <Rise>
+              <p className="font-deva text-lg text-voter">उत्तर प्रदेश विधानसभा चुनाव 2027</p>
+            </Rise>
+            <Rise>
+              <h1 className="mt-2 font-display text-5xl font-extrabold leading-[0.95] tracking-tight sm:text-6xl">
+                403 seats.
+                <br />
+                <span className="font-light text-fog-300">Who holds Uttar Pradesh?</span>
+              </h1>
+            </Rise>
+            <Rise>
+              <p className="mt-5 max-w-xl text-lg text-fog-300">
+                India&apos;s largest state votes in early 2027. Every column below is a constituency, coloured by who won
+                it and raised by how comfortably. Switch years to watch the state turn over.
+              </p>
+            </Rise>
+          </div>
+          <Rise>
+            <dl className="grid grid-cols-3 gap-px overflow-hidden rounded-2xl border border-ink-700/70 bg-ink-700/70">
+              <Stat label={`${party(leader.party).short} seats, 2022`} value={leader.seats} color={partyColor(leader.party)} />
+              <Stat label="Changed party since 2017" value={flipped} />
+              <Stat label="Won by under 5%" value={under5} />
+            </dl>
+          </Rise>
+        </div>
+        <Rise>
+          <MapExplorer map={getMap()} seats={getSeatSummaries()} />
+        </Rise>
+      </Stagger>
 
-      <section className="grid gap-4 sm:grid-cols-3">
-        <Stat label="2022 winner" value={`${party(latest.parties[0].party).short} ${latest.parties[0].seats}`} note={`${latest.parties[0].share.toFixed(1)}% of the vote`} />
-        <Stat label="2022 turnout" value={`${latest.turnout.toFixed(1)}%`} note="of registered electors" />
-        <Stat label="Seats that changed party" value={String(flipped)} note="between 2017 and 2022" />
-      </section>
-
-      <section>
-        <StateMap map={getMap()} seats={getSeatSummaries()} />
-      </section>
-
-      <section className="grid gap-8 lg:grid-cols-2">
+      <section className="grid gap-12 lg:grid-cols-[1fr_1.1fr]">
         <div>
-          <h2 className="text-lg font-semibold">Seat tallies</h2>
-          <p className="mb-4 text-sm text-stone-500">The black line marks the majority of 202 seats.</p>
+          <SectionHead title="Three elections, three different states" kicker="Seat tallies" />
+          <div className="space-y-7">
+            {[...state].reverse().map((y) => {
+              const won = y.parties.filter((p) => p.seats > 0);
+              return (
+                <div key={y.year}>
+                  <div className="mb-2 flex items-baseline justify-between">
+                    <span className="font-mono text-sm font-semibold">{y.year}</span>
+                    <span className="text-xs text-fog-500">
+                      Turnout <span className="font-mono text-fog-300">{y.turnout.toFixed(1)}%</span>
+                    </span>
+                  </div>
+                  <div className="relative flex h-9 overflow-hidden rounded-lg bg-ink-800">
+                    {won.map((p, i) => (
+                      <GrowBar
+                        key={p.party}
+                        width={(p.seats / y.totalSeats) * 100}
+                        color={partyColor(p.party)}
+                        delay={i * 0.05}
+                        className="h-full border-r border-ink-950/60"
+                        title={`${party(p.party).name}: ${p.seats}`}
+                      />
+                    ))}
+                    <div className="absolute inset-y-0 left-1/2 w-0.5 bg-fog-100/80" aria-hidden />
+                  </div>
+                  <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+                    {won.slice(0, 5).map((p) => (
+                      <span key={p.party} className="flex items-center gap-1.5">
+                        <span className="h-2 w-2 rounded-full" style={{ background: partyColor(p.party) }} />
+                        <span className="font-medium">{party(p.party).short}</span>
+                        <span className="font-mono text-fog-300">{p.seats}</span>
+                        <span className="font-mono text-xs text-fog-500">{p.share.toFixed(1)}%</span>
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          <p className="mt-5 text-xs text-fog-500">The white line marks the 202-seat majority.</p>
+        </div>
+
+        <div>
+          <SectionHead title="Where 2017's seats went in 2022" kicker="Seats changing hands" />
           <div className="space-y-5">
-            {[...state].reverse().map((y) => (
-              <div key={y.year}>
-                <div className="mb-1.5 text-sm font-semibold tabular-nums">{y.year}</div>
-                <SeatBar data={y} />
+            {flowRows.map((r) => (
+              <div key={r.from}>
+                <div className="mb-1.5 flex items-baseline gap-2 text-sm">
+                  <span className="h-2.5 w-2.5 rounded-sm" style={{ background: partyColor(r.from) }} />
+                  <span className="font-semibold">{party(r.from).short}</span>
+                  <span className="text-fog-500">held {r.total} seats after 2017</span>
+                </div>
+                <div className="flex h-6 overflow-hidden rounded-md bg-ink-800">
+                  {r.tos.map(([to, n], i) => (
+                    <GrowBar
+                      key={to}
+                      width={(n / r.total) * 100}
+                      color={partyColor(to)}
+                      delay={i * 0.06}
+                      className={`h-full border-r border-ink-950/60 ${to === r.from ? "opacity-40" : ""}`}
+                      title={`${n} to ${party(to).short}`}
+                    />
+                  ))}
+                </div>
+                <div className="mt-1 text-xs text-fog-500">
+                  {r.tos
+                    .map(([to, n]) => (to === r.from ? `kept ${n}` : `${n} to ${party(to).short}`))
+                    .join(" · ")}
+                </div>
               </div>
             ))}
           </div>
         </div>
+      </section>
+
+      <section>
+        <SectionHead title="The battlegrounds for 2027" kicker="Closest seats in 2022" />
+        <ol className="grid gap-px overflow-hidden rounded-2xl border border-ink-700/70 bg-ink-700/70 sm:grid-cols-2 lg:grid-cols-3">
+          {closest.map(({ s, e }, i) => (
+            <li key={s.no} className="bg-ink-900">
+              <Link href={`/seat/${s.slug}`} className="group flex h-full flex-col gap-2 p-4 transition hover:bg-ink-850">
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="font-display text-lg font-bold group-hover:text-voter">{s.name}</span>
+                  <span className="font-mono text-xs text-fog-500">#{i + 1}</span>
+                </div>
+                <div className="flex items-center gap-2 text-sm">
+                  <span className="h-2 w-2 rounded-full" style={{ background: partyColor(e.winner.party) }} />
+                  <span>{party(e.winner.party).short}</span>
+                  <span className="text-fog-500">beat</span>
+                  <span className="h-2 w-2 rounded-full" style={{ background: partyColor(e.runnerUp!.party) }} />
+                  <span>{party(e.runnerUp!.party).short}</span>
+                </div>
+                <div className="mt-auto flex items-baseline justify-between text-xs text-fog-500">
+                  <span>{s.district}</span>
+                  <span>
+                    by <span className="font-mono text-sm text-fog-100">{e.margin?.toLocaleString("en-IN")}</span> votes
+                  </span>
+                </div>
+              </Link>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section className="flex flex-col items-start justify-between gap-4 rounded-3xl border border-ink-700/70 bg-gradient-to-br from-ink-850 to-ink-900 p-8 sm:flex-row sm:items-center">
         <div>
-          <h2 className="text-lg font-semibold">Closest seats in 2022</h2>
-          <p className="mb-4 text-sm text-stone-500">Winning margin as a share of valid votes.</p>
-          <ol className="divide-y divide-stone-200 rounded-xl border border-stone-200 bg-white text-sm">
-            {closest.map(({ s, e }) => (
-              <li key={s.no}>
-                <Link href={`/seat/${s.slug}`} className="flex items-center gap-3 px-4 py-2.5 hover:bg-stone-50">
-                  <span className="w-44 truncate font-medium">{s.name}</span>
-                  <span className="flex-1 text-stone-500">
-                    {party(e.winner.party).short} over {e.runnerUp ? party(e.runnerUp.party).short : "?"}
-                  </span>
-                  <span className="tabular-nums text-stone-700">
-                    {e.margin?.toLocaleString("en-IN")} votes
-                  </span>
-                  <span className="w-14 text-right tabular-nums text-stone-500">{e.marginPct?.toFixed(2)}%</span>
-                </Link>
-              </li>
-            ))}
-          </ol>
+          <h2 className="font-display text-2xl font-bold">What the campaign trail is saying</h2>
+          <p className="mt-1 text-fog-300">The same stories, side by side across outlets, with the latest opinion polls.</p>
         </div>
+        <Link
+          href="/news"
+          className="rounded-xl bg-fog-100 px-5 py-3 font-semibold text-ink-950 transition hover:bg-voter"
+        >
+          Read the coverage
+        </Link>
       </section>
     </div>
   );
 }
 
-function Stat({ label, value, note }: { label: string; value: string; note: string }) {
+function Stat({ label, value, color }: { label: string; value: number; color?: string }) {
   return (
-    <div className="rounded-xl border border-stone-200 bg-white px-5 py-4">
-      <div className="text-xs font-semibold uppercase tracking-wide text-stone-500">{label}</div>
-      <div className="mt-1 text-2xl font-bold tabular-nums">{value}</div>
-      <div className="text-sm text-stone-500">{note}</div>
+    <div className="bg-ink-900 p-4">
+      <dd className="font-display text-3xl font-extrabold sm:text-4xl" style={color ? { color } : undefined}>
+        <CountUp value={value} />
+      </dd>
+      <dt className="mt-1 text-xs leading-snug text-fog-500">{label}</dt>
+    </div>
+  );
+}
+
+function SectionHead({ title, kicker }: { title: string; kicker: string }) {
+  return (
+    <div className="mb-6">
+      <p className="text-sm text-voter">{kicker}</p>
+      <h2 className="mt-1 font-display text-3xl font-bold tracking-tight">{title}</h2>
     </div>
   );
 }

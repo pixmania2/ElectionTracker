@@ -53,6 +53,19 @@ const mapSeats = geo.features
   })
   .sort((a, b) => a.no - b.no);
 
+// The 3D map extrudes each seat's outline, so it needs the projected rings, not SVG paths.
+// Each seat is a list of polygons; each polygon is [outerRing, ...holes] of [x, y] points.
+const project = (ring) =>
+  ring.map(([lon, lat]) => projection([lon, lat]).map((v) => +v.toFixed(1)));
+const map3d = geo.features
+  .map((f) => {
+    const g = f.geometry;
+    const polys = g.type === "Polygon" ? [g.coordinates] : g.coordinates;
+    return { no: f.properties.AC_NO, polys: polys.map((p) => p.map(project)) };
+  })
+  .sort((a, b) => a.no - b.no);
+fs.writeFileSync(path.join(OUT, "map3d.json"), JSON.stringify(map3d));
+
 fs.writeFileSync(
   path.join(OUT, "map.json"),
   JSON.stringify({ width: MAP_W, height: MAP_H, seats: mapSeats }),

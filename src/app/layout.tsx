@@ -1,17 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Bricolage_Grotesque, Instrument_Sans, JetBrains_Mono, Tiro_Devanagari_Hindi } from "next/font/google";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+const bricolage = Bricolage_Grotesque({ variable: "--font-bricolage", subsets: ["latin"] });
+const instrument = Instrument_Sans({ variable: "--font-instrument", subsets: ["latin"] });
+const jetbrains = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["latin"] });
+const tiro = Tiro_Devanagari_Hindi({ variable: "--font-tiro", subsets: ["devanagari"], weight: "400" });
 
 export const metadata: Metadata = {
   title: {
@@ -19,41 +14,61 @@ export const metadata: Metadata = {
     template: "%s · UP 2027 Election Tracker",
   },
   description:
-    "Constituency-level history and build-up to the 2027 Uttar Pradesh assembly election: maps, past results and candidates for all 403 seats.",
+    "Constituency-level history and build-up to the 2027 Uttar Pradesh assembly election: a 3D seat map, past results, campaign coverage and polls for all 403 seats.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col bg-stone-50 text-stone-900">
-        <header className="border-b border-stone-200 bg-white">
-          <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
-            <Link href="/" className="flex items-baseline gap-2">
-              <span className="text-lg font-bold tracking-tight">UP 2027</span>
-              <span className="text-sm text-stone-500">Election Tracker</span>
+    <html
+      lang="en"
+      className={`${bricolage.variable} ${instrument.variable} ${jetbrains.variable} ${tiro.variable} h-full antialiased`}
+    >
+      <body className="flex min-h-full flex-col text-fog-100">
+        <header className="sticky top-0 z-30 border-b border-ink-700/60 bg-ink-950/70 backdrop-blur-xl">
+          <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
+            <Link href="/" className="group flex items-center gap-3">
+              <InkMark />
+              <span className="font-display text-lg font-extrabold tracking-tight">
+                UP<span className="text-voter">·</span>2027
+              </span>
+              <span className="hidden font-deva text-sm text-fog-500 sm:inline">उत्तर प्रदेश चुनाव</span>
             </Link>
-            <nav className="flex gap-5 text-sm text-stone-600">
-              <Link href="/" className="hover:text-stone-900">
-                Map
-              </Link>
-              <Link href="/sources" className="hover:text-stone-900">
-                Sources
-              </Link>
+            <nav className="flex gap-1 text-sm">
+              <NavLink href="/">Map</NavLink>
+              <NavLink href="/news">Coverage</NavLink>
+              <NavLink href="/sources">Sources</NavLink>
             </nav>
           </div>
         </header>
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">{children}</main>
-        <footer className="border-t border-stone-200 bg-white">
-          <div className="mx-auto max-w-6xl px-4 py-5 text-xs leading-relaxed text-stone-500 sm:px-6">
-            Results data: Trivedi Centre for Political Data, Ashoka University (Lok Dhaba), compiled from Election
-            Commission of India statistical reports. Boundaries: DataMeet. See{" "}
-            <Link href="/sources" className="underline">
-              sources and methodology
+        <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6">{children}</main>
+        <footer className="border-t border-ink-700/60">
+          <div className="mx-auto max-w-7xl px-4 py-6 text-xs leading-relaxed text-fog-500 sm:px-6">
+            Results: Trivedi Centre for Political Data, Ashoka University (Lok Dhaba), compiled from Election
+            Commission of India statistical reports. Boundaries: DataMeet. Coverage links go to each publisher.{" "}
+            <Link href="/sources" className="text-fog-300 underline decoration-ink-600 underline-offset-2 hover:text-fog-100">
+              Sources and methodology
             </Link>
-            .
           </div>
         </footer>
       </body>
     </html>
+  );
+}
+
+function NavLink({ href, children }: { href: string; children: React.ReactNode }) {
+  return (
+    <Link href={href} className="rounded-md px-3 py-1.5 text-fog-300 transition hover:bg-ink-800 hover:text-fog-100">
+      {children}
+    </Link>
+  );
+}
+
+/** The indelible-ink line voters get on the left index finger. */
+function InkMark() {
+  return (
+    <svg width="14" height="22" viewBox="0 0 14 22" aria-hidden className="transition group-hover:scale-110">
+      <rect x="1" y="1" width="12" height="20" rx="6" fill="none" stroke="#5d6a8a" strokeWidth="1.5" />
+      <rect x="6" y="4" width="2.5" height="11" rx="1.25" fill="#b9a6ff" />
+    </svg>
   );
 }

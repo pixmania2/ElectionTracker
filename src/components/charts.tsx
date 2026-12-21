@@ -1,44 +1,5 @@
 import { party, partyColor } from "@/lib/parties";
-import type { Contest, MapData, StateYear } from "@/lib/types";
-
-/** A 403-seat bar for one election, split by party, with the majority mark. */
-export function SeatBar({ data }: { data: StateYear }) {
-  const shown = data.parties.filter((p) => p.seats > 0);
-  const majority = Math.floor(data.totalSeats / 2) + 1;
-  return (
-    <div>
-      <div className="relative flex h-7 overflow-hidden rounded-md bg-stone-100">
-        {shown.map((p) => (
-          <div
-            key={p.party}
-            style={{ width: `${(p.seats / data.totalSeats) * 100}%`, background: partyColor(p.party) }}
-            title={`${party(p.party).name}: ${p.seats} seats`}
-          />
-        ))}
-        <div
-          className="absolute inset-y-0 w-px bg-stone-900"
-          style={{ left: `${(majority / data.totalSeats) * 100}%` }}
-          aria-hidden
-        />
-      </div>
-      <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
-        {shown.slice(0, 6).map((p) => (
-          <span key={p.party} className="flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-sm" style={{ background: partyColor(p.party) }} />
-            <span className="font-medium">{party(p.party).short}</span>
-            <span className="tabular-nums text-stone-600">{p.seats}</span>
-            <span className="tabular-nums text-stone-400">{p.share.toFixed(1)}%</span>
-          </span>
-        ))}
-        {shown.length > 6 && (
-          <span className="text-stone-500">
-            Others {shown.slice(6).reduce((n, p) => n + p.seats, 0)}
-          </span>
-        )}
-      </div>
-    </div>
-  );
-}
+import type { Contest, MapData } from "@/lib/types";
 
 /**
  * Vote share of the main parties in a seat across elections, as grouped bars.
@@ -74,8 +35,8 @@ export function VoteShareChart({ elections }: { elections: Contest[] }) {
           const y = pad.t + innerH - (v / yMax) * innerH;
           return (
             <g key={v}>
-              <line x1={pad.l} x2={W - pad.r} y1={y} y2={y} stroke="#e7e5e4" />
-              <text x={pad.l - 6} y={y + 4} textAnchor="end" fontSize="11" fill="#78716c">
+              <line x1={pad.l} x2={W - pad.r} y1={y} y2={y} stroke="#22304e" />
+              <text x={pad.l - 6} y={y + 4} textAnchor="end" fontSize="11" fontFamily="var(--font-mono)" fill="#8b97b4">
                 {v}%
               </text>
             </g>
@@ -92,17 +53,19 @@ export function VoteShareChart({ elections }: { elections: Contest[] }) {
                   <rect
                     key={p}
                     x={gx + i * barW + 1}
-                    y={pad.t + innerH - h}
+                    y={pad.t + innerH}
                     width={barW - 2}
-                    height={h}
+                    height={0}
                     rx={2}
                     fill={partyColor(p)}
                   >
                     <title>{`${party(p).short} ${e.year}: ${share.toFixed(1)}%`}</title>
+                    <animate attributeName="height" from="0" to={h} dur="0.9s" begin={`${gi * 0.15}s`} fill="freeze" calcMode="spline" keyTimes="0;1" keySplines="0.16 1 0.3 1" />
+                    <animate attributeName="y" from={pad.t + innerH} to={pad.t + innerH - h} dur="0.9s" begin={`${gi * 0.15}s`} fill="freeze" calcMode="spline" keyTimes="0;1" keySplines="0.16 1 0.3 1" />
                   </rect>
                 );
               })}
-              <text x={pad.l + gi * groupW + groupW / 2} y={H - 8} textAnchor="middle" fontSize="12" fill="#44403c">
+              <text x={pad.l + gi * groupW + groupW / 2} y={H - 8} textAnchor="middle" fontSize="12" fontFamily="var(--font-mono)" fill="#c3cbe0">
                 {e.year}
               </text>
             </g>
@@ -127,9 +90,15 @@ export function LocatorMap({ map, no, color }: { map: MapData; no: number; color
   return (
     <svg viewBox={`0 0 ${map.width} ${map.height}`} className="h-auto w-full" role="img" aria-label="Location in Uttar Pradesh">
       {map.seats.map((s) => (
-        <path key={s.no} d={s.d} fill={s.no === no ? color : "#e7e5e4"} stroke="#fff" strokeWidth={0.6} />
+        <path key={s.no} d={s.d} fill={s.no === no ? color : "#18243d"} stroke="#0a1120" strokeWidth={0.6} />
       ))}
-      {seat && <circle cx={seat.cx} cy={seat.cy} r={18} fill="none" stroke="#1c1917" strokeWidth={2.5} />}
+      {seat && <>
+          <circle cx={seat.cx} cy={seat.cy} r={22} fill="none" stroke={color} strokeWidth={2} opacity={0.5}>
+            <animate attributeName="r" values="14;40" dur="2s" repeatCount="indefinite" />
+            <animate attributeName="opacity" values="0.7;0" dur="2s" repeatCount="indefinite" />
+          </circle>
+          <circle cx={seat.cx} cy={seat.cy} r={14} fill="none" stroke="#eef1f8" strokeWidth={2.5} />
+        </>}
     </svg>
   );
 }
