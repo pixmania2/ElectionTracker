@@ -109,7 +109,16 @@ const CITIES = [
   return { name, hi, rank, x: +x.toFixed(1), y: +y.toFixed(1) };
 });
 
-fs.writeFileSync(path.join(OUT, "map3d.json"), JSON.stringify({ seats: map3d, rivers, cities: CITIES }));
+fs.writeFileSync(
+  path.join(OUT, "map3d.json"),
+  JSON.stringify({
+    seats: map3d,
+    rivers,
+    cities: CITIES,
+    // The Mercator projection's parameters, so the browser can place a GPS position on the map.
+    proj: { scale: projection.scale(), translate: projection.translate() },
+  }),
+);
 
 fs.writeFileSync(
   path.join(OUT, "map.json"),

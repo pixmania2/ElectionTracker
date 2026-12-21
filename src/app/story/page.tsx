@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Face } from "@/components/Avatar";
+import FindSeat from "@/components/FindSeat";
 import StoryScroll, { type StorySeat, type StoryStep } from "@/components/story/StoryScroll";
 import { getMap, getSeats, getStateSummary } from "@/lib/data";
 import { party, partyColor } from "@/lib/parties";
@@ -14,10 +15,14 @@ export default function StoryPage() {
   const map = getMap();
   const seats = getSeats();
   const state = getStateSummary();
-  const pathOf = new Map(map.seats.map((s) => [s.no, s.d]));
+  const shapeOf = new Map(map.seats.map((s) => [s.no, s]));
   const storySeats: StorySeat[] = seats.map((s) => ({
     no: s.no,
-    d: pathOf.get(s.no)!,
+    slug: s.slug,
+    name: s.name,
+    d: shapeOf.get(s.no)!.d,
+    cx: shapeOf.get(s.no)!.cx,
+    cy: shapeOf.get(s.no)!.cy,
     winners: s.elections.map((e) => e.winner.party),
     marginPct: s.elections.map((e) => e.marginPct),
   }));
@@ -27,10 +32,16 @@ export default function StoryPage() {
   const close22 = seats.filter((s) => (s.elections[2].marginPct ?? 99) < 5).length;
   const under1000 = seats.filter((s) => (s.elections[2].margin ?? 1e9) < 1000).length;
   const closest = [...seats].sort((a, b) => (a.elections[2].margin ?? 1e9) - (b.elections[2].margin ?? 1e9))[0];
+  const no = (name: string) => seats.find((x) => x.name === name)!.no;
+  const east = seats.filter((x) => x.subRegion === "East");
+  const eastSp22 = east.filter((x) => ["SP", "RLD", "SBSP"].includes(x.elections[2].winner.party)).length;
+  const eastSp17 = east.filter((x) => x.elections[1].winner.party === "SP").length;
+  const bspSeat = seats.find((x) => x.elections[2].winner.party === "BSP")!;
 
   const steps: (StoryStep & { card: React.ReactNode })[] = [
     {
       id: "intro",
+      chapter: "Start",
       place: "ghats",
       year: 0,
       mode: "blank",
@@ -44,12 +55,19 @@ export default function StoryPage() {
             One in six Indians lives in UP, and its 403 seats can swing completely in a single vote. Scroll to see how the state
             changed hands twice in ten years, and what that means for 2027.
           </p>
+          <p className="mt-5 font-semibold text-fog-100">Where do you vote? Pick your seat and the story will follow it.</p>
+          <FindSeat
+            compact
+            stay
+            seats={seats.map((x) => ({ no: x.no, slug: x.slug, name: x.name, district: x.district, party: x.elections[2].winner.party }))}
+          />
           <p className="mt-6 text-sm text-voter">Scroll ↓</p>
         </>
       ),
     },
     {
       id: "2012",
+      chapter: "2012",
       place: "imambara",
       year: 0,
       mode: "winners",
@@ -63,6 +81,7 @@ export default function StoryPage() {
     },
     {
       id: "2012-bsp",
+      chapter: "2012",
       place: "sarnath",
       year: 0,
       mode: "focus",
@@ -77,6 +96,7 @@ export default function StoryPage() {
     },
     {
       id: "2017",
+      chapter: "2017",
       place: "taj",
       year: 1,
       mode: "flips",
@@ -91,9 +111,11 @@ export default function StoryPage() {
     },
     {
       id: "2017-votes",
+      chapter: "2017",
       place: "sikri",
       year: 1,
       mode: "focus",
+      layout: "chart",
       focus: ["SP", "BSP"],
       counter: { value: "19 vs 47", label: "seats for the BSP and the SP, despite the BSP getting more votes", color: partyColor("BSP") },
       card: (
@@ -107,9 +129,14 @@ export default function StoryPage() {
     },
     {
       id: "2022",
+      chapter: "2022",
       place: "rammandir",
       year: 2,
       mode: "winners",
+      labels: [
+        { no: no("Gorakhpur Urban"), text: "Gorakhpur Urban: Yogi Adityanath" },
+        { no: no("Karhal"), text: "Karhal: Akhilesh Yadav" },
+      ],
       counter: { value: String(r(2022, "BJP").seats), label: "seats for the BJP: re-elected", color: partyColor("BJP") },
       card: (
         <Card kicker="2022" title="Voted back in" faces={["yogi", "akhilesh"]}>
@@ -120,23 +147,29 @@ export default function StoryPage() {
     },
     {
       id: "2022-sp",
-      place: "rumi",
+      chapter: "2022",
+      place: "ghats",
       year: 2,
       mode: "focus",
+      zoom: east.map((x) => x.no),
       focus: ["SP", "RLD", "SBSP"],
       counter: { value: `${r(2017, "SP").seats} → ${r(2022, "SP").seats}`, label: "SP seats, 2017 to 2022", color: partyColor("SP") },
       card: (
         <Card kicker="2022" title="The SP comes back fighting" faces={["akhilesh", "jayant", "rajbhar"]}>
           Allied with the RLD and the SBSP, Akhilesh Yadav&apos;s SP more than doubled its seats to {r(2022, "SP").seats} and took{" "}
-          {r(2022, "SP").share.toFixed(1)}% of the vote, its best since 2012. Both of those allies have since crossed over to the BJP.
+          {r(2022, "SP").share.toFixed(1)}% of the vote, its best since 2012. The east, Purvanchal, moved most: the SP and its allies
+          won {eastSp22} of its {east.length} seats, up from {eastSp17} for the SP in 2017. Both of those allies have since crossed over
+          to the BJP.
         </Card>
       ),
     },
     {
       id: "2022-bsp",
+      chapter: "2022",
       place: "sarnath",
       year: 2,
       mode: "focus",
+      labels: [{ no: bspSeat.no, text: `${bspSeat.name}: the BSP's only seat` }],
       focus: ["BSP"],
       counter: { value: String(r(2022, "BSP").seats), label: "seat for the BSP", color: partyColor("BSP") },
       card: (
@@ -149,9 +182,11 @@ export default function StoryPage() {
     },
     {
       id: "close",
+      chapter: "2027",
       place: "jhansi",
       year: 2,
       mode: "close",
+      labels: [{ no: closest.no, text: `${closest.name}: ${closest.elections[2].margin} votes` }],
       counter: { value: String(close22), label: "seats won by under 5% in 2022", color: "#f2b83b" },
       card: (
         <Card kicker="2027" title="Where it will be decided">
@@ -163,16 +198,18 @@ export default function StoryPage() {
     },
     {
       id: "next",
+      chapter: "2027",
       place: "taj",
       year: 2,
       mode: "winners",
+      layout: "chart",
       card: (
         <>
           <p className="gilded w-fit font-poster text-5xl">2027</p>
           <h2 className="mt-1 font-display text-3xl font-bold">What comes next</h2>
           <p className="mt-3 leading-relaxed text-fog-300">
-            UP votes again in early 2027. Your turn: how big a swing does the SP need to take Lucknow? Try it, then follow the
-            campaign or look up your own seat.
+            UP votes again in early 2027. The NDA needs to hold 202 of these seats. Your turn: how big a swing would the SP need to
+            take power? Try it, then follow the campaign or look up your own seat.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Link href="/swing" className="rounded-xl bg-voter px-4 py-2 font-semibold text-ink-950 hover:bg-genda">
@@ -195,7 +232,7 @@ export default function StoryPage() {
 
   return (
     <div className="py-6">
-      <StoryScroll seats={storySeats} steps={steps.map((s) => ({ id: s.id, place: s.place, year: s.year, mode: s.mode, focus: s.focus, counter: s.counter }))} width={map.width} height={map.height}>
+      <StoryScroll seats={storySeats} steps={steps.map(({ card, ...step }) => (void card, step))} width={map.width} height={map.height}>
         {steps.map((s) => (
           <div key={s.id}>{s.card}</div>
         ))}

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { regionOf } from "@/lib/regions";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import MySeatButton from "@/components/MySeatButton";
 import { LocatorMap, VoteShareChart } from "@/components/charts";
 import { GrowBar, Rise, Stagger } from "@/components/motion";
 import { getMap, getSeat, getSeats } from "@/lib/data";
@@ -95,6 +96,7 @@ async function SeatContent({ params }: { params: PageProps<"/seat/[slug]">["para
               {story} The {holder.name} (<span style={{ color: holder.color }}>{holder.short}</span>) won it in 2022.
               {seat.type !== "GEN" && ` Reserved for ${seat.type === "SC" ? "Scheduled Caste" : "Scheduled Tribe"} candidates.`}
             </p>
+            <MySeatButton slug={seat.slug} />
           </Rise>
           <Rise>
             <dl className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-ink-700/70 bg-ink-700/70 sm:grid-cols-4">

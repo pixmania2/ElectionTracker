@@ -1,6 +1,7 @@
 import Link from "next/link";
 import MapExplorer from "@/components/map/MapExplorer";
 import Faces from "@/components/Faces";
+import FindSeat from "@/components/FindSeat";
 import Regions from "@/components/Regions";
 import { CountUp, GrowBar, Rise, Stagger } from "@/components/motion";
 import { getMap, getSeatSummaries, getSeats, getStateSummary } from "@/lib/data";
@@ -68,6 +69,12 @@ export default function Home() {
       />
 
       <div className="mx-auto max-w-7xl space-y-24 px-4 pt-20 sm:px-6">
+      <div data-place="rammandir">
+        <FindSeat
+          seats={getSeats().map((s) => ({ no: s.no, slug: s.slug, name: s.name, district: s.district, party: s.elections[2].winner.party }))}
+        />
+      </div>
+
       <Regions />
 
       <Faces />
