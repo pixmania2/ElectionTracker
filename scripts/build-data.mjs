@@ -195,6 +195,10 @@ for (const r of rows) {
     age: num(r.Age),
     incumbent: r.Incumbent === "TRUE",
     depositLost: r.Deposit_Lost === "yes",
+    // Career fields from TCPD, which links each person across elections: assembly terms won
+    // (counting this one if they won it) and, for party switchers, the party they last stood for.
+    terms: num(r.No_Terms) ?? 0,
+    ...(r.Turncoat === "TRUE" ? { lastParty: r.Last_Party } : {}),
   });
 }
 

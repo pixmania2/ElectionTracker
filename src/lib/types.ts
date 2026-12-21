@@ -8,6 +8,10 @@ export type Candidate = {
   age: number | null;
   incumbent: boolean;
   depositLost: boolean;
+  /** Assembly terms won, counting this election if they won it. */
+  terms: number;
+  /** Set when the candidate switched parties: the party they last contested for. */
+  lastParty?: string;
 };
 
 export type Placing = { name: string; party: string; votes: number | null; share: number | null };
