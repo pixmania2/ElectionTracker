@@ -171,10 +171,14 @@ export default function StoryPage() {
           <p className="gilded w-fit font-poster text-5xl">2027</p>
           <h2 className="mt-1 font-display text-3xl font-bold">What comes next</h2>
           <p className="mt-3 leading-relaxed text-fog-300">
-            UP votes again in early 2027. Follow the campaign and the opinion polls, meet the parties, or look up your own seat.
+            UP votes again in early 2027. Your turn: how big a swing does the SP need to take Lucknow? Try it, then follow the
+            campaign or look up your own seat.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
-            <Link href="/news" className="rounded-xl bg-voter px-4 py-2 font-semibold text-ink-950 hover:bg-genda">
+            <Link href="/swing" className="rounded-xl bg-voter px-4 py-2 font-semibold text-ink-950 hover:bg-genda">
+              Build your own 2027
+            </Link>
+            <Link href="/news" className="rounded-xl border border-ink-600 px-4 py-2 font-semibold hover:border-fog-500">
               Campaign coverage
             </Link>
             <Link href="/party" className="rounded-xl border border-ink-600 px-4 py-2 font-semibold hover:border-fog-500">

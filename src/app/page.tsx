@@ -178,6 +178,19 @@ export default function Home() {
         </ol>
       </section>
 
+      <section data-place="sangam" className="flex flex-col items-start justify-between gap-4 rounded-3xl border border-voter/30 bg-ink-900/80 p-8 backdrop-blur-xl sm:flex-row sm:items-center">
+        <div>
+          <p className="font-poster text-xl text-voter">हवा का रुख</p>
+          <h2 className="font-display text-2xl font-bold">How big a swing does it take?</h2>
+          <p className="mt-1 text-fog-300">
+            Move votes between the NDA, the SP and its allies, and the BSP, and watch all 403 seats recount.
+          </p>
+        </div>
+        <Link href="/swing" className="rounded-xl bg-voter px-5 py-3 font-semibold text-ink-950 transition hover:bg-genda">
+          Open the swingometer
+        </Link>
+      </section>
+
       <section data-place="ghats" className="flex flex-col items-start justify-between gap-4 rounded-3xl border border-voter/30 bg-ink-900/80 p-8 backdrop-blur-xl sm:flex-row sm:items-center">
         <div>
           <h2 className="font-display text-2xl font-bold">What the campaign trail is saying</h2>

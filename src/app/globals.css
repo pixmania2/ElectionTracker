@@ -114,3 +114,26 @@ body > :not([data-backdrop]) {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Swingometer sliders: a bare track, the coloured fill is drawn behind it. */
+.swing-range {
+  appearance: none;
+  background: transparent;
+  cursor: grab;
+}
+.swing-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: var(--color-fog-100);
+  border: 3px solid var(--color-voter);
+  box-shadow: 0 0 0 4px rgb(242 184 59 / 0.2);
+}
+.swing-range::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: var(--color-fog-100);
+  border: 3px solid var(--color-voter);
+}
