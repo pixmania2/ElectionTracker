@@ -1,0 +1,209 @@
+[
+ {
+  "year": 2012,
+  "totalSeats": 403,
+  "turnout": 59.48,
+  "parties": [
+   {
+    "party": "SP",
+    "seats": 224,
+    "votes": 22090571,
+    "share": 29.13
+   },
+   {
+    "party": "BSP",
+    "seats": 80,
+    "votes": 19647303,
+    "share": 25.91
+   },
+   {
+    "party": "BJP",
+    "seats": 47,
+    "votes": 11371080,
+    "share": 15
+   },
+   {
+    "party": "INC",
+    "seats": 28,
+    "votes": 8832895,
+    "share": 11.65
+   },
+   {
+    "party": "RLD",
+    "seats": 9,
+    "votes": 1763354,
+    "share": 2.33
+   },
+   {
+    "party": "IND",
+    "seats": 6,
+    "votes": 3134336,
+    "share": 4.13
+   },
+   {
+    "party": "PECP",
+    "seats": 4,
+    "votes": 1784258,
+    "share": 2.35
+   },
+   {
+    "party": "QED",
+    "seats": 2,
+    "votes": 417552,
+    "share": 0.55
+   },
+   {
+    "party": "AD",
+    "seats": 1,
+    "votes": 678924,
+    "share": 0.9
+   },
+   {
+    "party": "NCP",
+    "seats": 1,
+    "votes": 248283,
+    "share": 0.33
+   },
+   {
+    "party": "IEMC",
+    "seats": 1,
+    "votes": 190052,
+    "share": 0.25
+   },
+   {
+    "party": "JaKP",
+    "seats": 0,
+    "votes": 943614,
+    "share": 1.24
+   }
+  ]
+ },
+ {
+  "year": 2017,
+  "totalSeats": 403,
+  "turnout": 61.22,
+  "parties": [
+   {
+    "party": "BJP",
+    "seats": 312,
+    "votes": 34403039,
+    "share": 39.67
+   },
+   {
+    "party": "SP",
+    "seats": 47,
+    "votes": 18923689,
+    "share": 21.82
+   },
+   {
+    "party": "BSP",
+    "seats": 19,
+    "votes": 19281352,
+    "share": 22.23
+   },
+   {
+    "party": "ADAL",
+    "seats": 9,
+    "votes": 851336,
+    "share": 0.98
+   },
+   {
+    "party": "INC",
+    "seats": 7,
+    "votes": 5416324,
+    "share": 6.25
+   },
+   {
+    "party": "SBSP",
+    "seats": 4,
+    "votes": 607911,
+    "share": 0.7
+   },
+   {
+    "party": "IND",
+    "seats": 3,
+    "votes": 2229439,
+    "share": 2.57
+   },
+   {
+    "party": "RLD",
+    "seats": 1,
+    "votes": 1545810,
+    "share": 1.78
+   },
+   {
+    "party": "NINSHAD",
+    "seats": 1,
+    "votes": 540542,
+    "share": 0.62
+   }
+  ]
+ },
+ {
+  "year": 2022,
+  "totalSeats": 403,
+  "turnout": 60.66,
+  "parties": [
+   {
+    "party": "BJP",
+    "seats": 255,
+    "votes": 38051721,
+    "share": 41.29
+   },
+   {
+    "party": "SP",
+    "seats": 111,
+    "votes": 29543934,
+    "share": 32.06
+   },
+   {
+    "party": "ADS",
+    "seats": 12,
+    "votes": 1493181,
+    "share": 1.62
+   },
+   {
+    "party": "RLD",
+    "seats": 8,
+    "votes": 2630168,
+    "share": 2.85
+   },
+   {
+    "party": "SBSP",
+    "seats": 6,
+    "votes": 1252925,
+    "share": 1.36
+   },
+   {
+    "party": "NINSHAD",
+    "seats": 6,
+    "votes": 840584,
+    "share": 0.91
+   },
+   {
+    "party": "INC",
+    "seats": 2,
+    "votes": 2151234,
+    "share": 2.33
+   },
+   {
+    "party": "JDL",
+    "seats": 2,
+    "votes": 191874,
+    "share": 0.21
+   },
+   {
+    "party": "BSP",
+    "seats": 1,
+    "votes": 11873137,
+    "share": 12.88
+   },
+   {
+    "party": "IND",
+    "seats": 0,
+    "votes": 1019576,
+    "share": 1.11
+   }
+  ]
+ }
+]
