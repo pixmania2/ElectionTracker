@@ -85,6 +85,10 @@ body > * {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+  /* The gradient is painted only inside the box, and Devanagari vowel signs rise above a
+     tight line box, so give the glyphs room or their tops get cut off. */
+  line-height: 1.35 !important;
+  padding-block: 0.12em 0.04em;
   animation: shimmer 7s ease-in-out infinite;
 }
 
