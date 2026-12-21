@@ -46,6 +46,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <NavLink href="/swing">Swing</NavLink>
               <NavLink href="/quiz">Quiz</NavLink>
               <NavLink href="/party">Parties</NavLink>
+              <NavLink href="/how-up-votes">Explainer</NavLink>
               <NavLink href="/news">Coverage</NavLink>
               <NavLink href="/sources">Sources</NavLink>
             </nav>
