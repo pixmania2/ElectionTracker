@@ -16,13 +16,21 @@ const SeatMap3D = dynamic(() => import("./SeatMap3D"), {
 
 const YEARS = [2012, 2017, 2022];
 
+// Checked once per page load. Each check creates a WebGL context and browsers allow only a
+// handful (about 16) at a time, so running it on every render would push out the map's own
+// context and blank the map.
+let webglSupport: boolean | null = null;
 function hasWebGL() {
+  if (webglSupport !== null) return webglSupport;
   try {
     const c = document.createElement("canvas");
-    return !!(c.getContext("webgl2") || c.getContext("webgl"));
+    const gl = (c.getContext("webgl2") || c.getContext("webgl")) as WebGLRenderingContext | null;
+    webglSupport = !!gl;
+    gl?.getExtension("WEBGL_lose_context")?.loseContext();
   } catch {
-    return false;
+    webglSupport = false;
   }
+  return webglSupport;
 }
 const subscribeNoop = () => () => {};
 
