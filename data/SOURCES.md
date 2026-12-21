@@ -4,6 +4,10 @@
 | --- | --- | --- | --- |
 | `raw/tcpd/Uttar_Pradesh_AE.csv.gz` | TCPD Lok Dhaba archive, <https://raw.githubusercontent.com/tcpd/tcpd-ld-data-archive/main/downloads/Uttar_Pradesh/Uttar_Pradesh_AE.csv.gz> (data as of June 2023) | 2026-12-21 | No explicit licence published. TCPD asks for the citation below and for attribution to the Trivedi Centre for Political Data. |
 | `raw/boundaries/India_AC.*` | DataMeet maps, <https://github.com/datameet/maps/tree/master/assembly-constituencies> | 2026-12-21 | MIT |
+| `raw/tcpd/Uttar_Pradesh_GA.csv.gz` | TCPD Lok Dhaba archive, Lok Sabha results by assembly segment, same folder as above (`Uttar_Pradesh_GA.csv.gz`). 2014 and 2019 rows are used | 2026-12-21 | As TCPD above |
+| `raw/tcpd/Uttar_Pradesh_GE.csv.gz` | TCPD Lok Dhaba archive, Lok Sabha results by parliamentary seat (kept for checks, not read by the build) | 2026-12-21 | As TCPD above |
+| `raw/eci/UP_GE2024_AC_segments.csv` | Uttar Pradesh rows of the Election Commission of India's Lok Sabha 2024 statistical report 34, "Details of Assembly Segment of PC", <https://www.eci.gov.in/eci-backend/public/all_files/GE-2024-statistical-report/34-Details-Of-Assembly-Segment-Of-PC.xls> (12 MB, all India; not committed). Columns: PC, AC, electors, NOTA (EVM) and each candidate's EVM votes | 2026-12-21 | Government of India publication |
+| `raw/census/india-districts-census-2011.csv` | Census of India 2011 district totals (Primary Census Abstract and religion table C-01), as compiled in <https://github.com/nishusharma1608/india-census-2011-analysis> | 2026-12-21 | Census data is a Government of India publication; the compilation carries no licence. Figures were spot-checked against the census (Rampur 50.6% Muslim, Sonbhadra 22.6% SC and 20.7% ST) |
 | `processed/up_ac.geojson` | Derived: UP's 403 seats filtered from `India_AC.shp`, simplified to 8% with mapshaper | 2026-12-21 | MIT (as above) |
 
 ## Citation for TCPD data
@@ -11,6 +15,23 @@
 Ananay Agarwal, Neelesh Agrawal, Saloni Bhogale, Sudheendra Hangal, Francesca Refsum Jensenius, Mohit Kumar,
 Chinmay Narayan, Basim U Nissa, Priyamvada Trivedi, and Gilles Verniers. 2021. "TCPD Indian Elections Data v2.0",
 Trivedi Centre for Political Data, Ashoka University.
+
+## Lok Sabha and census notes
+
+`scripts/build-extra.mjs` writes `ls.json`, `ls-state.json` and `demographics.json`. It fails unless all 403
+assembly seats have a Lok Sabha result for 2014, 2019 and 2024. Adding up the segments gives the published Lok
+Sabha results: 2014 BJP 71, SP 5, INC 2, AD 2; 2019 BJP 62, BSP 10, SP 5, AD(S) 2, INC 1; 2024 SP 37, BJP 33,
+INC 6, RLD 2, AD(S) 1, ASP(KR) 1. The 2024 report gives EVM votes only, without postal ballots, so 2024 shares
+can differ from final figures by a fraction of a point.
+
+Census 2011 is published by district, not by assembly seat, so each seat shows its district's figures. Four of
+today's districts were formed after 2011 and take their parent's figures: Amethi (Sultanpur), Hapur
+(Ghaziabad), Sambhal (Moradabad) and Shamli (Muzaffarnagar). Other districts were only renamed (Allahabad is
+Prayagraj, Faizabad is Ayodhya, and so on; see `CENSUS_NAME` in the script). The census counts SC and ST but no
+other caste.
+
+The ECI file is an old-format `.xls`; the UP extract was made with Python's `xlrd`
+(`ignore_workbook_corruption=True`, needed for ECI's file) by `scripts/extract-eci-2024.py`, keeping rows where State/UT Name is Uttar Pradesh.
 
 ## Rebuilding
 

@@ -5,9 +5,10 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import MySeatButton from "@/components/MySeatButton";
 import ShareButtons from "@/components/ShareButtons";
-import { LocatorMap, VoteShareChart } from "@/components/charts";
+import { LocatorMap } from "@/components/charts";
 import { GrowBar, Rise, Stagger } from "@/components/motion";
-import { getMap, getSeat, getSeats } from "@/lib/data";
+import { DistrictPeople, LeaningChart, LeaningStrip, leaningSentence, stateDemographics, timeline } from "@/components/leaning";
+import { getDemographics, getDistrictDemographics, getLsSegment, getMap, getSeat, getSeats } from "@/lib/data";
 import { party, partyColor } from "@/lib/parties";
 import type { Contest } from "@/lib/types";
 
@@ -63,6 +64,9 @@ async function SeatContent({ params }: { params: PageProps<"/seat/[slug]">["para
   const prev = all[seat.no - 2];
   const next = all[seat.no];
   const parties = new Set(seat.elections.map((e) => e.winner.party));
+  const pts = timeline(seat.elections, getLsSegment(seat.no));
+  const lsPc = getLsSegment(seat.no).years[2024];
+  const people = getDistrictDemographics(seat.district);
   const story =
     parties.size === 1
       ? `${seat.name} has voted the same way in all three elections since 2012.`
@@ -138,12 +142,28 @@ async function SeatContent({ params }: { params: PageProps<"/seat/[slug]">["para
       </section>
 
       <section>
-        <h2 className="font-display text-3xl font-bold tracking-tight">Vote share over time</h2>
-        <p className="mb-4 mt-1 text-sm text-fog-500">Parties that won at least 5% here in any of the three elections.</p>
-        <div className="rounded-2xl border border-ink-700/70 bg-ink-900/60 p-5">
-          <VoteShareChart elections={seat.elections} />
+        <h2 className="font-display text-3xl font-bold tracking-tight">Assembly and Lok Sabha</h2>
+        <p className="mb-5 mt-2 max-w-3xl text-fog-300">
+          {leaningSentence(seat.name, pts)} Lok Sabha results are counted for each assembly seat inside a parliamentary
+          seat, so the same voters can be followed across both kinds of election. {seat.name} is part of{" "}
+          <span className="text-fog-100">{lsPc.pc}</span> Lok Sabha seat.
+        </p>
+        <LeaningStrip pts={pts} />
+        <div className="mt-4 rounded-2xl border border-ink-700/70 bg-ink-900/60 p-5">
+          <LeaningChart pts={pts} />
         </div>
       </section>
+
+      {people && (
+        <section>
+          <h2 className="font-display text-3xl font-bold tracking-tight">Who lives here</h2>
+          <p className="mb-5 mt-2 max-w-3xl text-sm text-fog-500">
+            Census 2011 figures for the district. The census is not published by assembly seat, so a seat can differ from its
+            district, most of all in cities.
+          </p>
+          <DistrictPeople district={seat.district} d={people} state={stateDemographics(getDemographics())} type={seat.type} />
+        </section>
+      )}
 
       <section className="space-y-10">
         <h2 className="font-display text-3xl font-bold tracking-tight">Full results</h2>
@@ -173,8 +193,9 @@ async function SeatContent({ params }: { params: PageProps<"/seat/[slug]">["para
       </nav>
 
       <p className="text-xs text-fog-500">
-        Source: TCPD Lok Dhaba (Trivedi Centre for Political Data, Ashoka University), from ECI statistical reports. Name in
-        source data: {seat.tcpdName}.{" "}
+        Sources: TCPD Lok Dhaba (Trivedi Centre for Political Data, Ashoka University), from ECI statistical reports; Lok
+        Sabha 2024 by assembly segment from ECI statistical report 34; Census of India 2011. Name in source data:{" "}
+        {seat.tcpdName}.{" "}
         <Link href="/sources" className="text-fog-300 underline decoration-ink-600 underline-offset-2">
           Methodology
         </Link>

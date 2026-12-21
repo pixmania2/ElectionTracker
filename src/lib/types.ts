@@ -67,3 +67,34 @@ export type StateYear = {
   turnout: number;
   parties: { party: string; seats: number; votes: number; share: number }[];
 };
+
+/** One assembly seat's share of a Lok Sabha vote: how its voters split in that segment. */
+export type LsSegmentYear = {
+  pc: string;
+  pcNo: number;
+  valid: number;
+  cands: { name: string; party: string; votes: number; share: number }[];
+};
+export type LsSegment = { no: number; years: Record<number, LsSegmentYear> };
+
+export type LsStateYear = {
+  year: number;
+  seats: number;
+  parties: { party: string; seats: number; share: number }[];
+  pcs: { no: number; name: string; party: string; winner: string; margin: number }[];
+};
+
+/** Census 2011 shares for a district, in per cent of its population. */
+export type Demographics = {
+  population: number;
+  hindu: number;
+  muslim: number;
+  sikh: number;
+  buddhist: number;
+  otherReligion: number;
+  sc: number;
+  st: number;
+  urbanHouseholds: number;
+  /** Set for districts formed after 2011: the district whose figures they carry. */
+  parent?: string;
+};

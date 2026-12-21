@@ -43,3 +43,6 @@ next-env.d.ts
 # raw all-India boundary shapefile (12 MB, re-downloadable; see data/SOURCES.md)
 /data/raw/boundaries/
 /data/raw/rivers/
+
+# ECI GE 2024 report 34, all India (12 MB, re-downloadable); the UP extract next to it is kept
+/data/raw/eci/*.xls

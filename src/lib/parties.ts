@@ -19,6 +19,7 @@ const PARTIES: Record<string, PartyInfo> = {
   QED: { name: "Quami Ekta Dal", short: "QED", color: "#8DB04A" },
   IEMC: { name: "Ittehad-e-Millat Council", short: "IEMC", color: "#26B3A3" },
   NCP: { name: "Nationalist Congress Party", short: "NCP", color: "#2A9D8F" },
+  AITC: { name: "All India Trinamool Congress", short: "TMC", color: "#2BB673" },
   AIMIM: { name: "All India Majlis-e-Ittehadul Muslimeen", short: "AIMIM", color: "#3FA37E" },
   AAAP: { name: "Aam Aadmi Party", short: "AAP", color: "#3A9AD9" },
   ASPKR: { name: "Azad Samaj Party (Kanshi Ram)", short: "ASP(KR)", color: "#B5E48C" },

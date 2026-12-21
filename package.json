@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "build:data": "node scripts/build-data.mjs",
+    "build:data": "node scripts/build-data.mjs && node scripts/build-extra.mjs",
     "fetch:images": "node scripts/fetch-images.mjs"
   },
   "dependencies": {
