@@ -5,6 +5,8 @@
 // Inputs (see data/SOURCES.md):
 //   data/raw/tcpd/Uttar_Pradesh_GA.csv.gz        TCPD: Lok Sabha results by assembly segment, 2014 and 2019
 //   data/raw/eci/UP_GE2024_AC_segments.csv       ECI statistical report 34, Lok Sabha 2024, UP rows
+//   data/raw/eci/UP_GE2024_AC_electors.csv       ECI report 15: electors by sex in each assembly seat
+//   data/raw/eci/UP_GE2024_PC_turnout.csv        ECI report 13: turnout by sex in each Lok Sabha seat
 //   data/raw/census/india-districts-census-2011.csv  Census of India 2011, district totals
 //
 // Outputs:
@@ -163,6 +165,32 @@ for (const d of [...new Set(seats.map((s) => s.district))].sort()) {
     ...(PARENT[d] ? { parent: PARENT[d] } : {}),
   };
 }
+
+// ---------- 2024 electors and turnout by sex ----------
+// Report 15 lists seats by name within each Lok Sabha seat; match them to report 34's numbers.
+const acNoByName = new Map(e24.map((r) => [`${r.pc_name}|${r.ac_name}`, +r.ac_no]));
+const electors = parse(fs.readFileSync(path.join(RAW, "eci", "UP_GE2024_AC_electors.csv")), { columns: true });
+for (const r of electors) {
+  const no = acNoByName.get(`${r.pc_name}|${r.ac_name}`);
+  if (!no) throw new Error(`No seat number for ${r.ac_name} (${r.pc_name})`);
+  ls[no - 1].electors = { male: +r.male, female: +r.female, tg: +r.tg };
+}
+if (ls.some((s) => !s.electors)) throw new Error("Electors missing for some seats");
+const turnout = parse(fs.readFileSync(path.join(RAW, "eci", "UP_GE2024_PC_turnout.csv")), { columns: true });
+const ls24 = lsState.find((y) => y.year === 2024);
+for (const r of turnout) {
+  const pc = ls24.pcs.find((p) => p.no === +r.pc_no);
+  Object.assign(pc, {
+    turnout: +r.turnout,
+    turnoutMale: +r.turnout_male,
+    turnoutFemale: +r.turnout_female,
+    votersMale: +r.voters_male,
+    votersFemale: +r.voters_female,
+    electorsMale: +r.electors_male,
+    electorsFemale: +r.electors_female,
+  });
+}
+if (ls24.pcs.some((p) => p.turnout == null)) throw new Error("Turnout missing for some Lok Sabha seats");
 
 fs.writeFileSync(path.join(OUT, "ls.json"), JSON.stringify(ls));
 fs.writeFileSync(path.join(OUT, "ls-state.json"), JSON.stringify(lsState));

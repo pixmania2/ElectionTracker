@@ -50,10 +50,13 @@ body {
   background-attachment: fixed;
 }
 
-/* Above the landmark photo backdrop, which is fixed behind everything. */
-body > :not([data-backdrop]) {
-  position: relative;
-  z-index: 1;
+/* Above the landmark photo backdrop, which is fixed behind everything. In the base layer, so
+   utilities win: the sticky header and fixed tab bar keep their own positions. */
+@layer base {
+  body > :not([data-backdrop]) {
+    position: relative;
+    z-index: 1;
+  }
 }
 
 /* Jaali: the stone lattice of Fatehpur Sikri and Lucknow's imambaras, used as a texture on panels. */

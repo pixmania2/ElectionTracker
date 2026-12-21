@@ -212,10 +212,10 @@ export default function StoryPage() {
             take power? Try it, then follow the campaign or look up your own seat.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
-            <Link href="/swing" className="rounded-xl bg-voter px-4 py-2 font-semibold text-ink-950 hover:bg-genda">
+            <Link href="/2027" className="rounded-xl bg-voter px-4 py-2 font-semibold text-ink-950 hover:bg-genda">
               Build your own 2027
             </Link>
-            <Link href="/news" className="rounded-xl border border-ink-600 px-4 py-2 font-semibold hover:border-fog-500">
+            <Link href="/2027#coverage" className="rounded-xl border border-ink-600 px-4 py-2 font-semibold hover:border-fog-500">
               Campaign coverage
             </Link>
             <Link href="/party" className="rounded-xl border border-ink-600 px-4 py-2 font-semibold hover:border-fog-500">

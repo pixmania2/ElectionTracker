@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import SegmentMap, { type MapLayer } from "@/components/SegmentMap";
 import { Rise } from "@/components/motion";
@@ -7,15 +6,9 @@ import { getDemographics, getLsSegments, getMap, getSeats } from "@/lib/data";
 import { party, partyColor } from "@/lib/parties";
 import type { Seat } from "@/lib/types";
 
-export const metadata: Metadata = {
-  title: "Who votes: religion, caste and reserved seats in UP",
-  description:
-    "Census 2011 religion and Scheduled Caste shares for every district of Uttar Pradesh, the 86 reserved seats and how they vote, and how a district's make-up lines up with its vote.",
-};
-
 const YEARS = [2012, 2017, 2022];
 
-export default function PeoplePage() {
+export default function PeopleSection() {
   const seats = getSeats();
   const demo = getDemographics();
   const up = stateDemographics(demo);
@@ -121,7 +114,7 @@ export default function PeoplePage() {
     <div className="mx-auto max-w-6xl space-y-16 px-4 py-12 sm:px-6">
       <header>
         <p className="gilded w-fit font-poster text-5xl">जनता</p>
-        <h1 className="font-display text-4xl font-extrabold tracking-tight sm:text-6xl">Who votes</h1>
+        <h2 className="font-display text-4xl font-extrabold tracking-tight sm:text-6xl">Who votes</h2>
         <p className="mt-4 max-w-2xl text-lg text-fog-300">
           Religion and caste shape how UP votes, and the parties plan around them. Here is what the census says about each
           district, and how the seats set aside for Scheduled Castes and Tribes have voted.
@@ -270,21 +263,29 @@ function Split({ c, total }: { c: Map<string, number>; total: number }) {
   );
 }
 
-function Scatter({
-  title,
-  pts,
-  xLabel,
-  yLabel,
-  color,
-}: {
+type ScatterProps = {
   title: string;
   pts: { name: string; x: number; y: number }[];
   xLabel: string;
   yLabel: string;
   color: string;
-}) {
-  const W = 520;
-  const H = 360;
+};
+
+function Scatter(props: ScatterProps) {
+  // A narrower drawing on phones keeps the labels readable instead of shrinking them.
+  return (
+    <>
+      <div className="sm:hidden">
+        <ScatterSvg {...props} W={340} H={300} />
+      </div>
+      <div className="hidden h-full sm:block">
+        <ScatterSvg {...props} W={520} H={360} />
+      </div>
+    </>
+  );
+}
+
+function ScatterSvg({ title, pts, xLabel, yLabel, color, W, H }: ScatterProps & { W: number; H: number }) {
   const pad = { l: 44, r: 16, t: 34, b: 44 };
   const xMax = Math.ceil(Math.max(...pts.map((p) => p.x)) / 10) * 10;
   const yMax = Math.ceil(Math.max(...pts.map((p) => p.y)) / 10) * 10;
@@ -353,9 +354,9 @@ function Scatter({
             </circle>
             {labelled.has(p.name) && (
               <text
-                x={x(p.x) + (x(p.x) > W - 110 ? -8 : 8)}
+                x={x(p.x) + (x(p.x) > W * 0.78 ? -8 : 8)}
                 y={y(p.y) + 4}
-                textAnchor={x(p.x) > W - 110 ? "end" : "start"}
+                textAnchor={x(p.x) > W * 0.78 ? "end" : "start"}
                 fontSize="11"
                 fill="#fbf1e3"
                 stroke="#12081b"

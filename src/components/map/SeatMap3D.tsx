@@ -59,6 +59,8 @@ type Props = {
   rightInset?: number;
   /** Fraction of the canvas width covered by overlay panels on the left. */
   leftInset?: number;
+  /** Touch screen: one finger scrolls the page, two turn and zoom the map. */
+  touch?: boolean;
 };
 
 export default function SeatMap3D(props: Props) {
@@ -74,7 +76,7 @@ export default function SeatMap3D(props: Props) {
       <directionalLight position={[-5, 8, 4]} intensity={2.3} color="#fff1dc" />
       <directionalLight position={[6, 3, -5]} intensity={0.7} color="#e2457a" />
       <pointLight position={[0, 2.5, 2]} intensity={6} distance={9} color="#ffb347" />
-      <Rig rightInset={props.rightInset ?? 0} leftInset={props.leftInset ?? 0} reducedMotion={props.reducedMotion} />
+      <Rig rightInset={props.rightInset ?? 0} leftInset={props.leftInset ?? 0} reducedMotion={props.reducedMotion} touch={props.touch ?? window.matchMedia("(pointer: coarse)").matches} />
       <GroundGlow />
       <Scene {...props} />
       <Sparkles
@@ -95,10 +97,25 @@ export default function SeatMap3D(props: Props) {
  * Frames the whole state in the canvas at any size, leaving room for overlay panels, and flies
  * in from above on first load.
  */
-function Rig({ rightInset, leftInset, reducedMotion }: { rightInset: number; leftInset: number; reducedMotion: boolean }) {
+function Rig({
+  rightInset,
+  leftInset,
+  reducedMotion,
+  touch,
+}: {
+  rightInset: number;
+  leftInset: number;
+  reducedMotion: boolean;
+  touch: boolean;
+}) {
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
   const { width, height } = useThree((s) => s.size);
   const controls = useRef<OrbitControlsImpl>(null);
+  const gl = useThree((s) => s.gl);
+  // OrbitControls claims every touch; give vertical swipes back to the page on phones.
+  useEffect(() => {
+    if (touch) gl.domElement.style.setProperty("touch-action", "pan-y");
+  }, [gl, touch]);
   const goal = useRef<{ pos: THREE.Vector3; target: THREE.Vector3 } | null>(null);
   const flying = useRef(!reducedMotion);
 
@@ -112,7 +129,8 @@ function Rig({ rightInset, leftInset, reducedMotion }: { rightInset: number; lef
     const dW = (MAP_W * 1.04) / 2 / Math.tan(hfov / 2);
     const dH = (MAP_D * 0.72) / 2 / Math.tan(vfov / 2);
     // Perspective makes the near edge larger, so a wide view can sit closer than the naive fit.
-    const d = Math.max(dW, dH) * (aspect > 1.3 ? 0.76 : 0.92) + 0.4;
+    // Tall phone screens are fitted by width, with room so the corners are not cut off.
+    const d = Math.max(dW, dH) * (aspect > 1.3 ? 0.76 : aspect < 0.8 ? 1.0 : aspect < 0.95 ? 0.9 : 0.92) + 0.4;
     const dir = new THREE.Vector3(0, 0.78, 0.63).normalize();
 
     // Shift the look-at point so the map centres in the area the overlays leave free.
@@ -145,6 +163,8 @@ function Rig({ rightInset, leftInset, reducedMotion }: { rightInset: number; lef
       enableDamping
       dampingFactor={0.08}
       onStart={() => (flying.current = false)}
+      // One finger is left to the page so the map does not trap scrolling; two fingers turn and zoom.
+      touches={touch ? { ONE: -1 as unknown as THREE.TOUCH, TWO: THREE.TOUCH.DOLLY_ROTATE } : undefined}
     />
   );
 }

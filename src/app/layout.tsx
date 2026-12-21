@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Bricolage_Grotesque, Instrument_Sans, JetBrains_Mono, Tiro_Devanagari_Hindi, Yatra_One } from "next/font/google";
 import "./globals.css";
 import PlaceBackdrop from "@/components/PlaceBackdrop";
+import { BottomNav, TopNav } from "@/components/SiteNav";
 import { PLACES } from "@/lib/media";
 
 const bricolage = Bricolage_Grotesque({ variable: "--font-bricolage", subsets: ["latin"] });
@@ -31,7 +32,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="flex min-h-full flex-col text-fog-100">
         <PlaceBackdrop places={PLACES} fallback="taj" />
-        <header className="sticky top-0 z-30 bg-ink-950/75 backdrop-blur-xl">
+        <header className="sticky top-0 z-30 bg-ink-950/90 backdrop-blur-xl">
           <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
             <Link href="/" className="group flex shrink-0 items-center gap-3">
               <InkMark />
@@ -40,26 +41,17 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               </span>
               <span className="hidden font-poster text-base text-voter/80 sm:inline">उत्तर प्रदेश चुनाव</span>
             </Link>
-            <nav className="-mr-2 flex gap-0.5 overflow-x-auto text-sm [scrollbar-width:none] sm:mr-0 sm:gap-1">
-              <NavLink href="/">Map</NavLink>
-              <NavLink href="/story">Story</NavLink>
-              <NavLink href="/swing">Swing</NavLink>
-              <NavLink href="/quiz">Quiz</NavLink>
-              <NavLink href="/lok-sabha">Lok Sabha</NavLink>
-              <NavLink href="/people">Who votes</NavLink>
-              <NavLink href="/party">Parties</NavLink>
-              <NavLink href="/mlas">MLAs</NavLink>
-              <NavLink href="/how-up-votes">Explainer</NavLink>
-              <NavLink href="/news">Coverage</NavLink>
-              <NavLink href="/sources">Sources</NavLink>
-            </nav>
+            <TopNav />
+            <Link href="/sources" className="text-xs text-fog-500 hover:text-fog-100 md:hidden">
+              Sources
+            </Link>
           </div>
         </header>
         <div className="zari" aria-hidden />
         <main className="flex-1">{children}</main>
         <div className="zari mt-16" aria-hidden />
         <footer>
-          <div className="mx-auto max-w-7xl px-4 pb-16 pt-6 text-xs leading-relaxed text-fog-500 sm:px-6 lg:pb-6 lg:pr-72">
+          <div className="mx-auto max-w-7xl px-4 pb-28 pt-6 text-xs leading-relaxed text-fog-500 sm:px-6 md:pb-16 lg:pb-6 lg:pr-72">
             Results: Trivedi Centre for Political Data, Ashoka University (Lok Dhaba), compiled from Election
             Commission of India statistical reports. Boundaries: DataMeet. Coverage links go to each publisher.{" "}
             <Link href="/sources" className="text-fog-300 underline decoration-ink-600 underline-offset-2 hover:text-fog-100">
@@ -67,16 +59,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             </Link>
           </div>
         </footer>
+        <BottomNav />
       </body>
     </html>
-  );
-}
-
-function NavLink({ href, children }: { href: string; children: React.ReactNode }) {
-  return (
-    <Link href={href} className="shrink-0 whitespace-nowrap rounded-md px-2 py-1.5 text-fog-300 sm:px-3 transition hover:bg-ink-800 hover:text-fog-100">
-      {children}
-    </Link>
   );
 }
 

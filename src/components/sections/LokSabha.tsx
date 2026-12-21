@@ -1,15 +1,8 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import SegmentMap, { type MapLayer } from "@/components/SegmentMap";
 import { GrowBar, Rise } from "@/components/motion";
 import { LS_YEARS, getLsSegments, getLsState, getMap, getSeats } from "@/lib/data";
 import { party, partyColor } from "@/lib/parties";
-
-export const metadata: Metadata = {
-  title: "The Lok Sabha view: how UP's 403 seats voted for Parliament",
-  description:
-    "Lok Sabha results for 2014, 2019 and 2024 counted for every assembly seat in Uttar Pradesh, and where voters split between state and national elections.",
-};
 
 // Apna Dal (Soneylal) is ADAL in Lok Sabha files and ADS in the 2022 assembly file.
 const same = (p: string) => (p === "ADS" ? "ADAL" : p);
@@ -22,7 +15,7 @@ const BLOC: Record<number, Partial<Record<string, "NDA" | "OPP">>> = {
 };
 const OPP_NAME: Record<number, string> = { 2019: "SP-BSP-RLD alliance", 2022: "SP alliance", 2024: "SP-Congress alliance" };
 
-export default function LokSabhaPage() {
+export default function LokSabhaSection() {
   const seats = getSeats();
   const ls = getLsSegments();
   const state = getLsState();
@@ -111,7 +104,7 @@ export default function LokSabhaPage() {
     <div className="mx-auto max-w-6xl space-y-16 px-4 py-12 sm:px-6">
       <header>
         <p className="gilded w-fit font-poster text-5xl">लोक सभा</p>
-        <h1 className="font-display text-4xl font-extrabold tracking-tight sm:text-6xl">The Lok Sabha view</h1>
+        <h2 className="font-display text-4xl font-extrabold tracking-tight sm:text-6xl">The Lok Sabha view</h2>
         <p className="mt-4 max-w-2xl text-lg text-fog-300">
           UP elects 80 MPs, and the Election Commission counts each one&apos;s votes assembly seat by assembly seat. That
           lets every Lok Sabha election be read as a dress rehearsal for the assembly: the same 403 seats, the same voters,

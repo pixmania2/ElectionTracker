@@ -7,6 +7,9 @@
 | `raw/tcpd/Uttar_Pradesh_GA.csv.gz` | TCPD Lok Dhaba archive, Lok Sabha results by assembly segment, same folder as above (`Uttar_Pradesh_GA.csv.gz`). 2014 and 2019 rows are used | 2026-12-21 | As TCPD above |
 | `raw/tcpd/Uttar_Pradesh_GE.csv.gz` | TCPD Lok Dhaba archive, Lok Sabha results by parliamentary seat (kept for checks, not read by the build) | 2026-12-21 | As TCPD above |
 | `raw/eci/UP_GE2024_AC_segments.csv` | Uttar Pradesh rows of the Election Commission of India's Lok Sabha 2024 statistical report 34, "Details of Assembly Segment of PC", <https://www.eci.gov.in/eci-backend/public/all_files/GE-2024-statistical-report/34-Details-Of-Assembly-Segment-Of-PC.xls> (12 MB, all India; not committed). Columns: PC, AC, electors, NOTA (EVM) and each candidate's EVM votes | 2026-12-21 | Government of India publication |
+| `raw/eci/UP_GE2024_AC_electors.csv` | UP rows of ECI Lok Sabha 2024 statistical report 15, "Assembly Segment Wise Information of Electors" (electors by sex, general + NRI + service) | 2026-12-21 | Government of India publication |
+| `raw/eci/UP_GE2024_PC_turnout.csv` | UP rows of ECI Lok Sabha 2024 statistical report 13, "PC Wise Voters Turn Out" (voters and turnout by sex for each Lok Sabha seat) | 2026-12-21 | Government of India publication |
+| `src/data/up/surveys.json` | CSDS-Lokniti post-poll survey estimates of how caste groups voted in UP, 2019 and 2024 Lok Sabha, as published in The Hindu and tabulated in ISAS Insights 752 (NUS, July 2024). Entered by hand | 2026-12-21 | Figures cited with attribution; survey estimates, statewide only |
 | `raw/census/india-districts-census-2011.csv` | Census of India 2011 district totals (Primary Census Abstract and religion table C-01), as compiled in <https://github.com/nishusharma1608/india-census-2011-analysis> | 2026-12-21 | Census data is a Government of India publication; the compilation carries no licence. Figures were spot-checked against the census (Rampur 50.6% Muslim, Sonbhadra 22.6% SC and 20.7% ST) |
 | `processed/up_ac.geojson` | Derived: UP's 403 seats filtered from `India_AC.shp`, simplified to 8% with mapshaper | 2026-12-21 | MIT (as above) |
 
@@ -30,7 +33,12 @@ today's districts were formed after 2011 and take their parent's figures: Amethi
 Prayagraj, Faizabad is Ayodhya, and so on; see `CENSUS_NAME` in the script). The census counts SC and ST but no
 other caste.
 
-The ECI file is an old-format `.xls`; the UP extract was made with Python's `xlrd`
+No source publishes how castes, women or age groups voted by district: votes are secret and the post-poll
+surveys are statewide. The site uses the surveys only statewide, and official counts (turnout by sex per Lok
+Sabha seat, electors by sex per assembly seat, candidates' sex and age) for anything by place. No 2022 assembly
+survey table by caste could be checked against a primary source, so 2022 is left out.
+
+The ECI files are old-format `.xls`; the UP extracts were made with Python's `xlrd`
 (`ignore_workbook_corruption=True`, needed for ECI's file) by `scripts/extract-eci-2024.py`, keeping rows where State/UT Name is Uttar Pradesh.
 
 ## Rebuilding

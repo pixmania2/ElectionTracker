@@ -45,15 +45,15 @@ export default function Home() {
         intro={
           <Stagger>
             <Rise>
-              <p className="gilded font-poster text-5xl leading-none sm:text-6xl">उत्तर प्रदेश</p>
+              <p className="gilded font-poster text-4xl leading-none sm:text-6xl">उत्तर प्रदेश</p>
             </Rise>
             <Rise>
-              <h1 className="mt-3 font-display text-4xl font-extrabold leading-[0.95] tracking-tight">
+              <h1 className="mt-2 font-display text-3xl font-extrabold leading-[0.95] tracking-tight sm:mt-3 sm:text-4xl">
                 403 seats. <span className="font-light text-fog-300">Who holds the heartland?</span>
               </h1>
             </Rise>
             <Rise>
-              <p className="mt-4 max-w-lg text-sm leading-relaxed text-fog-300 sm:text-base">
+              <p className="mt-4 hidden max-w-lg text-sm leading-relaxed text-fog-300 sm:block sm:text-base">
                 India&apos;s most populous state votes in early 2027. Every column is a constituency, coloured by who won it
                 and raised by how comfortably. Switch years to watch the state turn over.
               </p>
@@ -193,7 +193,7 @@ export default function Home() {
             Move votes between the NDA, the SP and its allies, and the BSP, and watch all 403 seats recount.
           </p>
         </div>
-        <Link href="/swing" className="rounded-xl bg-voter px-5 py-3 font-semibold text-ink-950 transition hover:bg-genda">
+        <Link href="/2027" className="rounded-xl bg-voter px-5 py-3 font-semibold text-ink-950 transition hover:bg-genda">
           Open the swingometer
         </Link>
       </section>
@@ -204,7 +204,7 @@ export default function Home() {
           <p className="mt-1 text-fog-300">The same stories, side by side across outlets, with the latest opinion polls.</p>
         </div>
         <Link
-          href="/news"
+          href="/2027#coverage"
           className="rounded-xl bg-fog-100 px-5 py-3 font-semibold text-ink-950 transition hover:bg-voter"
         >
           Read the coverage

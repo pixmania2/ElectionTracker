@@ -75,7 +75,7 @@ export type LsSegmentYear = {
   valid: number;
   cands: { name: string; party: string; votes: number; share: number }[];
 };
-export type LsSegment = { no: number; years: Record<number, LsSegmentYear> };
+export type LsSegment = { no: number; years: Record<number, LsSegmentYear>; electors: { male: number; female: number; tg: number } };
 
 export type LsStateYear = {
   year: number;
@@ -97,4 +97,20 @@ export type Demographics = {
   urbanHouseholds: number;
   /** Set for districts formed after 2011: the district whose figures they carry. */
   parent?: string;
+};
+
+export type LsPc = LsStateYear["pcs"][number] & {
+  turnout?: number;
+  turnoutMale?: number;
+  turnoutFemale?: number;
+  votersMale?: number;
+  votersFemale?: number;
+  electorsMale?: number;
+  electorsFemale?: number;
+};
+
+export type CasteSurvey = {
+  year: number;
+  sides: { key: string; label: string; party: string }[];
+  groups: ({ group: string } & Record<string, number | string>)[];
 };

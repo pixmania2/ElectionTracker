@@ -108,7 +108,7 @@ export default function SwingExplorer({
         <aside className="space-y-6">
           <div>
             <p className="gilded w-fit font-poster text-5xl">हवा का रुख</p>
-            <h1 className="font-display text-4xl font-extrabold tracking-tight">Build your own 2027</h1>
+            <h2 className="font-display text-4xl font-extrabold tracking-tight">Build your own 2027</h2>
             <p className="mt-3 text-fog-300">
               Start from each seat&apos;s 2022 vote, pick the alliances, then move votes between the blocs. Every seat is
               recounted as you drag.
@@ -197,7 +197,7 @@ export default function SwingExplorer({
         </aside>
 
         <section className="space-y-6">
-          <div className="relative h-[60svh] min-h-[420px] overflow-hidden rounded-3xl border border-ink-700/60 bg-ink-950/40 lg:h-[calc(100svh-150px)]" ref={box} onMouseLeave={() => setHover(null)}>
+          <div className="relative h-[44svh] min-h-[320px] overflow-hidden rounded-3xl border border-ink-700/60 bg-ink-950/40 sm:h-[60svh] sm:min-h-[420px] lg:h-[calc(100svh-150px)]" ref={box} onMouseLeave={() => setHover(null)}>
             {gl ? (
               <SeatMap3D
                 seats={mapSeats}
@@ -215,7 +215,7 @@ export default function SwingExplorer({
               <p className="p-6 text-fog-500">The 3D map needs WebGL, which this browser does not offer.</p>
             )}
             <div className="pointer-events-none absolute left-4 top-4 rounded-xl bg-ink-950/70 px-3 py-2 text-xs text-fog-300 backdrop-blur">
-              Taller columns are closer contests. Click a seat to open it.
+              Taller columns are closer contests. Tap or click a seat to open it.
             </div>
             <AnimatePresence>
               {hs && ho && hover && (
@@ -280,7 +280,7 @@ export default function SwingExplorer({
             {flips.length > 30 && <p className="mt-2 text-xs text-fog-500">and {flips.length - 30} more.</p>}
           </div>
           {/* On phones the controls and the map don't fit on one screen, so keep the count in view while dragging. */}
-          <div className="fixed inset-x-3 bottom-3 z-30 grid grid-cols-4 gap-1 rounded-2xl border border-ink-700 bg-ink-950/90 px-2 py-2 text-center shadow-2xl backdrop-blur-md lg:hidden">
+          <div className="fixed inset-x-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-30 grid grid-cols-4 gap-1 rounded-2xl border border-ink-700 bg-ink-950/90 px-2 py-2 text-center shadow-2xl backdrop-blur-md lg:hidden">
             {ORDER.map((b) => (
               <div key={b}>
                 <div className="font-display text-lg font-bold tabular" style={{ color: colorOf(b) }}>

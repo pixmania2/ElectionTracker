@@ -33,6 +33,7 @@ function hasWebGL() {
   return webglSupport;
 }
 const subscribeNoop = () => () => {};
+const isCoarse = () => window.matchMedia("(pointer: coarse)").matches;
 
 
 type Insets = { right: number; left: number; wide: boolean };
@@ -55,6 +56,8 @@ export default function MapExplorer({
   const router = useRouter();
   const reduced = useReducedMotion() ?? false;
   const webgl = useSyncExternalStore(subscribeNoop, hasWebGL, () => true);
+  const touch = useSyncExternalStore(subscribeNoop, isCoarse, () => false);
+  const [pinned, setPinned] = useState<number | null>(null);
   const [year, setYear] = useState(2022);
   const [view, setView] = useState<"3d" | "2d">("3d");
   const [mode, setMode] = useState<HeightMode>("margin");
@@ -100,7 +103,8 @@ export default function MapExplorer({
       .slice(0, 7);
   }, [seats, query]);
 
-  const go = (no: number) => router.push(`/seat/${byNo.get(no)!.slug}`);
+  // On touch screens a tap shows the seat's card first; a second tap on the card opens it.
+  const go = (no: number) => (touch ? setPinned(no) : router.push(`/seat/${byNo.get(no)!.slug}`));
   const onHover = (no: number | null, x?: number, y?: number) =>
     setHover(no == null ? null : { no, x: x ?? 20, y: y ?? 60, w: boxRef.current?.clientWidth ?? 800 });
 
@@ -108,12 +112,14 @@ export default function MapExplorer({
   const hr = hovered?.results[year];
   const leader = tally[0];
 
-  const controls = (
-    <div className="pointer-events-auto flex flex-wrap items-center gap-2">
-      <Segmented id="year" value={year} options={YEARS.map((y) => ({ value: y, label: String(y) }))} onChange={setYear} strong />
+  // Rendered twice (over the map on wide screens, under it on phones), so the sliding highlights
+  // need ids of their own in each place.
+  const controls = (at: string) => (
+    <div className="pointer-events-auto -mx-4 flex items-center gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0 lg:pb-0">
+      <Segmented id={`${at}-year`} value={year} options={YEARS.map((y) => ({ value: y, label: String(y) }))} onChange={setYear} strong />
       {webgl && (
         <Segmented
-          id="view"
+          id={`${at}-view`}
           value={view}
           options={[
             { value: "3d", label: "3D" },
@@ -125,7 +131,7 @@ export default function MapExplorer({
       {show3d && (
         <>
           <Segmented
-            id="mode"
+            id={`${at}-mode`}
             value={mode}
             options={[
               { value: "margin", label: "Safe seats rise" },
@@ -147,14 +153,14 @@ export default function MapExplorer({
   return (
     <section data-place="taj" className="relative lg:h-[calc(100svh-74px)] lg:min-h-[680px]">
       {/* Heading and controls: above the map on phones, floating over its top-left on wide screens. */}
-      <div className="pointer-events-none relative z-10 space-y-5 px-4 pt-8 sm:px-6 lg:absolute lg:left-10 lg:top-10 lg:max-w-[400px] lg:p-0">
+      <div className="pointer-events-none relative z-10 space-y-5 px-4 pt-6 sm:px-6 lg:absolute lg:left-10 lg:top-10 lg:max-w-[400px] lg:p-0">
         <div className="pointer-events-auto">{intro}</div>
-        {controls}
+        <div className="hidden lg:block">{controls("wide")}</div>
       </div>
 
       <div
         ref={boxRef}
-        className="relative mt-4 h-[64svh] min-h-[420px] lg:absolute lg:inset-0 lg:mt-0 lg:h-auto"
+        className="relative mt-2 h-[46svh] min-h-[320px] max-h-[520px] lg:absolute lg:inset-0 lg:mt-0 lg:h-auto lg:max-h-none"
         onMouseLeave={() => setHover(null)}
       >
         {show3d ? (
@@ -171,6 +177,7 @@ export default function MapExplorer({
             showCities={cities}
             rightInset={insets.right}
             leftInset={insets.left}
+            touch={touch}
           />
         ) : (
           <div className={`h-full ${insets.wide ? "py-8 pl-[440px] pr-[340px]" : "p-2"}`}>
@@ -179,7 +186,7 @@ export default function MapExplorer({
         )}
 
         <AnimatePresence>
-          {hovered && hr && hover && (
+          {!touch && hovered && hr && hover && (
             <motion.div
               key="tip"
               initial={{ opacity: 0, scale: 0.96 }}
@@ -211,12 +218,40 @@ export default function MapExplorer({
         </AnimatePresence>
 
         <div className="pointer-events-none absolute bottom-3 left-4 text-[11px] text-fog-500 lg:bottom-6 lg:left-10">
-          {show3d ? "Drag to turn the state, scroll to zoom, click a seat to open it." : "Hover a seat for its result, click to open it."}
+          {touch
+            ? show3d
+              ? "Tap a seat. Two fingers to turn and zoom."
+              : "Tap a seat for its result."
+            : show3d
+              ? "Drag to turn the state, scroll to zoom, click a seat to open it."
+              : "Hover a seat for its result, click to open it."}
         </div>
       </div>
 
-      {/* Party tally and search: a panel on the right on wide screens, below the map on phones. */}
-      <aside className="relative z-10 mx-4 mt-4 space-y-5 rounded-2xl border border-voter/20 bg-ink-900/75 p-5 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.8)] backdrop-blur-xl sm:mx-6 lg:absolute lg:right-6 lg:top-6 lg:mx-0 lg:mt-0 lg:max-h-[calc(100%-3rem)] lg:w-[300px] lg:overflow-y-auto">
+      {/* Phones: the tapped seat, the controls, and a compact tally. */}
+      <div className="relative z-10 space-y-4 px-4 sm:px-6 lg:hidden">
+        <AnimatePresence>
+          {pinned != null && byNo.get(pinned) && (
+            <motion.div
+              key={pinned}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 10 }}
+              className="-mt-16 flex items-center gap-3 rounded-2xl border border-voter/30 bg-ink-900/95 p-3.5 shadow-2xl backdrop-blur"
+            >
+              <PinnedSeat s={byNo.get(pinned)!} year={year} />
+              <button onClick={() => setPinned(null)} aria-label="Close" className="shrink-0 rounded-full p-2 text-fog-500">
+                ✕
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
+        {controls("phone")}
+        <MobileTally tally={tally} year={year} focusParty={focusParty} setFocusParty={setFocusParty} />
+      </div>
+
+      {/* Party tally and search: a panel on the right on wide screens. */}
+      <aside className="relative z-10 mx-4 mt-4 hidden space-y-5 rounded-2xl border border-voter/20 bg-ink-900/75 p-5 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.8)] backdrop-blur-xl sm:mx-6 lg:absolute lg:right-6 lg:top-6 lg:mx-0 lg:mt-0 lg:block lg:max-h-[calc(100%-3rem)] lg:w-[300px] lg:overflow-y-auto">
         <div>
           <div className="text-xs text-fog-500">Seats won in {year}</div>
           {leader && (
@@ -314,12 +349,83 @@ export default function MapExplorer({
   );
 }
 
+function PinnedSeat({ s, year }: { s: SeatSummary; year: number }) {
+  const r = s.results[year];
+  return (
+    <Link href={`/seat/${s.slug}`} className="flex min-w-0 flex-1 items-center gap-3">
+      <span className="h-10 w-1.5 shrink-0 rounded-full" style={{ background: partyColor(r?.party ?? "") }} />
+      <span className="min-w-0 flex-1">
+        <span className="block truncate font-display text-lg font-bold leading-tight">{s.name}</span>
+        <span className="block truncate text-xs text-fog-500">
+          {s.district} · {party(r?.party ?? "").short} by {r?.marginPct?.toFixed(1)}% in {year}
+        </span>
+      </span>
+      <span className="shrink-0 rounded-full bg-voter px-3 py-1.5 text-xs font-semibold text-ink-950">Open</span>
+    </Link>
+  );
+}
+
+/** The seat count as one stacked bar with tappable party chips. */
+function MobileTally({
+  tally,
+  year,
+  focusParty,
+  setFocusParty,
+}: {
+  tally: [string, number][];
+  year: number;
+  focusParty: string | null;
+  setFocusParty: (p: string | null) => void;
+}) {
+  const [lead, n] = tally[0] ?? ["", 0];
+  return (
+    <div className="rounded-2xl border border-voter/20 bg-ink-900/80 p-4 backdrop-blur-xl">
+      <div className="flex items-baseline justify-between gap-3">
+        <div className="flex items-baseline gap-2">
+          <span className="font-display text-4xl font-extrabold tabular" style={{ color: partyColor(lead) }}>
+            {n}
+          </span>
+          <span className="text-sm text-fog-300">{party(lead).short} seats</span>
+        </div>
+        <span className="text-xs text-fog-500">{n >= 202 ? "majority" : "short of 202"} · {year}</span>
+      </div>
+      <div className="relative mt-3 flex h-3 overflow-hidden rounded-full bg-ink-800">
+        {tally.map(([p, k]) => (
+          <motion.div
+            key={p}
+            layout
+            className="h-full"
+            style={{ background: partyColor(p), opacity: focusParty && focusParty !== p ? 0.25 : 1 }}
+            animate={{ width: `${(k / 403) * 100}%` }}
+          />
+        ))}
+        <div className="absolute inset-y-0 left-1/2 w-px bg-fog-100/80" title="202 for a majority" />
+      </div>
+      <div className="mt-3 flex flex-wrap gap-1.5">
+        {tally.map(([p, k]) => (
+          <button
+            key={p}
+            onClick={() => setFocusParty(focusParty === p ? null : p)}
+            aria-pressed={focusParty === p}
+            className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition ${
+              focusParty === p ? "border-fog-100 bg-ink-700" : "border-ink-700"
+            } ${focusParty && focusParty !== p ? "opacity-50" : ""}`}
+          >
+            <span className="h-2 w-2 rounded-full" style={{ background: partyColor(p) }} />
+            {party(p).short} <span className="font-mono">{k}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function Toggle({ on, onClick, color, children }: { on: boolean; onClick: () => void; color: string; children: React.ReactNode }) {
   return (
     <button
       onClick={onClick}
       aria-pressed={on}
-      className={`flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold backdrop-blur transition sm:text-sm ${
+      className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border px-3 py-2 text-xs font-semibold backdrop-blur transition sm:text-sm ${
         on ? "border-ink-600 bg-ink-800/80 text-fog-100" : "border-ink-700 bg-ink-950/60 text-fog-500"
       }`}
     >
@@ -343,7 +449,7 @@ function Segmented<T extends string | number>({
   strong?: boolean;
 }) {
   return (
-    <div className="flex rounded-xl border border-ink-600/80 bg-ink-950/70 p-1 backdrop-blur" role="radiogroup">
+    <div className="flex shrink-0 rounded-xl border border-ink-600/80 bg-ink-950/70 p-1 backdrop-blur" role="radiogroup">
       {options.map((o) => {
         const active = o.value === value;
         return (
@@ -352,7 +458,7 @@ function Segmented<T extends string | number>({
             role="radio"
             aria-checked={active}
             onClick={() => onChange(o.value)}
-            className={`relative rounded-lg px-3 py-1.5 text-xs font-semibold transition sm:text-sm ${
+            className={`relative whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition sm:text-sm ${
               active ? (strong ? "text-ink-950" : "text-fog-100") : "text-fog-500 hover:text-fog-100"
             }`}
           >

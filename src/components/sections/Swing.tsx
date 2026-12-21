@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import SwingExplorer from "@/components/swing/SwingExplorer";
 import { getSeats, getSeatSummaries, getStateSummary } from "@/lib/data";
 import { getPolls } from "@/lib/news";
@@ -8,12 +7,7 @@ import { BLOCS, type PollPreset, type SwingSeat } from "@/lib/swing";
 
 const mid = (r: Range | null) => (r ? (r.lo + r.hi) / 2 : null);
 
-export const metadata: Metadata = {
-  title: "Swingometer: build your own 2027 result",
-  description: "Shift votes between the NDA, the SP and its allies, and the BSP, and see which of UP's 403 seats change hands.",
-};
-
-export default async function SwingPage() {
+export default async function SwingSection() {
   const seats: SwingSeat[] = getSeats().map((s) => {
     const e = s.elections[2];
     const shares: Record<string, number> = {};

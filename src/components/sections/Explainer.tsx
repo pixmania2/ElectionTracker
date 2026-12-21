@@ -1,17 +1,11 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { Rise } from "@/components/motion";
 import { getSeats, getStateSummary } from "@/lib/data";
 
-export const metadata: Metadata = {
-  title: "How Uttar Pradesh votes",
-  description: "A plain guide to UP's assembly elections: 403 seats, the 202 majority, reserved seats, phases, EVMs, deposits and how a chief minister is chosen.",
-};
-
 const fmt = (n: number) => n.toLocaleString("en-IN");
 const crore = (n: number) => `${(n / 1e7).toFixed(1)} crore`;
 
-export default function HowUpVotes() {
+export default function ExplainerSection() {
   const seats = getSeats();
   const y22 = getStateSummary().find((y) => y.year === 2022)!;
   const sc = seats.filter((s) => s.type === "SC").length;
@@ -149,7 +143,7 @@ export default function HowUpVotes() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
       <p className="gilded w-fit font-poster text-5xl">चुनाव कैसे होता है</p>
-      <h1 className="font-display text-4xl font-extrabold tracking-tight sm:text-6xl">How Uttar Pradesh votes</h1>
+      <h2 className="font-display text-4xl font-extrabold tracking-tight sm:text-6xl">How Uttar Pradesh votes</h2>
       <p className="mt-4 max-w-2xl text-lg text-fog-300">
         New to UP elections? Ten things to know before 2027. Figures for 2022 come from this site&apos;s results data.
       </p>
@@ -168,10 +162,10 @@ export default function HowUpVotes() {
         <Link href="/story" className="rounded-xl bg-voter px-5 py-2.5 font-semibold text-ink-950 hover:bg-genda">
           Read the story of 2012 to 2022
         </Link>
-        <Link href="/swing" className="rounded-xl border border-ink-600 px-5 py-2.5 font-semibold hover:border-fog-500">
+        <Link href="/2027" className="rounded-xl border border-ink-600 px-5 py-2.5 font-semibold hover:border-fog-500">
           Try the swingometer
         </Link>
-        <Link href="/quiz" className="rounded-xl border border-ink-600 px-5 py-2.5 font-semibold hover:border-fog-500">
+        <Link href="/learn#quiz" className="rounded-xl border border-ink-600 px-5 py-2.5 font-semibold hover:border-fog-500">
           Take the quiz
         </Link>
       </div>

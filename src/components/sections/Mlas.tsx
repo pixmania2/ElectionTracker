@@ -1,15 +1,9 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { GrowBar, Rise } from "@/components/motion";
 import { getSeats } from "@/lib/data";
 import { party, partyColor } from "@/lib/parties";
 
-export const metadata: Metadata = {
-  title: "Who gets elected: UP's MLAs",
-  description: "How often sitting MLAs lose, who switched parties before 2022, the longest-serving members and the newcomers in UP's assembly.",
-};
-
-export default function MlasPage() {
+export default function MlasSection() {
   const seats = getSeats();
   const winners = (y: number) => seats.map((s) => ({ seat: s, c: s.elections[y].candidates[0] }));
 
@@ -44,7 +38,7 @@ export default function MlasPage() {
     <div className="mx-auto max-w-6xl space-y-16 px-4 py-12 sm:px-6">
       <header>
         <p className="gilded w-fit font-poster text-5xl">माननीय विधायक</p>
-        <h1 className="font-display text-4xl font-extrabold tracking-tight sm:text-6xl">Who gets elected</h1>
+        <h2 className="font-display text-4xl font-extrabold tracking-tight sm:text-6xl">Who gets elected</h2>
         <p className="mt-4 max-w-2xl text-lg text-fog-300">
           The people behind the 403 seats: how safe a sitting MLA really is, who changed sides, and who has been there for decades.
         </p>

@@ -1,5 +1,4 @@
 import Link from "next/link";
-import type { Metadata } from "next";
 import { GrowBar, Rise, Stagger } from "@/components/motion";
 import NewsFeed from "@/components/news/NewsFeed";
 import { getSeats, getStateSummary } from "@/lib/data";
@@ -7,11 +6,6 @@ import { getCoverage, type Article } from "@/lib/news";
 import { POLLS_URL, type Poll, type Range } from "@/lib/news/polls";
 import { TOPIC_RULES } from "@/lib/news/tag";
 import { party, partyColor } from "@/lib/parties";
-
-export const metadata: Metadata = {
-  title: "Campaign coverage and polls",
-  description: "UP 2027 election headlines from dozens of outlets in English and Hindi, compared side by side, with opinion polls.",
-};
 
 const ALLIANCES = [
   { key: "nda", label: "NDA", color: partyColor("BJP"), members: ["BJP", "ADS", "NINSHAD", "RLD", "SBSP"] },
@@ -28,7 +22,7 @@ const when = new Intl.DateTimeFormat("en-IN", {
   minute: "2-digit",
 });
 
-export default async function NewsPage() {
+export default async function CoverageSection() {
   const c = await getCoverage();
   const outlets = new Set(c.articles.map((a) => a.outlet)).size;
   const seatNames = Object.fromEntries(getSeats().map((s) => [s.slug, s.name]));
@@ -41,9 +35,9 @@ export default async function NewsPage() {
           <p className="gilded w-fit font-poster text-4xl leading-none">चुनावी चर्चा</p>
         </Rise>
         <Rise>
-          <h1 className="mt-2 font-display text-5xl font-extrabold tracking-tight sm:text-6xl">
+          <h2 className="mt-2 font-display text-5xl font-extrabold tracking-tight sm:text-6xl">
             The campaign, <span className="font-light text-fog-300">outlet by outlet</span>
-          </h1>
+          </h2>
         </Rise>
         <Rise>
           <p className="mt-4 max-w-2xl text-lg text-fog-300">
@@ -142,7 +136,7 @@ function Polls({ seats, votes }: { seats: Poll[]; votes: Poll[] }) {
       <Head kicker="Opinion polls" title="What the surveys project" />
       <p className="-mt-4 mb-6 text-sm text-fog-300">
         Want to see what each poll would mean seat by seat?{" "}
-        <Link href="/swing" className="text-voter underline">
+        <Link href="/2027" className="text-voter underline">
           Load it into the swingometer
         </Link>
         .

@@ -68,7 +68,7 @@ export default function Quiz({ pool }: { pool: QuizSeat[] }) {
   return (
     <div data-place="sarnath" className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
       <p className="gilded w-fit font-poster text-5xl">बूझो तो जानें</p>
-      <h1 className="font-display text-4xl font-extrabold tracking-tight sm:text-5xl">Guess who won</h1>
+      <h2 className="font-display text-4xl font-extrabold tracking-tight sm:text-5xl">Guess who won</h2>
       <p className="mt-3 text-lg text-fog-300">
         Ten seats that changed hands or went down to the wire in 2022. You get the seat and who held it before. Pick the winner.
       </p>

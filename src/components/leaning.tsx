@@ -54,14 +54,26 @@ export function leaningSentence(name: string, pts: Point[]) {
  * Lok Sabha alternating, as lines. Lok Sabha points are hollow.
  */
 export function LeaningChart({ pts }: { pts: Point[] }) {
+  // A narrower drawing on phones keeps the labels readable instead of shrinking them.
+  return (
+    <>
+      <div className="sm:hidden">
+        <LeaningSvg pts={pts} W={360} H={230} />
+      </div>
+      <div className="hidden sm:block">
+        <LeaningSvg pts={pts} W={640} H={250} />
+      </div>
+    </>
+  );
+}
+
+function LeaningSvg({ pts, W, H }: { pts: Point[]; W: number; H: number }) {
   const parties = new Set<string>();
   for (const p of pts) for (const [k, v] of p.shares) if (v >= 8 && k !== "IND") parties.add(k);
   const list = [...parties].sort(
     (a, b) => pts.reduce((n, p) => n + (p.shares.get(b) ?? 0), 0) - pts.reduce((n, p) => n + (p.shares.get(a) ?? 0), 0),
   );
-  const W = 640;
-  const H = 250;
-  const pad = { l: 34, r: 16, t: 14, b: 44 };
+  const pad = { l: 34, r: W < 500 ? 6 : 16, t: 14, b: 44 };
   const iw = W - pad.l - pad.r;
   const ih = H - pad.t - pad.b;
   const yMax = Math.max(50, Math.ceil(Math.max(...pts.flatMap((p) => [...p.shares.values()])) / 10) * 10);
@@ -116,7 +128,7 @@ export function LeaningChart({ pts }: { pts: Point[] }) {
               {p.year}
             </text>
             <text x={x(i)} y={H - 8} textAnchor="middle" fontSize="10.5" fill={p.kind === "lok sabha" ? "#5fd4e6" : "#b0948a"}>
-              {p.kind === "lok sabha" ? "Lok Sabha" : "Assembly"}
+              {p.kind === "lok sabha" ? (W < 500 ? "LS" : "Lok Sabha") : W < 500 ? "Assem." : "Assembly"}
             </text>
           </g>
         ))}

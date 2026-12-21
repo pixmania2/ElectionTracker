@@ -1,14 +1,8 @@
-import type { Metadata } from "next";
 import Quiz, { type QuizSeat } from "@/components/Quiz";
 import { getSeats } from "@/lib/data";
 import { regionOf } from "@/lib/regions";
 
-export const metadata: Metadata = {
-  title: "Quiz: guess who won",
-  description: "Ten Uttar Pradesh seats, ten guesses. Can you tell who won each one in 2022?",
-};
-
-export default function QuizPage() {
+export default function QuizSection() {
   // Seats worth asking about: ones that changed hands or were close, so knowing the state's
   // overall result is not enough to get them right.
   const pool: QuizSeat[] = getSeats()
