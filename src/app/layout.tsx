@@ -44,6 +44,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <NavLink href="/">Map</NavLink>
               <NavLink href="/story">Story</NavLink>
               <NavLink href="/swing">Swing</NavLink>
+              <NavLink href="/quiz">Quiz</NavLink>
               <NavLink href="/party">Parties</NavLink>
               <NavLink href="/news">Coverage</NavLink>
               <NavLink href="/sources">Sources</NavLink>
@@ -54,7 +55,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <main className="flex-1">{children}</main>
         <div className="zari mt-16" aria-hidden />
         <footer>
-          <div className="mx-auto max-w-7xl px-4 py-6 text-xs leading-relaxed text-fog-500 sm:px-6">
+          <div className="mx-auto max-w-7xl px-4 pb-16 pt-6 text-xs leading-relaxed text-fog-500 sm:px-6 lg:pb-6 lg:pr-72">
             Results: Trivedi Centre for Political Data, Ashoka University (Lok Dhaba), compiled from Election
             Commission of India statistical reports. Boundaries: DataMeet. Coverage links go to each publisher.{" "}
             <Link href="/sources" className="text-fog-300 underline decoration-ink-600 underline-offset-2 hover:text-fog-100">
