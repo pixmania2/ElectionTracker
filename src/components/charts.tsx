@@ -35,8 +35,8 @@ export function VoteShareChart({ elections }: { elections: Contest[] }) {
           const y = pad.t + innerH - (v / yMax) * innerH;
           return (
             <g key={v}>
-              <line x1={pad.l} x2={W - pad.r} y1={y} y2={y} stroke="#22304e" />
-              <text x={pad.l - 6} y={y + 4} textAnchor="end" fontSize="11" fontFamily="var(--font-mono)" fill="#8b97b4">
+              <line x1={pad.l} x2={W - pad.r} y1={y} y2={y} stroke="#3a2049" />
+              <text x={pad.l - 6} y={y + 4} textAnchor="end" fontSize="11" fontFamily="var(--font-mono)" fill="#b0948a">
                 {v}%
               </text>
             </g>
@@ -65,7 +65,7 @@ export function VoteShareChart({ elections }: { elections: Contest[] }) {
                   </rect>
                 );
               })}
-              <text x={pad.l + gi * groupW + groupW / 2} y={H - 8} textAnchor="middle" fontSize="12" fontFamily="var(--font-mono)" fill="#c3cbe0">
+              <text x={pad.l + gi * groupW + groupW / 2} y={H - 8} textAnchor="middle" fontSize="12" fontFamily="var(--font-mono)" fill="#e6d2b8">
                 {e.year}
               </text>
             </g>
@@ -90,14 +90,14 @@ export function LocatorMap({ map, no, color }: { map: MapData; no: number; color
   return (
     <svg viewBox={`0 0 ${map.width} ${map.height}`} className="h-auto w-full" role="img" aria-label="Location in Uttar Pradesh">
       {map.seats.map((s) => (
-        <path key={s.no} d={s.d} fill={s.no === no ? color : "#18243d"} stroke="#0a1120" strokeWidth={0.6} />
+        <path key={s.no} d={s.d} fill={s.no === no ? color : "#2e1a3d"} stroke="#12081b" strokeWidth={0.6} />
       ))}
       {seat && <>
           <circle cx={seat.cx} cy={seat.cy} r={22} fill="none" stroke={color} strokeWidth={2} opacity={0.5}>
             <animate attributeName="r" values="14;40" dur="2s" repeatCount="indefinite" />
             <animate attributeName="opacity" values="0.7;0" dur="2s" repeatCount="indefinite" />
           </circle>
-          <circle cx={seat.cx} cy={seat.cy} r={14} fill="none" stroke="#eef1f8" strokeWidth={2.5} />
+          <circle cx={seat.cx} cy={seat.cy} r={14} fill="none" stroke="#f2b83b" strokeWidth={2.5} />
         </>}
     </svg>
   );

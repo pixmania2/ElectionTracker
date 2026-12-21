@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "motion/react";
-import { useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { party, partyColor } from "@/lib/parties";
 import type { MapData, SeatSummary } from "@/lib/types";
 import type { HeightMode } from "./SeatMap3D";
@@ -26,17 +26,51 @@ function hasWebGL() {
 }
 const subscribeNoop = () => () => {};
 
-export default function MapExplorer({ map, seats }: { map: MapData; seats: SeatSummary[] }) {
+
+type Insets = { right: number; left: number; wide: boolean };
+
+/**
+ * The home page hero: a full-width 3D map with the page's heading, controls and party tally
+ * floating over it on wide screens, and stacked around it on phones.
+ */
+export default function MapExplorer({
+  map,
+  seats,
+  intro,
+  footer,
+}: {
+  map: MapData;
+  seats: SeatSummary[];
+  intro: React.ReactNode;
+  footer?: React.ReactNode;
+}) {
   const router = useRouter();
   const reduced = useReducedMotion() ?? false;
   const webgl = useSyncExternalStore(subscribeNoop, hasWebGL, () => true);
   const [year, setYear] = useState(2022);
   const [view, setView] = useState<"3d" | "2d">("3d");
   const [mode, setMode] = useState<HeightMode>("margin");
+  const [rivers, setRivers] = useState(true);
+  const [cities, setCities] = useState(true);
   const [focusParty, setFocusParty] = useState<string | null>(null);
   const [hover, setHover] = useState<{ no: number; x: number; y: number; w: number } | null>(null);
-  const boxRef = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState("");
+  const [insets, setInsets] = useState<Insets>({ right: 0, left: 0, wide: false });
+  const boxRef = useRef<HTMLDivElement>(null);
+
+  // On wide screens the overlays cover the top-left and right of the canvas; tell the 3D
+  // camera how much, so it frames the state in the space that is left.
+  useEffect(() => {
+    const el = boxRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => {
+      const w = e.contentRect.width;
+      const wide = w >= 1024;
+      setInsets(wide ? { right: 330 / w, left: Math.min(0.34, 430 / w), wide } : { right: 0, left: 0, wide });
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   const byNo = useMemo(() => new Map(seats.map((s) => [s.no, s])), [seats]);
   const show3d = view === "3d" && webgl;
@@ -64,177 +98,226 @@ export default function MapExplorer({ map, seats }: { map: MapData; seats: SeatS
 
   const hovered = hover ? byNo.get(hover.no) : null;
   const hr = hovered?.results[year];
+  const leader = tally[0];
+
+  const controls = (
+    <div className="pointer-events-auto flex flex-wrap items-center gap-2">
+      <Segmented id="year" value={year} options={YEARS.map((y) => ({ value: y, label: String(y) }))} onChange={setYear} strong />
+      {webgl && (
+        <Segmented
+          id="view"
+          value={view}
+          options={[
+            { value: "3d", label: "3D" },
+            { value: "2d", label: "2D" },
+          ]}
+          onChange={setView}
+        />
+      )}
+      {show3d && (
+        <>
+          <Segmented
+            id="mode"
+            value={mode}
+            options={[
+              { value: "margin", label: "Safe seats rise" },
+              { value: "battleground", label: "Close fights rise" },
+            ]}
+            onChange={setMode}
+          />
+          <Toggle on={rivers} onClick={() => setRivers(!rivers)} color="var(--color-ganga)">
+            Rivers
+          </Toggle>
+          <Toggle on={cities} onClick={() => setCities(!cities)} color="var(--color-voter)">
+            Cities
+          </Toggle>
+        </>
+      )}
+    </div>
+  );
 
   return (
-    <div className="overflow-hidden rounded-3xl border border-ink-700/70 bg-ink-900/60 shadow-[0_30px_80px_-30px_rgba(0,0,0,0.7)] backdrop-blur">
-      <div className="grid lg:grid-cols-[1fr_300px]">
-        <div ref={boxRef} className="relative h-[420px] sm:h-[600px]" onMouseLeave={() => setHover(null)}>
-          {/* Controls */}
-          <div className="absolute left-3 top-3 z-10 flex flex-wrap gap-2 sm:left-4 sm:top-4">
-            <Segmented
-              id="year"
-              value={year}
-              options={YEARS.map((y) => ({ value: y, label: String(y) }))}
-              onChange={setYear}
-              strong
-            />
-            {webgl && (
-              <Segmented
-                id="view"
-                value={view}
-                options={[
-                  { value: "3d", label: "3D" },
-                  { value: "2d", label: "2D" },
-                ]}
-                onChange={setView}
-              />
-            )}
-            {show3d && (
-              <Segmented
-                id="mode"
-                value={mode}
-                options={[
-                  { value: "margin", label: "Height: margin" },
-                  { value: "battleground", label: "Height: closeness" },
-                ]}
-                onChange={setMode}
-              />
-            )}
-          </div>
+    <section className="relative lg:h-[calc(100svh-74px)] lg:min-h-[680px]">
+      {/* Heading and controls: above the map on phones, floating over its top-left on wide screens. */}
+      <div className="pointer-events-none relative z-10 space-y-5 px-4 pt-8 sm:px-6 lg:absolute lg:left-10 lg:top-10 lg:max-w-[400px] lg:p-0">
+        <div className="pointer-events-auto">{intro}</div>
+        {controls}
+      </div>
 
-          {show3d ? (
-            <SeatMap3D
-              seats={seats}
-              year={year}
-              mode={mode}
-              focusParty={focusParty}
-              hovered={hover?.no ?? null}
-              onHover={onHover}
-              onSelect={go}
-              reducedMotion={reduced}
-            />
-          ) : (
+      <div
+        ref={boxRef}
+        className="relative mt-4 h-[64svh] min-h-[420px] lg:absolute lg:inset-0 lg:mt-0 lg:h-auto"
+        onMouseLeave={() => setHover(null)}
+      >
+        {show3d ? (
+          <SeatMap3D
+            seats={seats}
+            year={year}
+            mode={mode}
+            focusParty={focusParty}
+            hovered={hover?.no ?? null}
+            onHover={onHover}
+            onSelect={go}
+            reducedMotion={reduced}
+            showRivers={rivers}
+            showCities={cities}
+            rightInset={insets.right}
+            leftInset={insets.left}
+          />
+        ) : (
+          <div className={`h-full ${insets.wide ? "py-8 pl-[440px] pr-[340px]" : "p-2"}`}>
             <FlatMap map={map} byNo={byNo} year={year} focusParty={focusParty} hover={hover?.no ?? null} onHover={onHover} onSelect={go} />
-          )}
-
-          <div className="pointer-events-none absolute bottom-3 left-4 right-4 flex justify-between text-[11px] text-fog-500">
-            <span>
-              {show3d
-                ? mode === "margin"
-                  ? "Taller columns are safer wins. Drag to rotate, scroll to zoom."
-                  : "Taller columns were closer fights. Drag to rotate, scroll to zoom."
-                : "Hover a seat for its result, click for its history."}
-            </span>
           </div>
+        )}
 
-          <AnimatePresence>
-            {hovered && hr && hover && (
-              <motion.div
-                key="tip"
-                initial={{ opacity: 0, scale: 0.96 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.96 }}
-                transition={{ duration: 0.12 }}
-                className="pointer-events-none absolute z-20 w-64 rounded-xl border border-ink-600 bg-ink-850/95 p-3.5 text-sm shadow-2xl backdrop-blur"
-                style={{ left: hover.x + 290 > hover.w ? Math.max(8, hover.x - 272) : hover.x + 16, top: hover.y + 16 }}
+        <AnimatePresence>
+          {hovered && hr && hover && (
+            <motion.div
+              key="tip"
+              initial={{ opacity: 0, scale: 0.96 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.96 }}
+              transition={{ duration: 0.12 }}
+              className="pointer-events-none absolute z-20 w-64 rounded-xl border border-voter/30 bg-ink-900/95 p-3.5 text-sm shadow-[0_20px_50px_-10px_rgba(0,0,0,0.8)] backdrop-blur"
+              style={{ left: hover.x + 290 > hover.w ? Math.max(8, hover.x - 272) : hover.x + 16, top: hover.y + 16 }}
+            >
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="font-display text-base font-bold">{hovered.name}</span>
+                <span className="font-mono text-xs text-fog-500">AC {hovered.no}</span>
+              </div>
+              <div className="text-xs text-fog-500">
+                {hovered.district}
+                {hovered.type !== "GEN" && ` · reserved ${hovered.type}`}
+              </div>
+              <div className="mt-2.5 flex items-center gap-2">
+                <span className="h-3 w-3 rounded-sm" style={{ background: partyColor(hr.party) }} />
+                <span className="font-semibold">{party(hr.party).short}</span>
+                <span className="truncate text-fog-300">{hr.winner}</span>
+              </div>
+              <div className="mt-1 text-xs text-fog-500">
+                Won by <span className="font-mono text-fog-300">{hr.marginPct?.toFixed(1)}%</span>
+                {hr.runnerUp && ` over ${party(hr.runnerUp).short}`} in {year}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        <div className="pointer-events-none absolute bottom-3 left-4 text-[11px] text-fog-500 lg:bottom-6 lg:left-10">
+          {show3d ? "Drag to turn the state, scroll to zoom, click a seat to open it." : "Hover a seat for its result, click to open it."}
+        </div>
+      </div>
+
+      {/* Party tally and search: a panel on the right on wide screens, below the map on phones. */}
+      <aside className="relative z-10 mx-4 mt-4 space-y-5 rounded-2xl border border-voter/20 bg-ink-900/75 p-5 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.8)] backdrop-blur-xl sm:mx-6 lg:absolute lg:right-6 lg:top-6 lg:mx-0 lg:mt-0 lg:max-h-[calc(100%-3rem)] lg:w-[300px] lg:overflow-y-auto">
+        <div>
+          <div className="text-xs text-fog-500">Seats won in {year}</div>
+          {leader && (
+            <div className="mt-1 flex items-baseline gap-2">
+              <motion.span
+                key={`${year}-${leader[0]}`}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="font-display text-5xl font-extrabold tabular"
+                style={{ color: partyColor(leader[0]) }}
               >
-                <div className="flex items-baseline justify-between gap-2">
-                  <span className="font-display text-base font-bold">{hovered.name}</span>
-                  <span className="font-mono text-xs text-fog-500">AC {hovered.no}</span>
-                </div>
-                <div className="text-xs text-fog-500">
-                  {hovered.district}
-                  {hovered.type !== "GEN" && ` · reserved ${hovered.type}`}
-                </div>
-                <div className="mt-2.5 flex items-center gap-2">
-                  <span className="h-3 w-3 rounded-sm" style={{ background: partyColor(hr.party) }} />
-                  <span className="font-semibold">{party(hr.party).short}</span>
-                  <span className="truncate text-fog-300">{hr.winner}</span>
-                </div>
-                <div className="mt-1 text-xs text-fog-500">
-                  Won by <span className="font-mono text-fog-300">{hr.marginPct?.toFixed(1)}%</span>
-                  {hr.runnerUp && ` over ${party(hr.runnerUp).short}`} in {year}
-                </div>
-              </motion.div>
+                {leader[1]}
+              </motion.span>
+              <span className="text-sm text-fog-300">
+                for {party(leader[0]).name}
+                <span className="block text-xs text-fog-500">{leader[1] >= 202 ? "a majority" : "short of the 202 majority"}</span>
+              </span>
+            </div>
+          )}
+        </div>
+
+        <LayoutGroup>
+          <ul className="space-y-1">
+            {tally.map(([p, n]) => (
+              <motion.li key={p} layout transition={{ type: "spring", stiffness: 500, damping: 40 }}>
+                <button
+                  onClick={() => setFocusParty(focusParty === p ? null : p)}
+                  aria-pressed={focusParty === p}
+                  title={party(p).name}
+                  className={`group relative flex w-full items-center gap-2.5 overflow-hidden rounded-lg px-2.5 py-1.5 text-left text-sm transition ${
+                    focusParty === p ? "bg-ink-700" : "hover:bg-ink-800"
+                  } ${focusParty && focusParty !== p ? "opacity-50" : ""}`}
+                >
+                  <motion.span
+                    className="absolute inset-y-0 left-0 opacity-20"
+                    style={{ background: partyColor(p) }}
+                    animate={{ width: `${(n / 403) * 100}%` }}
+                    transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+                  />
+                  <span className="relative h-2.5 w-2.5 shrink-0 rounded-sm" style={{ background: partyColor(p) }} />
+                  <span className="relative flex-1 truncate">{party(p).short}</span>
+                  <span className="relative font-mono tabular">{n}</span>
+                </button>
+              </motion.li>
+            ))}
+          </ul>
+        </LayoutGroup>
+        <p className="text-xs leading-relaxed text-fog-500">
+          {focusParty ? (
+            <button onClick={() => setFocusParty(null)} className="text-voter hover:underline">
+              Show all parties
+            </button>
+          ) : (
+            "Click a party to light up only its seats."
+          )}
+        </p>
+
+        <div className="relative">
+          <label htmlFor="seat-search" className="mb-2 block text-xs text-fog-500">
+            Find a constituency
+          </label>
+          <input
+            id="seat-search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Name, district or number"
+            className="w-full rounded-xl border border-ink-600 bg-ink-950/60 px-3.5 py-2.5 text-sm text-fog-100 outline-none placeholder:text-fog-700 focus:border-voter/70"
+          />
+          <AnimatePresence>
+            {matches.length > 0 && (
+              <motion.ul
+                initial={{ opacity: 0, y: -4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                className="absolute inset-x-0 bottom-full z-30 mb-1 overflow-hidden rounded-xl border border-ink-600 bg-ink-850 text-sm shadow-2xl lg:bottom-auto lg:top-full lg:mb-0 lg:mt-1"
+              >
+                {matches.map((s) => (
+                  <li key={s.no}>
+                    <Link href={`/seat/${s.slug}`} className="flex justify-between gap-2 px-3.5 py-2 hover:bg-ink-700">
+                      <span className="truncate">{s.name}</span>
+                      <span className="shrink-0 text-fog-500">{s.district}</span>
+                    </Link>
+                  </li>
+                ))}
+              </motion.ul>
             )}
           </AnimatePresence>
         </div>
+      </aside>
 
-        <aside className="space-y-6 border-t border-ink-700/70 p-5 lg:border-l lg:border-t-0">
-          <div className="relative">
-            <label htmlFor="seat-search" className="mb-2 block text-xs font-medium text-fog-500">
-              Find a constituency
-            </label>
-            <input
-              id="seat-search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Name, district or number"
-              className="w-full rounded-xl border border-ink-600 bg-ink-950/60 px-3.5 py-2.5 text-sm text-fog-100 outline-none placeholder:text-fog-700 focus:border-voter/70"
-            />
-            <AnimatePresence>
-              {matches.length > 0 && (
-                <motion.ul
-                  initial={{ opacity: 0, y: -4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -4 }}
-                  className="absolute inset-x-0 z-30 mt-1 overflow-hidden rounded-xl border border-ink-600 bg-ink-850 text-sm shadow-2xl"
-                >
-                  {matches.map((s) => (
-                    <li key={s.no}>
-                      <Link href={`/seat/${s.slug}`} className="flex justify-between gap-2 px-3.5 py-2 hover:bg-ink-700">
-                        <span className="truncate">{s.name}</span>
-                        <span className="shrink-0 text-fog-500">{s.district}</span>
-                      </Link>
-                    </li>
-                  ))}
-                </motion.ul>
-              )}
-            </AnimatePresence>
-          </div>
+      {footer && (
+        <div className="relative z-10 mx-4 mt-6 sm:mx-6 lg:absolute lg:bottom-12 lg:left-10 lg:mx-0 lg:mt-0">{footer}</div>
+      )}
+    </section>
+  );
+}
 
-          <div>
-            <div className="mb-2 flex items-baseline justify-between">
-              <h3 className="text-xs font-medium text-fog-500">Seats won in {year}</h3>
-              {focusParty && (
-                <button onClick={() => setFocusParty(null)} className="text-xs text-voter hover:underline">
-                  Show all
-                </button>
-              )}
-            </div>
-            <LayoutGroup>
-              <ul className="space-y-1">
-                {tally.map(([p, n]) => (
-                  <motion.li key={p} layout transition={{ type: "spring", stiffness: 500, damping: 40 }}>
-                    <button
-                      onClick={() => setFocusParty(focusParty === p ? null : p)}
-                      aria-pressed={focusParty === p}
-                      title={party(p).name}
-                      className={`group relative flex w-full items-center gap-2.5 overflow-hidden rounded-lg px-2.5 py-1.5 text-left text-sm transition ${
-                        focusParty === p ? "bg-ink-700" : "hover:bg-ink-800"
-                      } ${focusParty && focusParty !== p ? "opacity-50" : ""}`}
-                    >
-                      <motion.span
-                        className="absolute inset-y-0 left-0 opacity-15"
-                        style={{ background: partyColor(p) }}
-                        animate={{ width: `${(n / 403) * 100}%` }}
-                        transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-                      />
-                      <span className="relative h-2.5 w-2.5 shrink-0 rounded-sm" style={{ background: partyColor(p) }} />
-                      <span className="relative flex-1 truncate">{party(p).short}</span>
-                      <span className="relative font-mono tabular">{n}</span>
-                    </button>
-                  </motion.li>
-                ))}
-              </ul>
-            </LayoutGroup>
-            <p className="mt-3 text-xs leading-relaxed text-fog-500">
-              Click a party to light up only its seats. A majority is 202 of 403.
-            </p>
-          </div>
-        </aside>
-      </div>
-    </div>
+function Toggle({ on, onClick, color, children }: { on: boolean; onClick: () => void; color: string; children: React.ReactNode }) {
+  return (
+    <button
+      onClick={onClick}
+      aria-pressed={on}
+      className={`flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold backdrop-blur transition sm:text-sm ${
+        on ? "border-ink-600 bg-ink-800/80 text-fog-100" : "border-ink-700 bg-ink-950/60 text-fog-500"
+      }`}
+    >
+      <span className="h-2 w-2 rounded-full transition" style={{ background: on ? color : "transparent", boxShadow: on ? `0 0 8px ${color}` : undefined, border: `1px solid ${color}` }} />
+      {children}
+    </button>
   );
 }
 
@@ -313,7 +396,7 @@ function FlatMap({
             d={g.d}
             fill={partyColor(p)}
             fillOpacity={focusParty && p !== focusParty ? 0.08 : 0.92}
-            stroke="#0a1120"
+            stroke="#12081b"
             strokeWidth={0.7}
             className="cursor-pointer outline-none transition-[fill-opacity] duration-300 focus-visible:stroke-voter"
             tabIndex={0}

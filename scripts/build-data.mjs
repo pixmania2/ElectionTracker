@@ -15,7 +15,7 @@ import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
 import { parse } from "csv-parse/sync";
-import { geoArea, geoMercator, geoPath } from "d3-geo";
+import { geoArea, geoBounds, geoContains, geoMercator, geoPath } from "d3-geo";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const OUT = path.join(ROOT, "src", "data", "up");
@@ -64,7 +64,52 @@ const map3d = geo.features
     return { no: f.properties.AC_NO, polys: polys.map((p) => p.map(project)) };
   })
   .sort((a, b) => a.no - b.no);
-fs.writeFileSync(path.join(OUT, "map3d.json"), JSON.stringify(map3d));
+// Rivers (Natural Earth, public domain): the Ganga and its tributaries define UP's geography.
+// Lines are clipped to the state itself; runs outside it are dropped.
+const RIVERS = { Ganges: "Ganga", Yamuna: "Yamuna", Ghaghara: "Ghaghara", Betwa: "Betwa", Chambal: "Chambal", Gandak: "Gandak", Son: "Son" };
+const seatBounds = geo.features.map((f) => [f, geoBounds(f)]);
+const inUP = (pt) =>
+  seatBounds.some(
+    ([f, [[x0, y0], [x1, y1]]]) => pt[0] >= x0 && pt[0] <= x1 && pt[1] >= y0 && pt[1] <= y1 && geoContains(f, pt),
+  );
+const riversGeo = JSON.parse(fs.readFileSync(path.join(ROOT, "data", "raw", "rivers", "ne_10m_rivers.geojson"), "utf8"));
+const rivers = [];
+for (const f of riversGeo.features) {
+  const name = RIVERS[(f.properties.name ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")];
+  if (!name || !f.geometry) continue;
+  const lines = f.geometry.type === "MultiLineString" ? f.geometry.coordinates : [f.geometry.coordinates];
+  for (const line of lines) {
+    let run = [];
+    const flush = () => {
+      if (run.length > 3) rivers.push({ name, line: run });
+      run = [];
+    };
+    for (const [lon, lat] of line) {
+      if (inUP([lon, lat])) run.push(projection([lon, lat]).map((v) => +v.toFixed(1)));
+      else flush();
+    }
+    flush();
+  }
+}
+
+// Major cities, for orientation labels on the map.
+const CITIES = [
+  ["Lucknow", "लखनऊ", 80.946, 26.847, 1],
+  ["Kanpur", "कानपुर", 80.332, 26.449, 2],
+  ["Varanasi", "वाराणसी", 82.973, 25.317, 1],
+  ["Prayagraj", "प्रयागराज", 81.846, 25.435, 2],
+  ["Agra", "आगरा", 78.008, 27.176, 2],
+  ["Gorakhpur", "गोरखपुर", 83.373, 26.76, 2],
+  ["Meerut", "मेरठ", 77.706, 28.984, 2],
+  ["Ayodhya", "अयोध्या", 82.199, 26.799, 2],
+  ["Bareilly", "बरेली", 79.432, 28.367, 3],
+  ["Jhansi", "झांसी", 78.568, 25.448, 3],
+].map(([name, hi, lon, lat, rank]) => {
+  const [x, y] = projection([lon, lat]);
+  return { name, hi, rank, x: +x.toFixed(1), y: +y.toFixed(1) };
+});
+
+fs.writeFileSync(path.join(OUT, "map3d.json"), JSON.stringify({ seats: map3d, rivers, cities: CITIES }));
 
 fs.writeFileSync(
   path.join(OUT, "map.json"),

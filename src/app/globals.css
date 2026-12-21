@@ -1,27 +1,35 @@
 @import "tailwindcss";
 
 /*
-  "Counting night": an ink-blue night palette so the party colours carry the data and glow
-  against it. The one non-party accent is the violet of the indelible ink voters get on
-  their finger, used sparingly for focus and highlights.
+  "Ganga at dusk": the palette of an evening on the Varanasi ghats and a Banarasi silk saree.
+  A deep aubergine night, zari gold for the one accent, ivory and sandstone for text, and the
+  glow of marigold, gulal pink and the river around the edges. Party colours carry the data on
+  top of it; none of the theme colours belongs to a party.
+
+  Token names are kept from the first theme (ink = grounds, fog = text, voter = accent) so
+  every component picks up the new values without edits.
 */
 @theme inline {
   --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
   --font-deva: var(--font-tiro), serif;
+  --font-poster: var(--font-yatra), var(--font-tiro), serif;
 
-  --color-ink-950: #0a1120;
-  --color-ink-900: #0f1829;
-  --color-ink-850: #131e33;
-  --color-ink-800: #18243d;
-  --color-ink-700: #22304e;
-  --color-ink-600: #31416a;
-  --color-fog-100: #eef1f8;
-  --color-fog-300: #c3cbe0;
-  --color-fog-500: #8b97b4;
-  --color-fog-700: #5d6a8a;
-  --color-voter: #b9a6ff;
+  --color-ink-950: #12081b;
+  --color-ink-900: #190d25;
+  --color-ink-850: #20112e;
+  --color-ink-800: #291639;
+  --color-ink-700: #3a2049;
+  --color-ink-600: #55305f;
+  --color-fog-100: #fbf1e3;
+  --color-fog-300: #e6d2b8;
+  --color-fog-500: #b0948a;
+  --color-fog-700: #74596a;
+  --color-voter: #f2b83b;
+  --color-ganga: #5fd4e6;
+  --color-gulal: #e2457a;
+  --color-genda: #ff9f1c;
 }
 
 :root {
@@ -35,27 +43,59 @@ html {
 body {
   font-family: var(--font-sans);
   background:
-    radial-gradient(1200px 600px at 70% -10%, rgb(185 166 255 / 0.08), transparent 60%),
-    radial-gradient(900px 500px at -10% 30%, rgb(244 114 22 / 0.05), transparent 60%),
+    radial-gradient(1100px 620px at 50% -12%, rgb(242 184 59 / 0.14), transparent 62%),
+    radial-gradient(800px 600px at 105% 25%, rgb(226 69 122 / 0.1), transparent 60%),
+    radial-gradient(900px 700px at -10% 85%, rgb(95 212 230 / 0.07), transparent 60%),
     var(--color-ink-950);
   background-attachment: fixed;
 }
 
-/* A faint dotted grid, like squared ballot paper, behind the content. */
+/* Jaali: the stone lattice of Fatehpur Sikri and Lucknow's imambaras, very faint behind everything. */
 body::before {
   content: "";
   position: fixed;
   inset: 0;
   pointer-events: none;
-  background-image: radial-gradient(rgb(195 203 224 / 0.07) 1px, transparent 1px);
-  background-size: 22px 22px;
-  mask-image: linear-gradient(to bottom, black, transparent 85%);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23f2b83b' stroke-opacity='0.07' stroke-width='1'%3E%3Crect x='16' y='16' width='32' height='32'/%3E%3Crect x='16' y='16' width='32' height='32' transform='rotate(45 32 32)'/%3E%3Ccircle cx='32' cy='32' r='6'/%3E%3Cpath d='M0 0L16 16M64 0L48 16M0 64L16 48M64 64L48 48'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse at 50% 0%, black 20%, transparent 75%);
   z-index: 0;
 }
 
 body > * {
   position: relative;
   z-index: 1;
+}
+
+/* Zari: a woven gold border band, as on a Banarasi saree, used to divide sections. */
+.zari {
+  height: 14px;
+  border-top: 1px solid rgb(242 184 59 / 0.45);
+  border-bottom: 1px solid rgb(242 184 59 / 0.45);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='12' viewBox='0 0 28 12'%3E%3Cpath d='M14 1.5L19 6L14 10.5L9 6Z' fill='none' stroke='%23f2b83b' stroke-opacity='0.75'/%3E%3Ccircle cx='14' cy='6' r='1.2' fill='%23f2b83b' fill-opacity='0.9'/%3E%3Ccircle cx='0' cy='6' r='1.5' fill='%23f2b83b' fill-opacity='0.55'/%3E%3Ccircle cx='28' cy='6' r='1.5' fill='%23f2b83b' fill-opacity='0.55'/%3E%3C/svg%3E");
+  background-repeat: repeat-x;
+  background-position: center;
+  opacity: 0.8;
+}
+
+/* Gold leaf text for the few words that should shine. */
+.gilded {
+  background: linear-gradient(100deg, #ffe3a3 0%, #f2b83b 35%, #ff9f1c 65%, #ffe3a3 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 7s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
 }
 
 :focus-visible {

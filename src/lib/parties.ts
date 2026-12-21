@@ -26,7 +26,7 @@ const PARTIES: Record<string, PartyInfo> = {
   NOTA: { name: "None of the Above", short: "NOTA", color: "#5D6A8A" },
 };
 
-const OTHER = "#6F7C99";
+const OTHER = "#8A7383";
 
 export function party(code: string): PartyInfo {
   return PARTIES[code] ?? { name: code, short: code, color: OTHER };

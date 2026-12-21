@@ -4,7 +4,7 @@ export const metadata: Metadata = { title: "Sources and methodology" };
 
 export default function Sources() {
   return (
-    <article className="max-w-3xl space-y-8 text-fog-300">
+    <article className="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6 space-y-8 text-fog-300">
       <header>
         <h1 className="font-display text-4xl font-extrabold tracking-tight text-fog-100">Sources and methodology</h1>
         <p className="mt-2">Every number on this site comes from a public source listed here.</p>

@@ -42,3 +42,4 @@ next-env.d.ts
 
 # raw all-India boundary shapefile (12 MB, re-downloadable; see data/SOURCES.md)
 /data/raw/boundaries/
+/data/raw/rivers/

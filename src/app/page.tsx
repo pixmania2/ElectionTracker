@@ -1,5 +1,6 @@
 import Link from "next/link";
 import MapExplorer from "@/components/map/MapExplorer";
+import Regions from "@/components/Regions";
 import { CountUp, GrowBar, Rise, Stagger } from "@/components/motion";
 import { getMap, getSeatSummaries, getSeats, getStateSummary } from "@/lib/data";
 import { party, partyColor } from "@/lib/parties";
@@ -7,8 +8,6 @@ import { party, partyColor } from "@/lib/parties";
 export default function Home() {
   const state = getStateSummary();
   const seats = getSeats();
-  const latest = state[state.length - 1];
-  const leader = latest.parties[0];
 
   // Seats that changed hands between the last two general elections, grouped by who held them.
   const flows = new Map<string, Map<string, number>>();
@@ -37,39 +36,38 @@ export default function Home() {
   const under5 = seats.filter((s) => (s.elections[s.elections.length - 1].marginPct ?? 0) < 5).length;
 
   return (
-    <div className="space-y-20">
-      <Stagger className="space-y-8">
-        <div className="grid items-end gap-8 lg:grid-cols-[1.4fr_1fr]">
-          <div>
+    <div>
+      <MapExplorer
+        map={getMap()}
+        seats={getSeatSummaries()}
+        intro={
+          <Stagger>
             <Rise>
-              <p className="font-deva text-lg text-voter">उत्तर प्रदेश विधानसभा चुनाव 2027</p>
+              <p className="gilded font-poster text-5xl leading-none sm:text-6xl">उत्तर प्रदेश</p>
             </Rise>
             <Rise>
-              <h1 className="mt-2 font-display text-5xl font-extrabold leading-[0.95] tracking-tight sm:text-6xl">
-                403 seats.
-                <br />
-                <span className="font-light text-fog-300">Who holds Uttar Pradesh?</span>
+              <h1 className="mt-3 font-display text-4xl font-extrabold leading-[0.95] tracking-tight">
+                403 seats. <span className="font-light text-fog-300">Who holds the heartland?</span>
               </h1>
             </Rise>
             <Rise>
-              <p className="mt-5 max-w-xl text-lg text-fog-300">
-                India&apos;s largest state votes in early 2027. Every column below is a constituency, coloured by who won
-                it and raised by how comfortably. Switch years to watch the state turn over.
+              <p className="mt-4 max-w-lg text-sm leading-relaxed text-fog-300 sm:text-base">
+                India&apos;s most populous state votes in early 2027. Every column is a constituency, coloured by who won it
+                and raised by how comfortably. Switch years to watch the state turn over.
               </p>
             </Rise>
-          </div>
-          <Rise>
-            <dl className="grid grid-cols-3 gap-px overflow-hidden rounded-2xl border border-ink-700/70 bg-ink-700/70">
-              <Stat label={`${party(leader.party).short} seats, 2022`} value={leader.seats} color={partyColor(leader.party)} />
-              <Stat label="Changed party since 2017" value={flipped} />
-              <Stat label="Won by under 5%" value={under5} />
-            </dl>
-          </Rise>
-        </div>
-        <Rise>
-          <MapExplorer map={getMap()} seats={getSeatSummaries()} />
-        </Rise>
-      </Stagger>
+          </Stagger>
+        }
+        footer={
+          <dl className="flex w-fit gap-px overflow-hidden rounded-2xl border border-voter/20 bg-voter/10 backdrop-blur-xl">
+            <Stat label="Seats that changed party in 2022" value={flipped} />
+            <Stat label="Won by under 5%" value={under5} />
+          </dl>
+        }
+      />
+
+      <div className="mx-auto max-w-7xl space-y-24 px-4 pt-20 sm:px-6">
+      <Regions />
 
       <section className="grid gap-12 lg:grid-cols-[1fr_1.1fr]">
         <div>
@@ -189,13 +187,14 @@ export default function Home() {
           Read the coverage
         </Link>
       </section>
+      </div>
     </div>
   );
 }
 
 function Stat({ label, value, color }: { label: string; value: number; color?: string }) {
   return (
-    <div className="bg-ink-900 p-4">
+    <div className="min-w-[120px] bg-ink-950/70 px-4 py-3">
       <dd className="font-display text-3xl font-extrabold sm:text-4xl" style={color ? { color } : undefined}>
         <CountUp value={value} />
       </dd>

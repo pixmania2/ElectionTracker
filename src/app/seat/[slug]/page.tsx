@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { regionOf } from "@/lib/regions";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { LocatorMap, VoteShareChart } from "@/components/charts";
@@ -27,9 +28,11 @@ export async function generateMetadata({ params }: PageProps<"/seat/[slug]">): P
 export default function SeatPage({ params }: PageProps<"/seat/[slug]">) {
   // Reading params inside Suspense lets every seat link share one prefetched shell.
   return (
-    <Suspense fallback={<SeatSkeleton />}>
-      <SeatContent params={params} />
-    </Suspense>
+    <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6">
+      <Suspense fallback={<SeatSkeleton />}>
+        <SeatContent params={params} />
+      </Suspense>
+    </div>
   );
 }
 
@@ -74,6 +77,13 @@ async function SeatContent({ params }: { params: PageProps<"/seat/[slug]">["para
               </Link>
               <span>/</span>
               <span>{seat.district}</span>
+              {regionOf(seat.subRegion) && (
+                <>
+                  <span>/</span>
+                  <span className="font-poster text-base text-voter">{regionOf(seat.subRegion)!.hi}</span>
+                  <span>{regionOf(seat.subRegion)!.name}</span>
+                </>
+              )}
               <span className="ml-auto font-mono text-xs">AC {String(seat.no).padStart(3, "0")}</span>
             </div>
           </Rise>

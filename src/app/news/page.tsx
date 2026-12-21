@@ -16,7 +16,7 @@ const ALLIANCES = [
   { key: "nda", label: "NDA", color: partyColor("BJP"), members: ["BJP", "ADS", "NINSHAD", "RLD", "SBSP"] },
   { key: "spPlus", label: "SP+", color: partyColor("SP"), members: ["SP", "INC"] },
   { key: "bsp", label: "BSP", color: partyColor("BSP"), members: ["BSP"] },
-  { key: "others", label: "Others", color: "#5d6a8a", members: [] },
+  { key: "others", label: "Others", color: "#8a7383", members: [] },
 ] as const;
 
 const when = new Intl.DateTimeFormat("en-IN", {
@@ -34,10 +34,10 @@ export default async function NewsPage() {
   const failed = c.feeds.filter((f) => !f.ok);
 
   return (
-    <div className="space-y-20">
+    <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 space-y-20">
       <Stagger>
         <Rise>
-          <p className="font-deva text-lg text-voter">चुनावी चर्चा</p>
+          <p className="gilded w-fit font-poster text-4xl leading-none">चुनावी चर्चा</p>
         </Rise>
         <Rise>
           <h1 className="mt-2 font-display text-5xl font-extrabold tracking-tight sm:text-6xl">
@@ -292,7 +292,7 @@ function AttentionGrid({ rows }: { rows: { outlet: string; total: number; partie
                       className="rounded-md py-1.5 text-center font-mono text-xs"
                       style={{
                         background: `color-mix(in srgb, ${partyColor(p)} ${Math.round(share * 85)}%, transparent)`,
-                        color: share > 0.35 ? "#0a1120" : "#c3cbe0",
+                        color: share > 0.35 ? "#12081b" : "#e6d2b8",
                       }}
                     >
                       {share > 0 ? `${Math.round(share * 100)}%` : "·"}

@@ -37,3 +37,11 @@ Seat numbers match between TCPD and DataMeet for all 403 seats; 11 names differ 
 District names come from TCPD's 2022 rows, mapped to today's official names (Allahabad is shown as
 Prayagraj, Prabuddha Nagar as Shamli, and so on; see `DISTRICT_RENAMES` in the build script).
 The build fails unless that gives UP's 75 districts. Lok Sabha seat names come from DataMeet.
+
+## Rivers (map decoration)
+
+- **Source:** Natural Earth, 1:10m "rivers and lake centerlines" (public domain).
+  `https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_rivers_lake_centerlines.geojson`
+- Save it as `data/raw/rivers/ne_10m_rivers.geojson` (7 MB, not committed) before running `npm run build:data`.
+- The build keeps the Ganga, Yamuna, Ghaghara, Betwa, Chambal, Gandak and Son, clipped to UP's boundary.
+- City label positions are coordinates typed into `scripts/build-data.mjs`.
