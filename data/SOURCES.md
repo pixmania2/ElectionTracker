@@ -54,3 +54,9 @@ The build fails unless that gives UP's 75 districts. Lok Sabha seat names come f
   `src/data/images.json`. The site credits every photo on the Sources page and under the backdrop.
 - Party background text in `src/lib/partyProfiles.ts` is written from the parties' Wikipedia articles; all numbers on
   party pages come from the TCPD results.
+
+## Fonts for share images
+
+`assets/fonts/` holds static WOFF cuts of Bricolage Grotesque (weights 500 and 800) from
+Fontsource's CDN (cdn.jsdelivr.net/fontsource), used only to draw the generated share images.
+Bricolage Grotesque is released under the SIL Open Font License 1.1.

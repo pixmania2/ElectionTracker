@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { PersonCard } from "@/components/Avatar";
+import ShareButtons from "@/components/ShareButtons";
 import { CountUp, GrowBar, Rise, Stagger } from "@/components/motion";
 import { getMap, getSeats, getStateSummary, YEARS } from "@/lib/data";
 import { party, partyColor } from "@/lib/parties";
@@ -92,6 +93,9 @@ async function PartyContent({ params }: { params: Promise<{ code: string }> }) {
               )}
               <Chip>Founded {p.founded}</Chip>
               <Chip>{ALLIANCE[p.alliance2027]}</Chip>
+            </div>
+            <div className="mt-4">
+              <ShareButtons text={`The ${p.name} in Uttar Pradesh: ${latest.seats} seats in 2022. Its record since 2012:`} />
             </div>
           </Rise>
           <Rise>

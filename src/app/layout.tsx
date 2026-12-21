@@ -13,6 +13,8 @@ const tiro = Tiro_Devanagari_Hindi({ variable: "--font-tiro", subsets: ["devanag
 const yatra = Yatra_One({ variable: "--font-yatra", subsets: ["devanagari", "latin"], weight: "400" });
 
 export const metadata: Metadata = {
+  // Absolute links for share images. Set NEXT_PUBLIC_SITE_URL once the site has a public address.
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
   title: {
     default: "UP 2027 Election Tracker",
     template: "%s · UP 2027 Election Tracker",

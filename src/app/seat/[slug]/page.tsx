@@ -4,6 +4,7 @@ import { regionOf } from "@/lib/regions";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import MySeatButton from "@/components/MySeatButton";
+import ShareButtons from "@/components/ShareButtons";
 import { LocatorMap, VoteShareChart } from "@/components/charts";
 import { GrowBar, Rise, Stagger } from "@/components/motion";
 import { getMap, getSeat, getSeats } from "@/lib/data";
@@ -96,7 +97,10 @@ async function SeatContent({ params }: { params: PageProps<"/seat/[slug]">["para
               {story} The {holder.name} (<span style={{ color: holder.color }}>{holder.short}</span>) won it in 2022.
               {seat.type !== "GEN" && ` Reserved for ${seat.type === "SC" ? "Scheduled Caste" : "Scheduled Tribe"} candidates.`}
             </p>
-            <MySeatButton slug={seat.slug} />
+            <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3">
+              <MySeatButton slug={seat.slug} />
+              <ShareButtons text={`${seat.name}, ${seat.district}: ${holder.short} won it in 2022. How has it voted since 2012?`} />
+            </div>
           </Rise>
           <Rise>
             <dl className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-ink-700/70 bg-ink-700/70 sm:grid-cols-4">

@@ -7,6 +7,7 @@
 // Only files under a free licence are kept: CC BY, CC BY-SA, CC0, public domain, or the
 // Government Open Data License - India (GODL) or GNU FDL; all allow reuse with attribution.
 import fs from "node:fs";
+import sharp from "sharp";
 import path from "node:path";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
@@ -92,7 +93,10 @@ async function download(url, out) {
     const r = await fetch(url, { headers: { "User-Agent": UA } });
     if (r.ok) {
       fs.mkdirSync(path.dirname(out), { recursive: true });
-      fs.writeFileSync(out, Buffer.from(await r.arrayBuffer()));
+      // Commons serves some portraits as PNG; store everything as real JPEG so the .jpg name holds
+      // and the share-image renderer, which sniffs the bytes, can read it.
+      const buf = Buffer.from(await r.arrayBuffer());
+      fs.writeFileSync(out, await sharp(buf).flatten({ background: "#12081b" }).jpeg({ quality: 85 }).toBuffer());
       return;
     }
     await new Promise((res) => setTimeout(res, 1500 * (i + 1)));

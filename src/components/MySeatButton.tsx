@@ -11,7 +11,7 @@ export default function MySeatButton({ slug }: { slug: string }) {
     <button
       onClick={() => setMySeat(slug)}
       disabled={isMine}
-      className={`mt-4 inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-sm transition ${
+      className={`inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-sm transition ${
         isMine ? "border-voter/60 bg-voter/10 text-voter" : "border-ink-600 text-fog-300 hover:border-voter hover:text-fog-100"
       }`}
     >
