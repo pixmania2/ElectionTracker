@@ -85,3 +85,14 @@ export async function getCoverage(): Promise<Coverage> {
         : [{ id: "all", ok: false, count: 0, error: String(news.reason) }],
   };
 }
+
+/** Just the opinion polls, for pages that don't need the headlines. Cached like the coverage. */
+export async function getPolls() {
+  "use cache";
+  cacheLife("hours");
+  try {
+    return await fetchPolls();
+  } catch {
+    return null;
+  }
+}

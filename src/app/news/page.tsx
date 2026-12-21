@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { GrowBar, Rise, Stagger } from "@/components/motion";
 import NewsFeed from "@/components/news/NewsFeed";
@@ -139,6 +140,13 @@ function Polls({ seats, votes }: { seats: Poll[]; votes: Poll[] }) {
   return (
     <section data-place="sarnath">
       <Head kicker="Opinion polls" title="What the surveys project" />
+      <p className="-mt-4 mb-6 text-sm text-fog-300">
+        Want to see what each poll would mean seat by seat?{" "}
+        <Link href="/swing" className="text-voter underline">
+          Load it into the swingometer
+        </Link>
+        .
+      </p>
       <div className="grid gap-10 lg:grid-cols-[1.3fr_1fr]">
         <div className="min-w-0">
           <h3 className="mb-3 text-sm text-fog-500">Seat projections, out of 403. The white line is the 202-seat majority.</h3>

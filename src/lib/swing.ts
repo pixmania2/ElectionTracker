@@ -28,6 +28,20 @@ export const BLOC_LABEL: Record<Bloc, string> = { NDA: "NDA", INDIA: "SP and all
 /** A party code whose colour stands for the bloc on maps. */
 export const BLOC_PARTY: Record<Bloc, string> = { NDA: "BJP", INDIA: "SP", BSP: "BSP", OTHER: "IND" };
 
+/** A published vote-share poll, turned into slider settings. Shares are in percent. */
+export type PollPreset = {
+  pollster: string;
+  date: string;
+  time: number;
+  nda: number;
+  sp: number;
+  bsp: number | null;
+  toNda: number;
+  toBsp: number;
+  /** The pollster's own seat projection, when it published one. */
+  own: { nda: number; sp: number } | null;
+};
+
 export type Scenario = { mode: AllianceMode; toNda: number; toBsp: number };
 
 export type SeatOutcome = { no: number; bloc: Bloc; party: string; margin: number; shares: Record<Bloc, number> };

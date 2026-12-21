@@ -12,6 +12,7 @@ import {
   BLOCS,
   type AllianceMode,
   type Bloc,
+  type PollPreset,
   type Scenario,
   type SwingSeat,
   averageShares,
@@ -48,7 +49,22 @@ const hasWebGL = () => {
 };
 const noop = () => () => {};
 
-export default function SwingExplorer({ seats, summaries }: { seats: SwingSeat[]; summaries: SeatSummary[] }) {
+const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+
+export default function SwingExplorer({
+  seats,
+  summaries,
+  polls,
+  base: base22,
+  pollsUrl,
+}: {
+  seats: SwingSeat[];
+  summaries: SeatSummary[];
+  polls: PollPreset[];
+  /** Statewide 2022 vote shares in today's alliances. */
+  base: { nda: number; sp: number; bsp: number };
+  pollsUrl: string;
+}) {
   const router = useRouter();
   const reduced = useReducedMotion() ?? false;
   const gl = useSyncExternalStore(noop, hasWebGL, () => true);
@@ -228,6 +244,16 @@ export default function SwingExplorer({ seats, summaries }: { seats: SwingSeat[]
             </AnimatePresence>
           </div>
 
+          {polls.length > 0 && (
+            <PollPanel
+              polls={polls}
+              base={base22}
+              url={pollsUrl}
+              seatsFor={(p) => tally(seats.map((x) => seatOutcome(x, { mode: "today", toNda: clamp(p.toNda, -15, 15), toBsp: clamp(p.toBsp, -10, 15) })))}
+              onLoad={(p) => setSc({ mode: "today", toNda: clamp(p.toNda, -15, 15), toBsp: clamp(p.toBsp, -10, 15) })}
+            />
+          )}
+
           <div className="rounded-2xl border border-ink-700/70 bg-ink-900/80 p-5 backdrop-blur-md">
             <h2 className="font-display text-xl font-bold">Seats that change bloc</h2>
             <p className="mb-3 text-sm text-fog-500">Compared with how they voted in 2022, closest first.</p>
@@ -373,6 +399,122 @@ function Need({ label, value, color }: { label: string; value: number | null; co
       </div>
       <div className="text-[11px] text-fog-500">{value === null || value === 0 ? "\u00a0" : value < 0 ? "swing to the SP side" : "swing to the NDA"}
       </div>
+    </div>
+  );
+}
+
+/** The published polls as a lead-over-time chart, each one loadable into the sliders. */
+function PollPanel({
+  polls,
+  base,
+  url,
+  seatsFor,
+  onLoad,
+}: {
+  polls: PollPreset[];
+  base: { nda: number; sp: number; bsp: number };
+  url: string;
+  seatsFor: (p: PollPreset) => Record<Bloc, number>;
+  onLoad: (p: PollPreset) => void;
+}) {
+  const W = 640;
+  const H = 180;
+  const pad = { l: 44, r: 16, t: 16, b: 28 };
+  const leads = polls.map((p) => p.nda - p.sp);
+  const baseLead = base.nda - base.sp;
+  const lo = Math.min(-5, ...leads, baseLead) - 2;
+  const hi = Math.max(5, ...leads, baseLead) + 2;
+  const t0 = Math.min(...polls.map((p) => p.time));
+  const t1 = Math.max(...polls.map((p) => p.time));
+  const x = (t: number) => pad.l + (t1 === t0 ? 0.5 : (t - t0) / (t1 - t0)) * (W - pad.l - pad.r);
+  const y = (v: number) => pad.t + ((hi - v) / (hi - lo)) * (H - pad.t - pad.b);
+  const ticks = [-10, -5, 0, 5, 10, 15, 20].filter((v) => v > lo && v < hi);
+  const nda = partyColor("BJP");
+  const sp = partyColor("SP");
+  return (
+    <div className="rounded-2xl border border-ink-700/70 bg-ink-900/80 p-5 backdrop-blur-md">
+      <h2 className="font-display text-xl font-bold">What the polls imply</h2>
+      <p className="mb-3 text-sm text-fog-500">
+        The NDA&apos;s lead over the SP side in each published vote-share poll. The dashed line is the 2022 result in today&apos;s
+        alliances, a {baseLead.toFixed(1)}-point NDA lead. Load a poll to see the seats it implies here.
+      </p>
+      <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label="NDA lead over the SP side in each opinion poll">
+        {ticks.map((v) => (
+          <g key={v}>
+            <line x1={pad.l} x2={W - pad.r} y1={y(v)} y2={y(v)} stroke={v === 0 ? "#74596a" : "#3a2049"} strokeWidth={v === 0 ? 1.2 : 1} />
+            <text x={pad.l - 8} y={y(v) + 4} textAnchor="end" fontSize={11} fill="#b0948a">
+              {v > 0 ? `+${v}` : v}
+            </text>
+          </g>
+        ))}
+        <text x={W - pad.r} y={y(0) - 6} textAnchor="end" fontSize={10.5} fill="#b0948a">
+          NDA ahead ↑
+        </text>
+        <text x={W - pad.r} y={y(0) + 14} textAnchor="end" fontSize={10.5} fill="#b0948a">
+          SP side ahead ↓
+        </text>
+        <text x={W - pad.r} y={y(baseLead) - 6} textAnchor="end" fontSize={10.5} fill="#f2b83b">
+          2022 result
+        </text>
+        {[polls[0], polls.at(-1)!].map((p, i) => (
+          <text key={i} x={x(p.time)} y={H - 6} textAnchor={i ? "end" : "start"} fontSize={11} fill="#b0948a">
+            {p.date}
+          </text>
+        ))}
+        <line x1={pad.l} x2={W - pad.r} y1={y(baseLead)} y2={y(baseLead)} stroke="#f2b83b" strokeDasharray="5 5" />
+        {polls.length > 1 && (
+          <polyline
+            points={polls.map((p) => `${x(p.time)},${y(p.nda - p.sp)}`).join(" ")}
+            fill="none"
+            stroke="#e6d2b8"
+            strokeOpacity={0.35}
+          />
+        )}
+        {polls.map((p) => {
+          const lead = p.nda - p.sp;
+          return (
+            <g key={`${p.pollster}-${p.date}`} className="cursor-pointer" onClick={() => onLoad(p)}>
+              <circle cx={x(p.time)} cy={y(lead)} r={7} fill={lead >= 0 ? nda : sp} stroke="#12081b" strokeWidth={2} />
+              <title>{`${p.pollster}, ${p.date}: NDA ${p.nda}%, SP side ${p.sp}%`}</title>
+            </g>
+          );
+        })}
+      </svg>
+      <ul className="mt-3 divide-y divide-ink-800 text-sm">
+        {[...polls].reverse().map((p) => {
+          const t = seatsFor(p);
+          return (
+            <li key={`${p.pollster}-${p.date}`} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-2">
+              <span className="min-w-[150px] font-semibold">{p.pollster}</span>
+              <span className="text-xs text-fog-500">{p.date}</span>
+              <span className="text-xs">
+                <span style={{ color: nda }}>NDA {p.nda}%</span> · <span style={{ color: sp }}>SP side {p.sp}%</span>
+                {p.bsp != null && <span className="text-fog-500"> · BSP {p.bsp}%</span>}
+              </span>
+              <span className="ml-auto text-right text-xs text-fog-300">
+                {p.own && (
+                  <span className="mr-3">
+                    their seats: <b style={{ color: nda }}>{p.own.nda}</b>–<b style={{ color: sp }}>{p.own.sp}</b>
+                  </span>
+                )}
+                this model: <b style={{ color: nda }}>{t.NDA}</b>–<b style={{ color: sp }}>{t.INDIA}</b>
+              </span>
+              <button onClick={() => onLoad(p)} className="rounded-full border border-ink-600 px-3 py-0.5 text-xs hover:border-voter">
+                Load
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      <p className="mt-2 text-[11px] text-fog-500">
+        Polls as listed in{" "}
+        <a href={url} className="underline" target="_blank" rel="noopener noreferrer">
+          Wikipedia&apos;s table
+        </a>
+        , each citing its pollster. &ldquo;This model&rdquo; applies each poll&apos;s swing evenly to every seat. Pollsters model seats
+        region by region, so their own projections can differ a lot: the gap is a measure of how much depends on where the votes
+        move, not just how many.
+      </p>
     </div>
   );
 }
