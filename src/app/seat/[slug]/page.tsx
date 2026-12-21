@@ -100,15 +100,25 @@ async function SeatContent({ params }: { params: PageProps<"/seat/[slug]">["para
             <dl className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-ink-700/70 bg-ink-700/70 sm:grid-cols-4">
               <Fact k="District" v={seat.district} />
               <Fact k="Lok Sabha seat" v={seat.parliamentary ?? "–"} />
-              <Fact k="Region" v={seat.subRegion || "–"} />
+              <Fact k="Region" v={regionOf(seat.subRegion)?.name ?? (seat.subRegion || "–")} />
               <Fact k="Electors, 2022" v={fmt(latest.electors)} mono />
             </dl>
           </Rise>
         </div>
         <Rise className="self-end">
-          <div className="rounded-2xl border border-ink-700/70 bg-ink-900/60 p-3">
-            <LocatorMap map={getMap()} no={seat.no} color={holder.color} />
-          </div>
+          <LocatorMap
+            map={getMap()}
+            no={seat.no}
+            district={seat.district}
+            colorOf={partyColor}
+            seats={all.map((s) => ({
+              no: s.no,
+              name: s.name,
+              slug: s.slug,
+              district: s.district,
+              party: s.elections[s.elections.length - 1].winner.party,
+            }))}
+          />
         </Rise>
       </Stagger>
 
