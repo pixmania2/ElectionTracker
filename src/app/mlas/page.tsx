@@ -92,7 +92,7 @@ export default function MlasPage() {
               {flows.map(([k, n]) => {
                 const [from, to] = k.split(">");
                 return (
-                  <li key={k} className="grid grid-cols-[150px_1fr_auto] items-center gap-3 text-sm">
+                  <li key={k} className="grid grid-cols-[120px_1fr_auto] sm:grid-cols-[150px_1fr_auto] items-center gap-3 text-sm">
                     <span>
                       <b style={{ color: partyColor(from) }}>{party(from).short}</b> <span className="text-fog-500">→</span>{" "}
                       <b style={{ color: partyColor(to) }}>{party(to).short}</b>
@@ -109,15 +109,15 @@ export default function MlasPage() {
               })}
             </ul>
           </div>
-          <div>
+          <div className="min-w-0">
             <h3 className="font-semibold text-fog-100">Switchers who won in 2022</h3>
             <ul className="mt-3 max-h-[380px] divide-y divide-ink-800 overflow-auto pr-2 text-sm">
               {switchWins.map(({ seat, c }) => (
                 <li key={seat.no} className="flex items-center gap-2 py-1.5">
-                  <Link href={`/seat/${seat.slug}`} className="truncate hover:text-voter">
+                  <Link href={`/seat/${seat.slug}`} className="min-w-0 truncate hover:text-voter">
                     {c.name}
                   </Link>
-                  <span className="truncate text-xs text-fog-500">{seat.name}</span>
+                  <span className="hidden min-w-0 truncate text-xs text-fog-500 sm:inline">{seat.name}</span>
                   <span className="ml-auto shrink-0 text-xs">
                     <span style={{ color: partyColor(c.lastParty!) }}>{party(c.lastParty!).short}</span>
                     <span className="text-fog-500"> → </span>

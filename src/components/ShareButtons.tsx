@@ -17,10 +17,10 @@ export default function ShareButtons({ text }: { text: string }) {
       <button className={`${btn} sm:hidden`} onClick={native}>
         Share…
       </button>
-      <button className={btn} onClick={() => open(`https://wa.me/?text=${encodeURIComponent(`${text} ${url()}`)}`)}>
+      <button className={`${btn} hidden sm:inline-block`} onClick={() => open(`https://wa.me/?text=${encodeURIComponent(`${text} ${url()}`)}`)}>
         WhatsApp
       </button>
-      <button className={btn} onClick={() => open(`https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url())}`)}>
+      <button className={`${btn} hidden sm:inline-block`} onClick={() => open(`https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url())}`)}>
         X
       </button>
       <button
