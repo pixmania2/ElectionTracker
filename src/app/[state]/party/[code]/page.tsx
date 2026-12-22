@@ -98,9 +98,23 @@ async function PartyContent({ params }: { params: Promise<{ state: string; code:
           <Rise>
             <p className="mt-6 max-w-2xl text-lg leading-relaxed text-fog-300">{p.story}</p>
             <p className="mt-3 max-w-2xl text-sm text-fog-500">
-              <span className="text-fog-300">Who votes for it: </span>
+              <span className="text-fog-300">Where its votes come from: </span>
               {p.base}
             </p>
+            {p.sources && (
+              <p className="mt-3 max-w-2xl text-xs leading-relaxed text-fog-500">
+                Background checked against{" "}
+                {p.sources.map((s, i) => (
+                  <span key={s.url}>
+                    {i > 0 && "; "}
+                    <a className="underline decoration-ink-600 underline-offset-2 hover:text-fog-100" href={s.url} target="_blank" rel="noopener noreferrer">
+                      {s.label}
+                    </a>
+                  </span>
+                ))}
+                . Vote figures are from our own seat results. Survey figures are estimates.
+              </p>
+            )}
           </Rise>
           {p.leaders.length > 0 && (
             <Rise>

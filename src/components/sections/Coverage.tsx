@@ -6,7 +6,7 @@ import type { PollColumn } from "@/lib/content/types";
 import { getSeats, getStateSummary } from "@/lib/data";
 import { STATES, type StateCode, type StateInfo } from "@/lib/states";
 import { getCoverage, type Article } from "@/lib/news";
-import { pollsUrl, type Poll, type Range } from "@/lib/news/polls";
+import { pollsHidden, pollsUrl, type Poll, type Range } from "@/lib/news/polls";
 import { TOPIC_RULES } from "@/lib/news/tag";
 import { party, partyColor } from "@/lib/parties";
 
@@ -41,7 +41,7 @@ export default async function CoverageSection({ st }: { st: StateCode }) {
           <p className="mt-4 max-w-2xl text-lg text-fog-300">
             <span className="font-mono text-fog-100">{c.articles.length}</span> election headlines from{" "}
             <span className="font-mono text-fog-100">{outlets}</span> outlets in the last three weeks{info.hindiNews && ", in English and Hindi"}.
-            Read how different newsrooms frame the same story, who they cover, and what the polls say.
+            Read how different newsrooms frame the same story, {pollsHidden(st) ? "and who they cover." : "who they cover, and what the polls say."}
           </p>
           <p className="mt-2 text-xs text-fog-500">
             Updated {when.format(new Date(c.fetchedAt))} IST. Refreshes hourly.
@@ -88,11 +88,17 @@ export default async function CoverageSection({ st }: { st: StateCode }) {
       <p className="text-xs leading-relaxed text-fog-500">
         Headlines link to each publisher; we show headlines only. Sources: Google News search feeds and the publishers&apos;
         own RSS feeds ({content.news.outlets}). Party and
-        topic tags come from keyword rules applied to the headline. Polls:{" "}
-        <a className="underline" href={pollsUrl(st)}>
-          Wikipedia&apos;s table of published opinion polls
-        </a>
-        , each citing its pollster.
+        topic tags come from keyword rules applied to the headline.
+        {!pollsHidden(st) && (
+          <>
+            {" "}
+            Polls:{" "}
+            <a className="underline" href={pollsUrl(st)}>
+              Wikipedia&apos;s table of published opinion polls
+            </a>
+            .
+          </>
+        )}
       </p>
     </div>
   );
@@ -110,6 +116,22 @@ function Head({ kicker, title }: { kicker: string; title: string }) {
 const mid = (r: Range | null) => (r ? (r.lo + r.hi) / 2 : 0);
 const show = (r: Range | null, pct = false) =>
   r ? (r.lo === r.hi ? `${r.lo}${pct ? "%" : ""}` : `${r.lo}–${r.hi}${pct ? "%" : ""}`) : "–";
+
+/** Who published a poll and how many people it asked, or a plain note that the table does not say. */
+function PollSource({ p }: { p: Poll }) {
+  return (
+    <>
+      {p.sample ? `sample ${p.sample}` : "sample size not given"} ·{" "}
+      {p.source ? (
+        <a className="underline decoration-ink-600 underline-offset-2 hover:text-fog-100" href={p.source} target="_blank" rel="noopener noreferrer">
+          source
+        </a>
+      ) : (
+        "no source cited"
+      )}
+    </>
+  );
+}
 
 /** For a state whose table of polls is still empty. */
 function NoPolls({ st }: { st: StateInfo }) {
@@ -153,6 +175,7 @@ function Polls({
     date: "March 2022",
     pollster: "2022 result in today's alliances",
     sample: null,
+    source: null,
     A: at(won.A),
     B: at(won.B),
     C: at(won.C),
@@ -162,7 +185,9 @@ function Polls({
   return (
     <section data-place="sarnath">
       <Head kicker="Opinion polls" title="What the surveys project" />
-      <p className="-mt-4 mb-6 text-sm text-fog-300">
+      <p className="-mt-4 mb-6 max-w-3xl text-sm text-fog-300">
+        These are the pollsters&apos; claims, not ours, and we have not checked how any was done. A poll with no sample size or no source
+        deserves extra doubt.{" "}
         Want to see what each poll would mean seat by seat?{" "}
         <Link href={`/${st.code}/2027`} className="text-voter underline">
           Load it into the swingometer
@@ -179,7 +204,12 @@ function Polls({
                   <span className="font-semibold">{p.pollster}</span>
                   <span className="text-xs text-fog-500">
                     {p.date}
-                    {p.sample && ` · sample ${p.sample}`}
+                    {p !== base && (
+                      <>
+                        {" · "}
+                        <PollSource p={p} />
+                      </>
+                    )}
                   </span>
                 </div>
                 <div className="relative flex h-7 overflow-hidden rounded-md bg-ink-800">
@@ -231,6 +261,9 @@ function Polls({
                         <td className="px-3 py-2">
                           <div className="font-medium">{p.pollster}</div>
                           <div className="text-xs text-fog-500">{p.date}</div>
+                          <div className="text-xs text-fog-500">
+                            <PollSource p={p} />
+                          </div>
                         </td>
                         {ALLIANCES.map((a) => (
                           <td

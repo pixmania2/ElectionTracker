@@ -63,6 +63,11 @@ async function SeatContent({ params }: { params: PageProps<"/[state]/seat/[slug]
 
   const latest = seat.elections[seat.elections.length - 1];
   const holder = party(latest.winner.party);
+  // The latest by-election since 2022, if there has been one, decides who holds the seat now.
+  const byElections = [...seat.byElections].sort((a, b) => b.year - a.year || (b.month ?? 0) - (a.month ?? 0));
+  const by = byElections.find((e) => e.year > 2022 || (e.year === 2022 && (e.month ?? 0) > 3));
+  const now = by && party(by.winner.party);
+  const byWhen = by && `${by.month ? MONTHS[by.month] + " " : ""}${by.year}`;
   const all = getSeats(st.code);
   const region = regionOf(st.code, seat.subRegion);
   const prev = all[seat.no - 2];
@@ -73,8 +78,8 @@ async function SeatContent({ params }: { params: PageProps<"/[state]/seat/[slug]
   const people = getDistrictDemographics(st.code, seat.district);
   const story =
     parties.size === 1
-      ? `${seat.name} has voted the same way in all three elections since 2012.`
-      : `${seat.name} has changed hands ${countFlips(seat.elections)} time${countFlips(seat.elections) === 1 ? "" : "s"} since 2012.`;
+      ? `${seat.name} has voted the same way in all three general elections since 2012.`
+      : `${seat.name} has changed hands ${countFlips(seat.elections)} time${countFlips(seat.elections) === 1 ? "" : "s"} at general elections since 2012.`;
 
   return (
     <div className="space-y-16" data-place={region?.place ?? st.places[0]}>
@@ -103,11 +108,21 @@ async function SeatContent({ params }: { params: PageProps<"/[state]/seat/[slug]
           <Rise>
             <p className="mt-3 max-w-xl text-lg text-fog-300">
               {story} The {holder.name} (<span style={{ color: holder.color }}>{holder.short}</span>) won it in 2022.
+              {now && (
+                <>
+                  {" "}
+                  {by.winner.party === latest.winner.party ? "It held the seat" : <>The {now.name} (<span style={{ color: now.color }}>{now.short}</span>) took it</>} in the{" "}
+                  <a href="#by-election" className="underline decoration-ink-600 underline-offset-4 hover:text-fog-100">
+                    {byWhen} by-election
+                  </a>
+                  , by {fmt(by.margin)} votes.
+                </>
+              )}
               {seat.type !== "GEN" && ` Reserved for ${seat.type === "SC" ? "Scheduled Caste" : "Scheduled Tribe"} candidates.`}
             </p>
             <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3">
               <MySeatButton st={st.code} slug={seat.slug} />
-              <ShareButtons text={`${seat.name}, ${seat.district}: ${holder.short} won it in 2022. How has it voted since 2012?`} />
+              <ShareButtons text={`${seat.name}, ${seat.district}: ${now ? `${now.short} won the ${byWhen} by-election` : `${holder.short} won it in 2022`}. How has it voted since 2012?`} />
             </div>
           </Rise>
           <Rise>
@@ -172,12 +187,19 @@ async function SeatContent({ params }: { params: PageProps<"/[state]/seat/[slug]
 
       <section className="space-y-10">
         <h2 className="font-display text-3xl font-bold tracking-tight">Full results</h2>
+        {by && (
+          <div id="by-election" className="scroll-mt-24">
+            <ResultTable e={by} title={`${byWhen} by-election`} />
+          </div>
+        )}
         {[...seat.elections].reverse().map((e) => (
           <ResultTable key={e.year} e={e} title={`${e.year} general election`} />
         ))}
-        {seat.byElections.map((e) => (
-          <ResultTable key={`${e.year}-${e.month}`} e={e} title={`${e.month ? MONTHS[e.month] + " " : ""}${e.year} by-election`} />
-        ))}
+        {byElections
+          .filter((e) => e !== by)
+          .map((e) => (
+            <ResultTable key={`${e.year}-${e.month}`} e={e} title={`${e.month ? MONTHS[e.month] + " " : ""}${e.year} by-election`} />
+          ))}
       </section>
 
       <nav className="grid grid-cols-2 gap-4 border-t border-ink-700/70 pt-6 text-sm">
@@ -198,7 +220,8 @@ async function SeatContent({ params }: { params: PageProps<"/[state]/seat/[slug]
       </nav>
 
       <p className="text-xs text-fog-500">
-        Sources: TCPD Lok Dhaba (Trivedi Centre for Political Data, Ashoka University), from ECI statistical reports; Lok
+        Sources: Election Commission of India statistical reports for 2022 and later by-elections; TCPD Lok Dhaba (Trivedi Centre for
+        Political Data, Ashoka University) for earlier elections and for who was a sitting MLA; Lok
         Sabha 2024 by assembly segment from ECI statistical report 34; Census of India 2011. Name in source data:{" "}
         {seat.tcpdName}.{" "}
         <Link href="/sources" className="text-fog-300 underline decoration-ink-600 underline-offset-2">

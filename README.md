@@ -23,11 +23,15 @@ npm run build
 
 ## Data
 
-Results come from TCPD Lok Dhaba (Ashoka University), compiled from Election Commission of India statistical reports.
+Results for 2022 and by-elections since come from the Election Commission of India's statistical reports; earlier ones from
+TCPD Lok Dhaba (Ashoka University), compiled from the same reports.
 Boundaries come from DataMeet. `data/SOURCES.md` lists every file, where it came from, its licence, the checks run on
 it, and how to rebuild.
 
 `npm run build:data` regenerates `src/data/<state>/*.json` from the raw files in `data/`.
+
+To hide opinion polls, for the periods around voting when they may not be shown, set `HIDE_POLLS=all` (or state codes, such as
+`HIDE_POLLS=up,goa`) on Vercel and redeploy.
 
 ## Layout
 

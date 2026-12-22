@@ -5,7 +5,7 @@ import { getSeats } from "@/lib/data";
 import type { StateCode } from "@/lib/states";
 import { cluster } from "./cluster";
 import { fetchAll } from "./fetch";
-import { fetchPolls, type Poll } from "./polls";
+import { fetchPolls, pollsHidden, type Poll } from "./polls";
 import { makeSeatMatcher, tagParties, tagTopics } from "./tag";
 
 export type Article = {
@@ -41,7 +41,7 @@ export async function getCoverage(st: StateCode): Promise<Coverage> {
   cacheLife("hours");
 
   const content = getContent(st);
-  const [news, polls] = await Promise.allSettled([fetchAll(content.news), fetchPolls(st)]);
+  const [news, polls] = await Promise.allSettled([fetchAll(content.news), pollsHidden(st) ? null : fetchPolls(st)]);
   const fetchedAt = new Date().toISOString();
   const seatMatch = makeSeatMatcher(getSeats(st));
   const cutoff = Date.now() - WINDOW_DAYS * 86400_000;
@@ -60,7 +60,9 @@ export async function getCoverage(st: StateCode): Promise<Coverage> {
       parties: tagParties(content.news.parties, it.title, it.lang),
       topics: tagTopics(it.title, it.lang),
       seats: it.lang === "en" ? seatMatch(it.title) : [],
-    }));
+    }))
+    // Headlines often quote the numbers, so they go when polls are switched off.
+    .filter((a) => !(pollsHidden(st) && a.topics.includes("polls")));
 
   // Which parties each outlet's election headlines are about: a rough read of where
   // each newsroom's attention goes, not a measure of bias.
@@ -93,6 +95,7 @@ export async function getCoverage(st: StateCode): Promise<Coverage> {
 export async function getPolls(st: StateCode) {
   "use cache";
   cacheLife("hours");
+  if (pollsHidden(st)) return null;
   try {
     return await fetchPolls(st);
   } catch {

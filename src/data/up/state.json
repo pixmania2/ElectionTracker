@@ -142,7 +142,7 @@
  {
   "year": 2022,
   "totalSeats": 403,
-  "turnout": 60.66,
+  "turnout": 61.03,
   "parties": [
    {
     "party": "BJP",
@@ -201,7 +201,7 @@
    {
     "party": "IND",
     "seats": 0,
-    "votes": 1019576,
+    "votes": 1019575,
     "share": 1.11
    }
   ]

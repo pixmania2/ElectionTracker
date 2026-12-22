@@ -1,0 +1,326 @@
+ac_no,ac_name,candidate,sex,age,party,votes
+1,Khundrakpam,Thokchom Lokeshwar Singh,MALE,55,INC,12211
+1,Khundrakpam,Thangjam Mohendro Singh,MALE,64,BJP,11996
+1,Khundrakpam,Elangbam Sovid Singh,MALE,45,RPPRINAT,497
+1,Khundrakpam,NOTA,,,NOTA,167
+1,Khundrakpam,Thangjam Shyam Singh,MALE,60,SHS,40
+2,Heingang,NONGTHOMBAM BIREN SINGH,MALE,61,BJP,24814
+2,Heingang,PANGEIJAM SARATCHANDRA SINGH,MALE,57,INC,6543
+2,Heingang,NOTA,,,NOTA,239
+3,Khurai,LEISHANGTHEM SUSINDRO MEITEI,MALE,38,BJP,11131
+3,Khurai,LAITONJAM JAYANANDA SINGH,MALE,31,NPEP,8894
+3,Khurai,KHAGOKPAM KHAMBA SINGH,MALE,64,RPPRINAT,6792
+3,Khurai,TOIJAM LOKENDRO SINGH,MALE,33,JD(U),2922
+3,Khurai,KHURAIJAM RATANKUMAR SINGH,MALE,67,NCP,2461
+3,Khurai,HEISNAM SUBHAS SINGH,MALE,56,LJPRV,385
+3,Khurai,R.K. AMUSANA SINGH,MALE,57,CPI,356
+3,Khurai,NOTA,,,NOTA,169
+4,Khetrigao,Sheikh Noorul Hassan,MALE,36,NPEP,13118
+4,Khetrigao,Nahakpam Indrajit Singh,MALE,45,BJP,12376
+4,Khetrigao,Wahengbam Rojit Singh @ Bullet,MALE,41,JD(U),5437
+4,Khetrigao,Mohammed Amin Shah,MALE,42,INC,2832
+4,Khetrigao,NOTA,,,NOTA,238
+4,Khetrigao,Punnam Rani Wangkhem,FEMALE,53,NCP,99
+5,Thongju,Thongam Biswajit Singh,MALE,46,BJP,15338
+5,Thongju,Seram Neken Singh,MALE,47,INC,8649
+5,Thongju,Sanglakpam Preshyojit Sharma,MALE,37,JD(U),4849
+5,Thongju,NOTA,,,NOTA,674
+6,Keirao,Lourembam Rameshwor Meetei,MALE,42,BJP,17335
+6,Keirao,Md. Nasiruddin Khan,MALE,40,NPEP,9126
+6,Keirao,M.I. Khan,MALE,58,NCP,983
+6,Keirao,Thongram Tony Meitei,MALE,49,INC,249
+6,Keirao,Toijam Debananda Singh,MALE,59,SHS,202
+6,Keirao,Yumnam Shanta Meetei,MALE,44,JD(U),111
+6,Keirao,NOTA,,,NOTA,97
+7,Andro,Thounaojam Shyamkumar,MALE,51,BJP,16739
+7,Andro,Lourembam Sanjoy Singh,MALE,40,NPEP,15282
+7,Andro,Asheibam Bele Singh,MALE,37,IND,894
+7,Andro,Keisham Ningthemjao Singh,MALE,59,INC,388
+7,Andro,NOTA,,,NOTA,120
+8,Lamlai,Khongbantabam Ibomcha,MALE,63,BJP,10105
+8,Lamlai,Kshetrimayum Biren Singh,MALE,60,JD(U),9984
+8,Lamlai,Achoibam Deben Singh,MALE,41,INC,7049
+8,Lamlai,Mongjam Poireihenba Meetei,MALE,35,RPPRINAT,957
+8,Lamlai,Sapam Kangleipal Meitei,MALE,40,IND,458
+8,Lamlai,NOTA,,,NOTA,112
+9,Thangmeiband,Khumukcham Joykisan Singh,MALE,57,JD(U),13629
+9,Thangmeiband,Jotin Waikhom,MALE,57,BJP,9856
+9,Thangmeiband,Hijam Nutanchandra Singh,MALE,55,INC,457
+9,Thangmeiband,NOTA,,,NOTA,360
+10,Uripok,KHWAIRAKPAM RAGHUMANI SINGH,MALE,59,BJP,8335
+10,Uripok,YUMNAM JOYKUMAR SINGH,MALE,68,NPEP,7426
+10,Uripok,KHOMBONGMAYUM SURESH SINGH,MALE,43,JD(U),5472
+10,Uripok,NUNGLEPAM MAHANANDA SINGH,MALE,38,INC,1540
+10,Uripok,NOTA,,,NOTA,268
+11,Sagolband,Rajkumar Imo Singh,MALE,45,BJP,11054
+11,Sagolband,Dr. Khwairakpam Loken Singh,MALE,59,JD(U),8398
+11,Sagolband,Moirangthem Momo Singh,MALE,47,INC,564
+11,Sagolband,NOTA,,,NOTA,228
+12,Keisamthong,NISHIKANT SAPAM,MALE,57,IND,8874
+12,Keisamthong,Maheshwar Thounaojam,MALE,29,RPPRINAT,8687
+12,Keisamthong,LANGPOKLAKPAM JAYANTA KUMAR SINGH,MALE,59,NPEP,5760
+12,Keisamthong,ELANGBAM SAMUEL JOHNSON,MALE,47,BJP,1816
+12,Keisamthong,NOTA,,,NOTA,142
+12,Keisamthong,ARIBAM PRAMODINI DEVI,FEMALE,77,INC,73
+13,Singjamei,Yumnam Khemchand Singh,MALE,58,BJP,8709
+13,Singjamei,Oinam Romen Singh,MALE,51,NPEP,6414
+13,Singjamei,Ngangbam Robert Singh,MALE,47,JD(U),2164
+13,Singjamei,Irengbam Hemochandra Singh,MALE,57,INC,1600
+13,Singjamei,NOTA,,,NOTA,128
+14,Yaiskul,Thokchom Satyabrata Singh,MALE,47,BJP,9724
+14,Yaiskul,Huidrom Vikramjit Singh,MALE,57,NPEP,9092
+14,Yaiskul,Thounaojam Brinda,FEMALE,43,JD(U),4574
+14,Yaiskul,Ningombam Helendro Singh,MALE,48,INC,526
+14,Yaiskul,Rajkumar Suraj Singh,MALE,49,SHS,122
+14,Yaiskul,NOTA,,,NOTA,119
+15,Wangkhei,Thangjam Arunkumar,MALE,54,JD(U),11593
+15,Wangkhei,Okram Henry,MALE,37,BJP,10840
+15,Wangkhei,Yumkham Erabot Singh,MALE,82,NPEP,9275
+15,Wangkhei,Rajkumar Priyobarta Singh,MALE,47,INC,416
+15,Wangkhei,NOTA,,,NOTA,337
+16,Sekmai,Heikham Dingo Singh,MALE,43,BJP,10010
+16,Sekmai,Ayangbam Oken Singh,MALE,51,NPEP,6677
+16,Sekmai,Khwairakpam Devendro Singh,MALE,58,JD(U),5966
+16,Sekmai,Ningthoujam Popilal Singh,MALE,26,NCP,2007
+16,Sekmai,Ningthoujam Biren Singh,MALE,59,INC,1595
+16,Sekmai,Khaidem Ranjit Singh,MALE,48,SHS,471
+16,Sekmai,NOTA,,,NOTA,190
+16,Sekmai,Khwairakpam Robin Singh,MALE,35,IND,186
+16,Sekmai,Maharabam Anita Devi,FEMALE,49,IND,99
+17,Lamsang,Sorokhaibam Rajen Singh,MALE,56,BJP,15185
+17,Lamsang,Pukhrambam Sumati Devi,FEMALE,63,NPEP,14785
+17,Lamsang,Arambam Karamjit Singh,MALE,43,IND,733
+17,Lamsang,Khundrakpam Kanba Meitei,MALE,46,JD(U),616
+17,Lamsang,Likmabam Manibabu Singh,MALE,60,INC,241
+17,Lamsang,NOTA,,,NOTA,210
+18,Konthoujam,Dr. Sapam Ranjan Singh,MALE,49,BJP,13432
+18,Konthoujam,Konthoujam Sharat Singh,MALE,58,NPEP,13038
+18,Konthoujam,Laishram Nando Singh,MALE,40,INC,895
+18,Konthoujam,Nongmaithem Herojit Singh,MALE,43,JD(U),811
+18,Konthoujam,NOTA,,,NOTA,152
+18,Konthoujam,Khoirom Binarani Devi,FEMALE,44,NCP,75
+19,Patsoi,Sapam Kunjakeswor (Keba) Singh,MALE,63,BJP,12186
+19,Patsoi,Akoijam Mirabai Devi,FEMALE,57,INC,11499
+19,Patsoi,R.K. Rameshwar Singh,MALE,52,NPEP,10741
+19,Patsoi,NOTA,,,NOTA,285
+19,Patsoi,Wakambam Ibomcha Singh,MALE,54,JD(U),125
+20,Langthabal,Karam Shyam,MALE,59,BJP,10815
+20,Langthabal,Okram Joy Singh,MALE,80,INC,8762
+20,Langthabal,Karam Nabakishor Singh,MALE,59,NPEP,5949
+20,Langthabal,Hijam Somarendro Singh,MALE,57,IND,504
+20,Langthabal,NOTA,,,NOTA,237
+21,Naoriya Pakhanglakpa,Sagolshem Kebi Devi,FEMALE,32,BJP,11058
+21,Naoriya Pakhanglakpa,Soibam Subhaschandra Singh,MALE,55,NPEP,10527
+21,Naoriya Pakhanglakpa,Soraisham Manaoton Singh,MALE,53,INC,9444
+21,Naoriya Pakhanglakpa,Konthoujam Manoranjan Singh,MALE,66,JD(U),1721
+21,Naoriya Pakhanglakpa,NOTA,,,NOTA,214
+22,Wangoi,KHURAIJAM LOKEN SINGH,MALE,51,NPEP,15606
+22,Wangoi,Oinam Lukhoi Singh,MALE,46,BJP,12340
+22,Wangoi,Salam Joy Singh,MALE,48,INC,156
+22,Wangoi,NOTA,,,NOTA,122
+23,Mayang Imphal,Kongkham Robindro Singh,MALE,33,BJP,14642
+23,Mayang Imphal,Dr. Khumujam Ratankumar Singh,MALE,58,INC,8513
+23,Mayang Imphal,Urikhimbam Ramesh Singh,MALE,47,NPEP,7374
+23,Mayang Imphal,NOTA,,,NOTA,150
+24,Nambol,THOUNAOJAM BASANTA KUMAR SINGH,MALE,57,BJP,16885
+24,Nambol,NAMEIRAKPAM LOKEN SINGH,MALE,53,INC,13825
+24,Nambol,NOTA,,,NOTA,124
+25,Oinam,Irengbam Nalini Devi,FEMALE,61,NPEP,10808
+25,Oinam,Laishram Radhakishore Singh,MALE,65,BJP,10366
+25,Oinam,Thokchom Ithoibi Devi,FEMALE,41,INC,3289
+25,Oinam,Laitonjam Brojen Singh,MALE,52,RPPRINAT,970
+25,Oinam,Thingbaijam Swarankumar Singh,MALE,49,JD(U),527
+25,Oinam,Ashem Babu Singh,MALE,49,SHS,408
+25,Oinam,Ngangom Shivakumar Singh,MALE,27,IND,145
+25,Oinam,NOTA,,,NOTA,128
+26,Bishenpur,Konthoujam Govindas Singh,MALE,56,BJP,13611
+26,Bishenpur,Oinam Nabakishore Singh,MALE,62,JD(U),12202
+26,Bishenpur,Ningthoujam Joykumar Singh,MALE,65,INC,3395
+26,Bishenpur,NOTA,,,NOTA,350
+27,Moirang,Thongam Shanti Singh,MALE,61,NPEP,14428
+27,Moirang,Mairembam Prithviraj Singh,MALE,41,BJP,12206
+27,Moirang,Pukhrem Sharatchandra Singh,MALE,71,INC,9404
+27,Moirang,NOTA,,,NOTA,271
+28,Thanga,Tongbram Robindro Singh,MALE,49,BJP,13095
+28,Thanga,Birla Haobijam,MALE,44,INC,7844
+28,Thanga,NOTA,,,NOTA,196
+29,Kumbi,Sanasam Premchandra Singh,MALE,46,BJP,8513
+29,Kumbi,Ahanthem Shanjoy Singh,MALE,46,JD(U),8141
+29,Kumbi,Ningthoujam Mangi Singh,MALE,71,NPEP,7787
+29,Kumbi,Dr. Khangembam Romesh Singh,MALE,45,INC,1169
+29,Kumbi,Naorem Sorojini Devi,FEMALE,43,IND,330
+29,Kumbi,NOTA,,,NOTA,147
+30,Lilong,Mohd Abdul Nasir,MALE,48,JD(U),16886
+30,Lilong,Y. Antas Khan,MALE,34,BJP,16316
+30,Lilong,Syed Anwar Hussain,MALE,52,INC,445
+30,Lilong,Abdul Manan,MALE,41,IND,162
+30,Lilong,NOTA,,,NOTA,140
+30,Lilong,Md Irshad Hussain,MALE,28,IND,20
+31,Thoubal,Okram Ibobi Singh,MALE,73,INC,15085
+31,Thoubal,Leitanthem Basanta Singh,MALE,53,BJP,12542
+31,Thoubal,Konsam Michael Singh,MALE,67,SHS,1622
+31,Thoubal,NOTA,,,NOTA,187
+31,Thoubal,Irom Chaoba Singh,MALE,62,JD(U),145
+32,Wangkhem,Keisham Meghachandra Singh,MALE,48,INC,8889
+32,Wangkhem,Yumnam Nabachandra Singh,MALE,47,BJP,7597
+32,Wangkhem,Prof. (Dr.) Nimai Chand Luwang,MALE,74,RPPRINAT,7100
+32,Wangkhem,Kharibam Jiban Singh,MALE,48,NPEP,3474
+32,Wangkhem,Kangabam Jadu @ Jadumani Singh,MALE,52,JD(U),2891
+32,Wangkhem,NOTA,,,NOTA,136
+32,Wangkhem,Oinam Haridas Singh,MALE,58,NCP,82
+32,Wangkhem,Md Abdul Halim,MALE,51,IND,74
+32,Wangkhem,Laishram Domen Singh,MALE,37,IND,34
+33,Heirok,Thokchom Radheshyam Singh,MALE,57,BJP,13589
+33,Heirok,Moirangthem Okendro,MALE,54,INC,13186
+33,Heirok,Ningthoujam Diten Singh,MALE,53,NPEP,4766
+33,Heirok,NOTA,,,NOTA,121
+33,Heirok,Moirangthem Totomsana Nongshaba,MALE,50,RJSNP,86
+34,Wangjing Tentha,Paonam Brojen Singh,MALE,56,BJP,15765
+34,Wangjing Tentha,Moirangthem Hemanta Singh,MALE,60,INC,13852
+34,Wangjing Tentha,Usham Manglem,MALE,26,NPEP,723
+34,Wangjing Tentha,NOTA,,,NOTA,158
+35,Khangabo,Surjakumar Okram,MALE,34,INC,17435
+35,Khangabo,Khundrakpam Menjor Mangang,MALE,57,BJP,9632
+35,Khangabo,Thokchom Jadumani Singh,MALE,57,JD(U),7555
+35,Khangabo,NOTA,,,NOTA,413
+36,Wabgai,Dr.USHAM DEBEN SINGH,MALE,53,BJP,9138
+36,Wabgai,MD.FAJUR RAHIM,MALE,51,INC,9088
+36,Wabgai,MAYENGBAM RANJIT SINGH,MALE,47,NPEP,5873
+36,Wabgai,MD. SIKANDER,MALE,43,JD(U),3601
+36,Wabgai,SAKIR AHMED,MALE,39,IND,1501
+36,Wabgai,NOTA,,,NOTA,152
+37,Kakching,MAYANGLAMBAM RAMESHWAR SINGH,MALE,53,NPEP,8546
+37,Kakching,Yengkhom Surchandra Singh,MALE,70,BJP,7341
+37,Kakching,KSHETRIMAYUM KENNEDY SINGH,MALE,48,INC,5873
+37,Kakching,Naorem Nabachandra Singh,MALE,58,JD(U),2451
+37,Kakching,YENGKHOM NILACHANDRA SINGH,MALE,61,NCP,2009
+37,Kakching,YENGKHOM ROMA DEVI,FEMALE,51,CPI,676
+37,Kakching,NOTA,,,NOTA,239
+38,Hiyanglam,DR. YUMNAM RADHESHYAM SINGH,MALE,67,BJP,8713
+38,Hiyanglam,DR. HUIDROM JITEN SINGH,MALE,50,INC,6584
+38,Hiyanglam,ELANGBAM DWIJAMANI SINGH,MALE,62,JD(U),6559
+38,Hiyanglam,MAIBAM DHANABIR SINGH,MALE,55,NPEP,4223
+38,Hiyanglam,NOTA,,,NOTA,150
+38,Hiyanglam,NONGMAITHEM SANJAY SINGH,MALE,41,RPPRINAT,134
+39,Sugnoo,KANGUJAM RANJIT SINGH,MALE,60,INC,12673
+39,Sugnoo,MAYANGLAMBAM BINOD,MALE,45,BJP,11657
+39,Sugnoo,KAKYENPAIBAM MUKTASANA SINGH,MALE,42,IND,555
+39,Sugnoo,NOTA,,,NOTA,146
+40,Jiribam,MD. ACHAB UDDIN,MALE,56,JD(U),12313
+40,Jiribam,NAMEIRAKPAM BUDHACHANDRA SINGH,MALE,47,BJP,11897
+40,Jiribam,MAKAKMAYUM ABBAS KHAN,MALE,28,NPEP,1113
+40,Jiribam,BADRUR RAHMAN,MALE,42,INC,746
+40,Jiribam,NOTA,,,NOTA,579
+41,Chandel,SS. Olish,FEMALE,44,BJP,37066
+41,Chandel,Langhu Paulhring Anal,MALE,47,NPF,9725
+41,Chandel,NOTA,,,NOTA,91
+42,Tengnoupal,LETPAO HAOKIP,MALE,45,BJP,21663
+42,Tengnoupal,D. Korungthang,MALE,60,NPF,15252
+42,Tengnoupal,Wairok Morung Makunga,MALE,62,INC,4099
+42,Tengnoupal,Tantanga Kohai Moshilpha,MALE,54,IND,777
+42,Tengnoupal,Kh. David Maring,MALE,56,RPPRINAT,52
+42,Tengnoupal,NOTA,,,NOTA,32
+42,Tengnoupal,Jamkholun Haokip,MALE,56,IND,27
+43,Phungyar,LEISHIYO KEISHING,MALE,47,NPF,11642
+43,Phungyar,AWUNG SHIMRAY HOPINGSON,MALE,62,BJP,10863
+43,Phungyar,VICTOR KEISHING,MALE,59,INC,7453
+43,Phungyar,WUNGNAOSHANG KASAR,MALE,46,JD(U),693
+43,Phungyar,NINGHOR JAJO,MALE,60,SHS,154
+43,Phungyar,NOTA,,,NOTA,33
+44,Ukhrul,RAM MUIVAH,MALE,61,NPF,15503
+44,Ukhrul,ALFRED KANNGAM S. ARTHUR,MALE,48,INC,14561
+44,Ukhrul,SOMATAI SHAIZA,MALE,47,BJP,9961
+44,Ukhrul,NOTA,,,NOTA,48
+45,Chingai,KHASHIM VASHUM,MALE,58,NPF,12837
+45,Chingai,NINGAM CHAMROY,MALE,64,NPEP,10501
+45,Chingai,PRESHOW MK SHIMRAY,MALE,56,BJP,9349
+45,Chingai,SWORD VASHUM,MALE,73,INC,8150
+45,Chingai,NOTA,,,NOTA,61
+46,Saikul,Kimneo Haokip Hangshing,FEMALE,34,KPA,6710
+46,Saikul,Kenn Raikhan,MALE,46,IND,5461
+46,Saikul,Chungkhokai Doungel,MALE,81,IND,5107
+46,Saikul,Ch. Ajang Khongsai,MALE,59,JD(U),4486
+46,Saikul,Yamthong Haokip,MALE,59,BJP,2667
+46,Saikul,Lhingkim Haokip,FEMALE,50,INC,935
+46,Saikul,Seikholal Haokip,MALE,46,NPEP,645
+46,Saikul,Jamchinlen Lunkim,MALE,62,RPPRINAT,322
+46,Saikul,NOTA,,,NOTA,103
+47,Karong,J Kumo Sha,MALE,39,IND,17191
+47,Karong,R Yuh Jonathan Tao,MALE,56,BJP,13649
+47,Karong,Khoho Siile Anthony,MALE,52,NPF,10483
+47,Karong,D. D. Thaisii,MALE,60,INC,5891
+47,Karong,Thaiba Sanii,MALE,46,IND,2102
+47,Karong,NOTA,,,NOTA,44
+48,Mao,Losii Dikho,MALE,55,NPF,29591
+48,Mao,Woba Joram,MALE,59,IND,21078
+48,Mao,Sanii Alexander Maikho,MALE,38,BJP,279
+48,Mao,NOTA,,,NOTA,26
+49,Tadubi,N. Kayisii,MALE,56,NPEP,21601
+49,Tadubi,M. Francis Ngajokpa,MALE,58,NPF,21052
+49,Tadubi,Robert Tailu Maram,MALE,45,IND,2277
+49,Tadubi,O. Lohrii,MALE,69,BJP,191
+49,Tadubi,NOTA,,,NOTA,58
+50,Kangpokpi,Nemcha Kipgen,FEMALE,56,BJP,14412
+50,Kangpokpi,Soshim Gurung,MALE,39,JD(U),9016
+50,Kangpokpi,Ngamkhohen Kipgen,MALE,77,INC,1376
+50,Kangpokpi,NOTA,,,NOTA,315
+51,Saitu,Haokholet Kipgen,MALE,67,IND,12456
+51,Saitu,Ngamthang Haokip,MALE,69,BJP,9762
+51,Saitu,Lamtinthang Haokip,MALE,39,INC,7133
+51,Saitu,K Lhouvum,MALE,59,NPEP,6978
+51,Saitu,Th. Sanglou Maram,MALE,60,IND,2924
+51,Saitu,L Johny Gangmei,MALE,42,JD(U),164
+51,Saitu,NOTA,,,NOTA,95
+52,Tamei,Awangbow Newmai,MALE,54,NPF,19643
+52,Tamei,Z. Kikhonbou Newmai,MALE,55,NPEP,17945
+52,Tamei,Wilubou Newmai,MALE,43,BJP,627
+52,Tamei,GN. Kumuiteung (Dr. Aku),MALE,48,INC,397
+52,Tamei,NOTA,,,NOTA,32
+53,Tamenglong,Janghemlung Panmei,MALE,45,NPEP,10456
+53,Tamenglong,Huri Golmei,MALE,63,BJP,9147
+53,Tamenglong,Samuel Jendai,MALE,62,JD(U),6447
+53,Tamenglong,Khangthuanang Panmei,MALE,60,NPF,4481
+53,Tamenglong,NOTA,,,NOTA,122
+54,Nungba,Dinganglung Gangmei,MALE,43,BJP,14464
+54,Nungba,Gaikhangam,MALE,71,INC,10678
+54,Nungba,NOTA,,,NOTA,59
+55,Tipaimukh,Ngursanglur Sanate,MALE,47,JD(U),6267
+55,Tipaimukh,Chalton Lien Amo,MALE,66,BJP,5018
+55,Tipaimukh,Thangthatling Sinate,FEMALE,64,NPEP,1315
+55,Tipaimukh,NOTA,,,NOTA,128
+56,Thanlon,Vungzagin Valte,MALE,57,BJP,4863
+56,Thanlon,Khanthang Tonsing,MALE,53,NPEP,4112
+56,Thanlon,Langkhanpau Guite,MALE,45,IND,2789
+56,Thanlon,Thangkhosei Guite,MALE,60,JD(U),797
+56,Thanlon,Lalhlunsang Sungte,MALE,39,SHS,658
+56,Thanlon,Thangkhangin,MALE,66,LJPRV,71
+56,Thanlon,NOTA,,,NOTA,50
+57,Henglep,Letzamang Haokip,MALE,47,BJP,13897
+57,Henglep,T. Manga Vaiphei,MALE,64,INC,6049
+57,Henglep,Nehminthang Haokip,MALE,47,NPEP,3824
+57,Henglep,T. Thangzalam Haokip,MALE,67,SHS,2605
+57,Henglep,Genneikhup,MALE,58,JD(U),1097
+57,Henglep,Sehpu Haokip,MALE,64,IND,84
+57,Henglep,NOTA,,,NOTA,40
+58,Churachandpur,L.M. KHAUTE,MALE,60,JD(U),18231
+58,Churachandpur,V HANGKHANLIAN,MALE,60,BJP,17607
+58,Churachandpur,H. MANGCHINKHUP PAITE,MALE,56,INC,8482
+58,Churachandpur,JAMES KHUMA HAUZEL,MALE,48,IND,2244
+58,Churachandpur,Th. THANGZALIAN,MALE,53,NPEP,515
+58,Churachandpur,Dr. JAINSON HAOKIP D.D.,MALE,74,KNA,248
+58,Churachandpur,NOTA,,,NOTA,174
+58,Churachandpur,H.LIANCHINTHANG,MALE,60,LJPRV,170
+59,Saikot,Paolienlal Haokip,MALE,47,BJP,18457
+59,Saikot,Khaipao Haokip,MALE,64,NPEP,12586
+59,Saikot,T. N Haokip,MALE,71,INC,10250
+59,Saikot,Karong Onkholer,MALE,42,IND,5169
+59,Saikot,George T. Haokip,MALE,41,NCP,4796
+59,Saikot,JOSHUA THIEK,MALE,43,KNA,837
+59,Saikot,JOHN H PULAMTE,MALE,52,JD(U),231
+59,Saikot,NOTA,,,NOTA,186
+59,Saikot,JOHN MK THANG,MALE,51,IND,78
+60,Singhat,Chinlunthang,MALE,46,KPA,12098
+60,Singhat,Ginsuanhau Zou,MALE,62,BJP,10079
+60,Singhat,T. Hangkhanpau,MALE,58,JD(U),1031
+60,Singhat,Tuankhan Kiamlo Hangzo,MALE,61,INC,267
+60,Singhat,NOTA,,,NOTA,57

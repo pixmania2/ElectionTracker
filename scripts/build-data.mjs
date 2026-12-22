@@ -7,6 +7,8 @@
 //   data/raw/tcpd/<State>_AE.csv.gz   TCPD Lok Dhaba assembly results
 //   data/processed/<code>_ac.geojson    simplified DataMeet AC boundaries
 //   data/raw/eci/<State>_GE2024_AC_segments.csv   seat names, where DataMeet cuts them short
+//   data/raw/eci/<State>_AE2022_{results,voters}.csv   ECI's final 2022 votes, electors and turnout
+//   data/raw/eci/bye_elections_2022_2025.csv      ECI index cards for by-elections since 2022
 //
 // Outputs (committed, imported by the app at build time):
 //   src/data/<code>/map.json     projected SVG paths for the seats
@@ -24,6 +26,74 @@ const ROOT = path.resolve(import.meta.dirname, "..");
 const YEARS = [2012, 2017, 2022];
 const MAP_W = 1000;
 const MAP_H = 760;
+
+const readCsv = (...p) => parse(fs.readFileSync(path.join(ROOT, "data", "raw", ...p)), { columns: true, skip_empty_lines: true });
+const BYE_ROWS = readCsv("eci", "bye_elections_2022_2025.csv");
+
+// ECI's by-election cards give full party names; use the site's (TCPD) codes for the parties it knows.
+const PARTY_CODE = {
+  "Bharatiya Janata Party": "BJP",
+  "Samajwadi Party": "SP",
+  "Bahujan Samaj Party": "BSP",
+  "Indian National Congress": "INC",
+  "Rashtriya Lok Dal": "RLD",
+  "Aam Aadmi Party": "AAAP",
+  "Shiromani Akali Dal": "SAD",
+  "Shiromani Akali Dal (Amritsar)(Simranjit Singh Mann)": "SAD(M)",
+  "Apna Dal (Soneylal)": "ADS",
+  "Aazad Samaj Party (Kanshi Ram)": "ASPKR",
+  "All India Majlis-E-Ittehadul Muslimeen": "AIMIM",
+  "Peace Party": "PECP",
+  "Suheldev Bharatiya Samaj Party": "SBSP",
+  "Nationalist Congress Party": "NCP",
+  "Uttarakhand Kranti Dal": "UKKD",
+  "Communist Party of India": "CPI",
+  Independent: "IND",
+};
+
+const pct = (n, of) => +((n / of) * 100).toFixed(2);
+const nameKey = (s) => s.toLowerCase().replace(/[^a-z]/g, "");
+
+/**
+ * Puts ECI's final figures on a 2022 contest built from TCPD. TCPD was compiled from an earlier
+ * release: its electors differ in every seat and its votes in a handful. TCPD still supplies what
+ * ECI does not: party codes, incumbency, terms served and past parties.
+ */
+function applyEci(contest, results, voters, where) {
+  const total = +voters.valid + +voters.nota; // TCPD counts NOTA among valid votes, so the site does too
+  const left = results.filter((r) => r.party !== "NOTA").map((r) => ({ ...r, votes: +r.votes }));
+  const cands = contest.candidates.filter((c) => c.party !== "NOTA");
+  if (left.length !== cands.length) throw new Error(`${where}: ${left.length} candidates in ECI, ${cands.length} in TCPD`);
+  const take = (test) => {
+    const i = left.findIndex(test);
+    return i < 0 ? null : left.splice(i, 1)[0];
+  };
+  let changed = 0;
+  const found = new Map();
+  for (const c of cands) found.set(c, take((r) => r.votes === c.votes && nameKey(r.candidate) === nameKey(c.name)));
+  for (const c of cands) if (!found.get(c)) found.set(c, take((r) => nameKey(r.candidate) === nameKey(c.name)));
+  for (const c of cands) if (!found.get(c)) found.set(c, take((r) => r.votes === c.votes));
+  // One candidate whose name and votes both differ can only be the one row left over.
+  const missing = cands.filter((c) => !found.get(c));
+  if (missing.length === 1 && left.length === 1) found.set(missing[0], left.pop());
+  for (const c of cands) {
+    const r = found.get(c);
+    if (!r) throw new Error(`${where}: no ECI row for ${c.name} (${c.votes})`);
+    if (c.votes !== r.votes) changed++;
+    c.votes = r.votes;
+  }
+  const nota = contest.candidates.find((c) => c.party === "NOTA");
+  if (nota) nota.votes = +voters.nota;
+  contest.candidates.sort((a, b) => b.votes - a.votes);
+  contest.candidates.forEach((c, i) => {
+    c.pos = i + 1;
+    c.share = pct(c.votes, total);
+  });
+  contest.electors = +voters.electors;
+  contest.validVotes = total;
+  contest.turnout = pct(+voters.voted, +voters.electors);
+  return changed;
+}
 
 for (const STATE of pick()) build(STATE);
 
@@ -183,6 +253,47 @@ function build(STATE) {
     });
   }
 
+  // ---------- ECI's final 2022 figures ----------
+  const bySeat = (list) => Map.groupBy(list, (r) => +r.ac_no);
+  const res22 = bySeat(readCsv("eci", `${STATE.eci}_AE2022_results.csv`));
+  const vot22 = bySeat(readCsv("eci", `${STATE.eci}_AE2022_voters.csv`));
+  let changed = 0;
+  for (const c of contests.values()) {
+    if (c.year !== 2022 || c.byElection) continue;
+    changed += applyEci(c, res22.get(c.no), vot22.get(c.no)[0], `${STATE.code} ${c.no}`);
+  }
+
+  // ---------- By-elections since 2022, which TCPD's archive does not have ----------
+  for (const [key, rows] of Map.groupBy(BYE_ROWS.filter((r) => r.state === STATE.eci), (r) => `${r.ac_no}|${r.date}`)) {
+    const r0 = rows[0];
+    const total = +r0.valid + +r0.nota;
+    const cands = rows.map((r) => ({
+      name: r.candidate === r.candidate.toUpperCase() ? titleCase(r.candidate) : r.candidate,
+      party: PARTY_CODE[r.party] ?? r.party,
+      votes: +r.votes,
+      sex: r.sex,
+      age: +r.age,
+      // A deposit is lost below a sixth of the valid votes, which by law leave out NOTA.
+      depositLost: +r.votes * 6 <= +r0.valid,
+    }));
+    cands.push({ name: "None Of The Above", party: "NOTA", votes: +r0.nota, sex: null, age: null, depositLost: false });
+    cands.sort((a, b) => b.votes - a.votes);
+    contests.set(`bye|${key}`, {
+      no: +r0.ac_no,
+      year: +r0.date.slice(0, 4),
+      month: +r0.date.slice(5, 7),
+      byElection: true,
+      name: r0.ac_name,
+      type: r0.type,
+      electors: +r0.electors,
+      validVotes: total,
+      turnout: pct(+r0.voted, +r0.electors),
+      enop: null,
+      // The cards do not say who was the sitting MLA or how many terms anyone has served.
+      candidates: cands.map((c, i) => ({ pos: i + 1, ...c, share: pct(c.votes, total), incumbent: false, terms: null })),
+    });
+  }
+
   const seats = new Map();
   for (const c of contests.values()) {
     c.candidates.sort((a, b) => (a.pos ?? 999) - (b.pos ?? 999));
@@ -278,7 +389,7 @@ function build(STATE) {
 
   console.log(
     `\n${STATE.code}: wrote ${mapSeats.length} map paths, ${seatList.length} seats, ` +
-      `${seatList.reduce((n, s) => n + s.byElections.length, 0)} by-elections.`,
+      `${seatList.reduce((n, s) => n + s.byElections.length, 0)} by-elections. ECI changed ${changed} vote counts for 2022.`,
   );
   for (const s of state) {
     console.log(s.year, s.turnout + "%", s.parties.slice(0, 5).map((p) => `${p.party} ${p.seats} (${p.share}%)`).join(", "));
