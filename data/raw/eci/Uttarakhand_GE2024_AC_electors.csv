@@ -1,0 +1,71 @@
+ac_name,pc_name,male,female,tg,total_electors
+Purola,Tehri Garhwal,40364,37361,0,77725
+Yamunotri,Tehri Garhwal,41991,38757,1,80749
+Gangotri,Tehri Garhwal,46089,42265,1,88355
+Ghansali (S.C.),Tehri Garhwal,48596,46640,0,95236
+Pratapnagar,Tehri Garhwal,41482,39169,0,80651
+Tehri,Tehri Garhwal,43014,39438,1,82453
+Dhanolti,Tehri Garhwal,45383,41599,0,86982
+Chakrata,Tehri Garhwal,60698,50189,0,110887
+Vikasnagar,Tehri Garhwal,61234,57098,9,118341
+Sahaspur,Tehri Garhwal,96830,91938,12,188780
+Raipur,Tehri Garhwal,96519,88922,11,185452
+Rajpur Road,Tehri Garhwal,62962,57864,13,120839
+Dehradun Cantonment,Tehri Garhwal,72184,65807,3,137994
+Mussoorie,Tehri Garhwal,70936,65135,11,136082
+Badrinath,Garhwal,54284,49040,2,103326
+Tharali,Garhwal,57233,50646,0,107879
+Karanprayag,Garhwal,51750,47624,0,99374
+Kedarnath,Garhwal,47942,45990,0,93932
+Rudraprayag,Garhwal,54564,52436,0,107000
+Devprayag,Garhwal,44894,41433,4,86331
+Narendranagar,Garhwal,48979,43285,0,92264
+Yamkeshwar,Garhwal,49420,42671,0,92091
+Pauri,Garhwal,48367,44825,4,93196
+Srinagar,Garhwal,57322,52594,2,109918
+Chaubattakhal,Garhwal,48170,43513,0,91683
+Lansdowne,Garhwal,45577,37708,1,83286
+Kotdwar,Garhwal,61894,59512,2,121408
+Ramnagar,Garhwal,63328,59216,1,122545
+Dharchula,Almora,46597,43587,0,90184
+Didihat,Almora,44012,40686,0,84698
+Pithoragarh,Almora,57492,54321,0,111813
+Gangolihat,Almora,55105,48905,1,104011
+Kapkot,Almora,53237,49156,0,102393
+Bageshwar,Almora,62158,58183,0,120341
+Dwarahat,Almora,46643,46055,1,92699
+Salt,Almora,51296,47407,0,98703
+Ranikhet,Almora,41953,38455,3,80411
+Someshwar,Almora,46267,42793,0,89060
+Almora,Almora,46515,42615,0,89130
+Jageshwar,Almora,50387,44741,0,95128
+Lohaghat,Almora,58352,51509,0,109861
+Champawat,Almora,52634,47366,0,100000
+Lalkuan,Nainital-Udhamsingh Nagar,66250,60803,2,127055
+Bhimtal,Nainital-Udhamsingh Nagar,56573,47673,0,104246
+Nainital,Nainital-Udhamsingh Nagar,59145,52279,0,111424
+Haldwani,Nainital-Udhamsingh Nagar,81308,75318,7,156633
+Kaladhungi,Nainital-Udhamsingh Nagar,94129,89423,6,183558
+Jaspur,Nainital-Udhamsingh Nagar,70952,62730,7,133689
+Kashipur,Nainital-Udhamsingh Nagar,90471,83809,3,174283
+Bajpur,Nainital-Udhamsingh Nagar,83593,76909,6,160508
+Gadarpur,Nainital-Udhamsingh Nagar,77216,72238,4,149458
+Rudrapur,Nainital-Udhamsingh Nagar,105975,95821,3,201799
+Kichha,Nainital-Udhamsingh Nagar,76463,69323,3,145789
+Sitarganj,Nainital-Udhamsingh Nagar,67174,61388,6,128568
+Nanakmatta,Nainital-Udhamsingh Nagar,63460,61184,2,124646
+Khatima,Nainital-Udhamsingh Nagar,64480,60296,6,124782
+Dharmpur,Haridwar,115919,101149,9,217077
+Doiwala,Haridwar,90906,86224,4,177134
+Rishikesh,Haridwar,90316,83789,4,174109
+Haridwar,Haridwar,83345,71534,18,154897
+BHEL Ranipur,Haridwar,93248,83983,18,177249
+Jwalapur,Haridwar,65533,58094,18,123645
+Bhagwanpur,Haridwar,68949,60670,5,129624
+Jhabrera,Haridwar,66716,58416,4,125136
+Piran Kaliyar,Haridwar,68475,61851,5,130331
+Roorkee,Haridwar,61428,57211,20,118659
+Khanpur,Haridwar,79604,71338,11,150953
+Manglore,Haridwar,63530,56629,26,120185
+Laksar,Haridwar,55246,48429,5,103680
+Haridwar Rural,Haridwar,73075,65706,12,138793

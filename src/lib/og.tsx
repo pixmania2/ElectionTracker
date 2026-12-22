@@ -40,7 +40,7 @@ export function OgFrame({ children, accent = GOLD, footer }: { children: ReactNo
       <div style={{ flex: 1, display: "flex", padding: "48px 64px 0" }}>{children}</div>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "0 64px 36px", fontSize: 26, color: FOG2 }}>
         <div style={{ display: "flex", fontWeight: 800, color: FOG }}>
-          UP<span style={{ color: GOLD }}>·</span>2027 Election Tracker
+          Siyasat<span style={{ color: GOLD, marginLeft: 8 }}>Bharat</span>
         </div>
         <div style={{ display: "flex" }}>{footer ?? "Every seat, every result"}</div>
       </div>

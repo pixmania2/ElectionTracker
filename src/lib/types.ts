@@ -91,6 +91,7 @@ export type Demographics = {
   muslim: number;
   sikh: number;
   buddhist: number;
+  christian: number;
   otherReligion: number;
   sc: number;
   st: number;

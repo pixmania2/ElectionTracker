@@ -1,0 +1,131 @@
+[
+ {
+  "year": 2012,
+  "totalSeats": 70,
+  "turnout": 66.65,
+  "parties": [
+   {
+    "party": "INC",
+    "seats": 32,
+    "votes": 1436042,
+    "share": 33.79
+   },
+   {
+    "party": "BJP",
+    "seats": 31,
+    "votes": 1408341,
+    "share": 33.13
+   },
+   {
+    "party": "IND",
+    "seats": 3,
+    "votes": 524459,
+    "share": 12.34
+   },
+   {
+    "party": "BSP",
+    "seats": 3,
+    "votes": 518257,
+    "share": 12.19
+   },
+   {
+    "party": "UKDP",
+    "seats": 1,
+    "votes": 82176,
+    "share": 1.93
+   },
+   {
+    "party": "UtRM",
+    "seats": 0,
+    "votes": 80555,
+    "share": 1.9
+   },
+   {
+    "party": "SP",
+    "seats": 0,
+    "votes": 60133,
+    "share": 1.41
+   }
+  ]
+ },
+ {
+  "year": 2017,
+  "totalSeats": 70,
+  "turnout": 65.41,
+  "parties": [
+   {
+    "party": "BJP",
+    "seats": 57,
+    "votes": 2314129,
+    "share": 46.51
+   },
+   {
+    "party": "INC",
+    "seats": 11,
+    "votes": 1666195,
+    "share": 33.49
+   },
+   {
+    "party": "IND",
+    "seats": 2,
+    "votes": 499671,
+    "share": 10.04
+   },
+   {
+    "party": "BSP",
+    "seats": 0,
+    "votes": 347531,
+    "share": 6.99
+   },
+   {
+    "party": "NOTA",
+    "seats": 0,
+    "votes": 50426,
+    "share": 1.01
+   }
+  ]
+ },
+ {
+  "year": 2022,
+  "totalSeats": 70,
+  "turnout": 64.76,
+  "parties": [
+   {
+    "party": "BJP",
+    "seats": 47,
+    "votes": 2383838,
+    "share": 44.33
+   },
+   {
+    "party": "INC",
+    "seats": 19,
+    "votes": 2038509,
+    "share": 37.91
+   },
+   {
+    "party": "IND",
+    "seats": 2,
+    "votes": 300158,
+    "share": 5.58
+   },
+   {
+    "party": "BSP",
+    "seats": 2,
+    "votes": 259371,
+    "share": 4.82
+   },
+   {
+    "party": "AAAP",
+    "seats": 0,
+    "votes": 178134,
+    "share": 3.31
+   },
+   {
+    "party": "UKKD",
+    "seats": 0,
+    "votes": 58038,
+    "share": 1.08
+   }
+  ]
+ }
+]

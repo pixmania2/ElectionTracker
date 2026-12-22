@@ -4,6 +4,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { getMySeat, subscribeMySeat } from "@/lib/locate";
 import { party, partyColor } from "@/lib/parties";
+import { STATES, type StateCode } from "@/lib/states";
 
 export type StorySeat = {
   no: number;
@@ -24,7 +25,7 @@ export type StoryStep = {
   /** Index into the three elections: 0 = 2012, 1 = 2017, 2 = 2022. */
   year: 0 | 1 | 2;
   mode: "blank" | "winners" | "flips" | "close" | "focus";
-  /** "chart" flies every seat off the map into a 403-seat half circle. */
+  /** "chart" flies every seat off the map into a half circle of seats. */
   layout?: "map" | "chart";
   focus?: string[];
   /** Seats to zoom the map to. */
@@ -38,15 +39,16 @@ const YEARS = [2012, 2017, 2022];
 const DIM = "#2a1639";
 const EASE = "cubic-bezier(0.65, 0, 0.35, 1)";
 
-// Seats in the half circle run left to right roughly from the SP's side to the BJP's.
-const ORDER = ["SP", "INC", "RLD", "PECP", "QED", "AIMIM", "NCP", "IEMC", "BSP", "IND", "JDL", "SBSP", "NINSHAD", "AD", "ADAL", "ADS", "BJP"];
-const rank = (p: string) => {
-  const i = ORDER.indexOf(p);
-  return i === -1 ? ORDER.indexOf("IND") : i;
+/** A party's place in the half circle, left to right; anyone unlisted sits with the independents. */
+const rank = (order: string[], p: string) => {
+  const i = order.indexOf(p);
+  return i === -1 ? order.indexOf("IND") : i;
 };
+/** Fewer rows for a smaller house, so the dots stay large. */
+const rowsFor = (n: number) => (n > 300 ? 11 : n > 100 ? 7 : n > 55 ? 5 : 4);
 
 /** Positions for n seats in a parliament-style half circle of radius 1, filled row by row from the inside. */
-function hemicycle(n: number, rows = 11) {
+function hemicycle(n: number, rows: number) {
   const r0 = 0.36;
   const radii = Array.from({ length: rows }, (_, i) => r0 + ((1 - r0) * i) / (rows - 1));
   const total = radii.reduce((a, r) => a + r, 0);
@@ -80,12 +82,14 @@ function frame(seats: StorySeat[], nos: number[] | undefined, W: number, H: numb
 }
 
 export default function StoryScroll({
+  st,
   seats,
   steps,
   children,
   width: W,
   height: H,
 }: {
+  st: StateCode;
   seats: StorySeat[];
   steps: StoryStep[];
   /** One rendered text card per step, in the same order. */
@@ -93,12 +97,13 @@ export default function StoryScroll({
   width: number;
   height: number;
 }) {
+  const info = STATES[st];
   const reduced = useReducedMotion() ?? false;
   const [active, setActive] = useState(0);
   const refs = useRef<(HTMLDivElement | null)[]>([]);
   const step = steps[active];
   const chart = step.layout === "chart";
-  const mine = useSyncExternalStore(subscribeMySeat, getMySeat, () => null);
+  const mine = useSyncExternalStore(subscribeMySeat, () => getMySeat(st), () => null);
   const my = seats.find((s) => s.slug === mine) ?? null;
 
   useEffect(() => {
@@ -129,15 +134,17 @@ export default function StoryScroll({
     }
   };
 
-  const dots = useMemo(() => hemicycle(seats.length), [seats.length]);
+  const rows = rowsFor(seats.length);
+  const dots = useMemo(() => hemicycle(seats.length, rows), [seats.length, rows]);
+  const dotR = 0.22 / (rows - 1);
   // Where each seat sits in the half circle for each year: index in the party-sorted order.
   const slot = useMemo(
     () =>
       YEARS.map((_, y) => {
-        const order = [...seats].sort((a, b) => rank(a.winners[y]) - rank(b.winners[y]) || a.no - b.no);
+        const order = [...seats].sort((a, b) => rank(info.hemicycle, a.winners[y]) - rank(info.hemicycle, b.winners[y]) || a.no - b.no);
         return new Map(order.map((s, i) => [s.no, i]));
       }),
-    [seats],
+    [seats, info.hemicycle],
   );
   const R = W * 0.46;
   const base = { x: W / 2, y: H * 0.93 };
@@ -213,7 +220,7 @@ export default function StoryScroll({
             transition={{ duration: reduced ? 0 : 1.2, ease: [0.65, 0, 0.35, 1] }}
             className="min-h-0 w-full flex-1"
             role="img"
-            aria-label={chart ? "UP's 403 seats as a half circle, grouped by party" : "Map of UP's seats"}
+            aria-label={chart ? `${info.short}'s ${info.seats} seats as a half circle, grouped by party` : `Map of ${info.short}'s seats`}
           >
             <defs>
               <filter id="story-glow" x="-50%" y="-50%" width="200%" height="200%">
@@ -237,7 +244,7 @@ export default function StoryScroll({
                 return (
                   <circle
                     key={s.no}
-                    r={chart ? R * 0.022 : 3}
+                    r={chart ? R * dotR : 3}
                     fill={fillOf(s)}
                     style={{
                       transform: `translate(${x}px, ${y}px)`,
@@ -251,7 +258,7 @@ export default function StoryScroll({
               })}
               {chart && (
                 <text x={base.x} y={base.y - R * 0.12} textAnchor="middle" fontSize={R * 0.16} fontWeight={800} fill="#fbf1e3" fontFamily="var(--font-display)">
-                  403
+                  {info.seats}
                 </text>
               )}
               {chart && (
@@ -259,7 +266,7 @@ export default function StoryScroll({
               )}
               {chart && (
                 <text x={base.x} y={base.y - R * 1.07} textAnchor="middle" fontSize={20} fill="#b0948a">
-                  202 for a majority
+                  {info.majority} for a majority
                 </text>
               )}
             </g>
@@ -275,7 +282,7 @@ export default function StoryScroll({
               <g style={{ pointerEvents: "none" }}>
                 {chart ? (
                   <circle
-                    r={R * 0.04}
+                    r={R * dotR * 1.8}
                     fill="none"
                     stroke="#fbf1e3"
                     strokeWidth={3}

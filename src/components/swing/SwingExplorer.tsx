@@ -7,9 +7,6 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { party, partyColor } from "@/lib/parties";
 import {
-  BLOC_LABEL,
-  BLOC_PARTY,
-  BLOCS,
   type AllianceMode,
   type Bloc,
   type PollPreset,
@@ -20,20 +17,19 @@ import {
   swingForMajority,
   tally,
 } from "@/lib/swing";
+import { STATES, type StateCode, type StateInfo } from "@/lib/states";
 import type { SeatSummary } from "@/lib/types";
 
 const SeatMap3D = dynamic(() => import("../map/SeatMap3D"), { ssr: false, loading: () => <div className="h-full animate-pulse rounded-3xl bg-ink-900/50" /> });
 
-const ORDER: Bloc[] = ["NDA", "INDIA", "BSP", "OTHER"];
-const colorOf = (b: Bloc) => (b === "OTHER" ? "#8A7383" : partyColor(BLOC_PARTY[b]));
-
-const PRESETS: { label: string; note: string; sc: Scenario }[] = [
-  { label: "2022 as it was", note: "The 2022 alliances, no swing", sc: { mode: "2022", toNda: 0, toBsp: 0 } },
-  { label: "Today's alliances", note: "RLD and SBSP with the NDA, Congress with the SP", sc: { mode: "today", toNda: 0, toBsp: 0 } },
-  { label: "Close race", note: "Four points from the NDA to the SP side", sc: { mode: "today", toNda: -4, toBsp: 0 } },
-  { label: "SP wave", note: "Eight points to the SP side", sc: { mode: "today", toNda: -8, toBsp: 0 } },
-  { label: "BSP revival", note: "BSP up six, from both big blocs", sc: { mode: "today", toNda: 0, toBsp: 6 } },
-];
+const ORDER: Bloc[] = ["A", "B", "C", "OTHER"];
+const colorOf = (st: StateInfo, b: Bloc) => (b === "OTHER" ? "#8A7383" : partyColor(st.swing.party[b]));
+const labelOf = (st: StateInfo, b: Bloc) => (b === "OTHER" ? "Others" : st.swing.label[b]);
+/** Bloc names read as "the NDA" or "the BSP", but plain "AAP" and "Congress". */
+const the = (name: string) => (name === "AAP" || name === "Congress" ? name : `the ${name}`);
+const The = (name: string) => the(name).replace(/^t/, "T");
+/** Party names for a bloc, without the tiny ones that have no short form. */
+const members = (codes: string[]) => [...new Set(codes.filter((p) => p.length < 8).map((p) => party(p).short))].join(", ");
 
 let webgl: boolean | null = null;
 const hasWebGL = () => {
@@ -50,25 +46,31 @@ const hasWebGL = () => {
 const noop = () => () => {};
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+const pollScenario = (p: PollPreset): Scenario => ({ mode: "today", toA: clamp(p.toA, -15, 15), toC: clamp(p.toC, -10, 15) });
 
 export default function SwingExplorer({
+  st: code,
   seats,
   summaries,
   polls,
   base: base22,
   pollsUrl,
 }: {
+  st: StateCode;
   seats: SwingSeat[];
   summaries: SeatSummary[];
   polls: PollPreset[];
   /** Statewide 2022 vote shares in today's alliances. */
-  base: { nda: number; sp: number; bsp: number };
+  base: { a: number; b: number; c: number };
   pollsUrl: string;
 }) {
+  const st = STATES[code];
+  const cfg = st.swing;
+  const { side } = cfg;
   const router = useRouter();
   const reduced = useReducedMotion() ?? false;
   const gl = useSyncExternalStore(noop, hasWebGL, () => true);
-  const [sc, setSc] = useState<Scenario>({ mode: "today", toNda: 0, toBsp: 0 });
+  const [sc, setSc] = useState<Scenario>({ mode: cfg.modes ? "today" : "2022", toA: 0, toC: 0 });
   // The hover card's position is worked out when the pointer moves, flipping left near the right edge.
   const [hover, setHover] = useState<{ no: number; left: number; top: number } | null>(null);
   const box = useRef<HTMLDivElement>(null);
@@ -79,24 +81,24 @@ export default function SwingExplorer({
     setHover({ no, left: x + 272 > w ? x - 256 : x + 16, top: Math.min(y + 16, h - 190) });
   };
 
-  const outcomes = useMemo(() => seats.map((s) => seatOutcome(s, sc)), [seats, sc]);
+  const outcomes = useMemo(() => seats.map((s) => seatOutcome(s, sc, cfg)), [seats, sc, cfg]);
   const t = tally(outcomes);
   const avg = averageShares(outcomes);
-  const base = useMemo(() => seats.map((s) => seatOutcome(s, { mode: "2022", toNda: 0, toBsp: 0 })), [seats]);
+  const base = useMemo(() => seats.map((s) => seatOutcome(s, { mode: "2022", toA: 0, toC: 0 }, cfg)), [seats, cfg]);
   const flips = outcomes
     .map((o, i) => ({ o, s: seats[i], was: base[i] }))
     .filter((x) => x.o.bloc !== x.was.bloc)
     .sort((a, b) => a.o.margin - b.o.margin);
-  const needIndia = useMemo(() => swingForMajority(seats, sc.mode, "INDIA", sc.toBsp), [seats, sc.mode, sc.toBsp]);
-  const needNda = useMemo(() => swingForMajority(seats, sc.mode, "NDA", sc.toBsp), [seats, sc.mode, sc.toBsp]);
+  const needB = useMemo(() => swingForMajority(seats, cfg, st.majority, sc.mode, "B", sc.toC), [seats, cfg, st.majority, sc.mode, sc.toC]);
+  const needA = useMemo(() => swingForMajority(seats, cfg, st.majority, sc.mode, "A", sc.toC), [seats, cfg, st.majority, sc.mode, sc.toC]);
 
   const mapSeats: SeatSummary[] = useMemo(
     () =>
       summaries.map((s, i) => ({
         ...s,
-        results: { 2027: { party: outcomes[i].party, winner: BLOC_LABEL[outcomes[i].bloc], marginPct: outcomes[i].margin, runnerUp: null } },
+        results: { 2027: { party: outcomes[i].party, winner: labelOf(st, outcomes[i].bloc), marginPct: outcomes[i].margin, runnerUp: null } },
       })),
-    [summaries, outcomes],
+    [summaries, outcomes, st],
   );
 
   const hs = hover ? seats.find((s) => s.no === hover.no) : null;
@@ -116,14 +118,15 @@ export default function SwingExplorer({
           </div>
 
           <div className="rounded-2xl border border-ink-700/70 bg-ink-900/80 p-5 backdrop-blur-md">
-            <Tally t={t} />
+            <Tally st={st} t={t} />
             <p className="mt-3 text-xs text-fog-500">
-              {flips.length} seat{flips.length === 1 ? "" : "s"} change bloc compared with 2022. Average vote per seat: NDA{" "}
-              {avg.NDA.toFixed(1)}%, SP side {avg.INDIA.toFixed(1)}%, BSP {avg.BSP.toFixed(1)}%.
+              {flips.length} seat{flips.length === 1 ? "" : "s"} change bloc compared with 2022. Average vote per seat: {side.A}{" "}
+              {avg.A.toFixed(1)}%, {side.B} {avg.B.toFixed(1)}%, {side.C} {avg.C.toFixed(1)}%.
             </p>
           </div>
 
           <div className="space-y-5 rounded-2xl border border-ink-700/70 bg-ink-900/80 p-5 backdrop-blur-md">
+            {cfg.modes && (
             <div>
               <div className="mb-2 text-sm font-semibold">Alliances</div>
               <div className="grid grid-cols-2 gap-2">
@@ -138,38 +141,39 @@ export default function SwingExplorer({
                   >
                     <div className="font-semibold">{m === "2022" ? "As in 2022" : "As today"}</div>
                     <div className="text-[11px] text-fog-500">
-                      {m === "2022" ? "RLD and SBSP with the SP" : "RLD and SBSP with the NDA, INC with the SP"}
+                      {cfg.modes![m]}
                     </div>
                   </button>
                 ))}
               </div>
               <p className="mt-2 text-[11px] text-fog-500">
-                Allies&apos; 2022 votes are assumed to move with them. NDA: {BLOCS[sc.mode].NDA.filter((p) => p !== "ADAL").map((p) => party(p).short).join(", ")}. SP side:{" "}
-                {BLOCS[sc.mode].INDIA.filter((p) => p.length < 8).map((p) => party(p).short).join(", ")}.
+                Allies&apos; 2022 votes are assumed to move with them. {side.A}: {members(cfg.blocs[sc.mode].A)}. {side.B}: {members(cfg.blocs[sc.mode].B)}.
+                {cfg.blocs[sc.mode].C.length > 1 && ` ${side.C}: ${members(cfg.blocs[sc.mode].C)}.`}
               </p>
             </div>
+            )}
 
             <Slider
-              label="Swing between NDA and SP side"
-              value={sc.toNda}
+              label={`Swing between ${side.A} and ${side.B}`}
+              value={sc.toA}
               min={-15}
               max={15}
-              left={{ text: "to SP side", color: partyColor("SP") }}
-              right={{ text: "to NDA", color: partyColor("BJP") }}
-              onChange={(v) => setSc({ ...sc, toNda: v })}
+              left={{ text: `to ${side.B}`, color: colorOf(st, "B") }}
+              right={{ text: `to ${side.A}`, color: colorOf(st, "A") }}
+              onChange={(v) => setSc({ ...sc, toA: v })}
             />
             <Slider
-              label="BSP gains or loses"
-              value={sc.toBsp}
+              label={`${side.C} gains or loses`}
+              value={sc.toC}
               min={-10}
               max={15}
-              left={{ text: "BSP loses", color: "#8A7383" }}
-              right={{ text: "BSP gains", color: partyColor("BSP") }}
-              onChange={(v) => setSc({ ...sc, toBsp: v })}
+              left={{ text: `${side.C} loses`, color: "#8A7383" }}
+              right={{ text: `${side.C} gains`, color: colorOf(st, "C") }}
+              onChange={(v) => setSc({ ...sc, toC: v })}
             />
 
             <div className="flex flex-wrap gap-2">
-              {PRESETS.map((p) => (
+              {cfg.presets.map((p) => (
                 <button
                   key={p.label}
                   title={p.note}
@@ -183,14 +187,16 @@ export default function SwingExplorer({
 
             <div className="grid grid-cols-2 gap-3 text-xs">
               <Need
-                label={needNda !== null && needNda > 0 ? "NDA needs for 202" : "NDA holds 202 until"}
-                value={needNda}
-                color={partyColor("BJP")}
+                label={needA !== null && needA > 0 ? `${side.A} needs for ${st.majority}` : `${side.A} holds ${st.majority} until`}
+                value={needA}
+                color={colorOf(st, "A")}
+                towards={needA !== null && needA < 0 ? the(side.B) : the(side.A)}
               />
               <Need
-                label={needIndia !== null && needIndia < 0 ? "SP side needs for 202" : "SP side holds 202 until"}
-                value={needIndia}
-                color={partyColor("SP")}
+                label={needB !== null && needB < 0 ? `${side.B} needs for ${st.majority}` : `${side.B} holds ${st.majority} until`}
+                value={needB}
+                color={colorOf(st, "B")}
+                towards={needB !== null && needB < 0 ? the(side.B) : the(side.A)}
               />
             </div>
           </div>
@@ -200,13 +206,14 @@ export default function SwingExplorer({
           <div className="relative h-[44svh] min-h-[320px] overflow-hidden rounded-3xl border border-ink-700/60 bg-ink-950/40 sm:h-[60svh] sm:min-h-[420px] lg:h-[calc(100svh-150px)]" ref={box} onMouseLeave={() => setHover(null)}>
             {gl ? (
               <SeatMap3D
+                st={code}
                 seats={mapSeats}
                 year={2027}
                 mode="battleground"
                 focusParty={null}
                 hovered={hover?.no ?? null}
                 onHover={onHover}
-                onSelect={(no) => router.push(`/seat/${seats.find((s) => s.no === no)!.slug}`)}
+                onSelect={(no) => router.push(`/${code}/seat/${seats.find((s) => s.no === no)!.slug}`)}
                 reducedMotion={reduced}
                 showRivers
                 showCities={false}
@@ -233,8 +240,8 @@ export default function SwingExplorer({
                   <ul className="mt-2 space-y-1">
                     {ORDER.filter((b) => ho.shares[b] > 0.5).map((b) => (
                       <li key={b} className="flex items-center gap-2 text-xs">
-                        <span className="h-2 w-2 rounded-full" style={{ background: colorOf(b) }} />
-                        <span className={b === ho.bloc ? "font-semibold" : "text-fog-300"}>{BLOC_LABEL[b]}</span>
+                        <span className="h-2 w-2 rounded-full" style={{ background: colorOf(st, b) }} />
+                        <span className={b === ho.bloc ? "font-semibold" : "text-fog-300"}>{labelOf(st, b)}</span>
                         <span className="ml-auto font-mono">{ho.shares[b].toFixed(1)}%</span>
                       </li>
                     ))}
@@ -246,11 +253,12 @@ export default function SwingExplorer({
 
           {polls.length > 0 && (
             <PollPanel
+              st={st}
               polls={polls}
               base={base22}
               url={pollsUrl}
-              seatsFor={(p) => tally(seats.map((x) => seatOutcome(x, { mode: "today", toNda: clamp(p.toNda, -15, 15), toBsp: clamp(p.toBsp, -10, 15) })))}
-              onLoad={(p) => setSc({ mode: "today", toNda: clamp(p.toNda, -15, 15), toBsp: clamp(p.toBsp, -10, 15) })}
+              seatsFor={(p) => tally(seats.map((x) => seatOutcome(x, pollScenario(p), cfg)))}
+              onLoad={(p) => setSc(pollScenario(p))}
             />
           )}
 
@@ -263,14 +271,14 @@ export default function SwingExplorer({
               <ul className="grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2 xl:grid-cols-3">
                 {flips.slice(0, 30).map(({ o, s, was }) => (
                   <li key={s.no}>
-                    <Link href={`/seat/${s.slug}`} className="flex items-center gap-2 rounded-lg px-2 py-1 hover:bg-ink-800">
+                    <Link href={`/${code}/seat/${s.slug}`} className="flex items-center gap-2 rounded-lg px-2 py-1 hover:bg-ink-800">
                       <span className="truncate">{s.name}</span>
-                      <span className="ml-auto shrink-0 text-xs" style={{ color: colorOf(was.bloc) }}>
-                        {BLOC_LABEL[was.bloc]}
+                      <span className="ml-auto shrink-0 text-xs" style={{ color: colorOf(st, was.bloc) }}>
+                        {labelOf(st, was.bloc)}
                       </span>
                       <span className="text-fog-500">→</span>
-                      <span className="shrink-0 text-xs font-semibold" style={{ color: colorOf(o.bloc) }}>
-                        {BLOC_LABEL[o.bloc]}
+                      <span className="shrink-0 text-xs font-semibold" style={{ color: colorOf(st, o.bloc) }}>
+                        {labelOf(st, o.bloc)}
                       </span>
                     </Link>
                   </li>
@@ -283,10 +291,10 @@ export default function SwingExplorer({
           <div className="fixed inset-x-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-30 grid grid-cols-4 gap-1 rounded-2xl border border-ink-700 bg-ink-950/90 px-2 py-2 text-center shadow-2xl backdrop-blur-md lg:hidden">
             {ORDER.map((b) => (
               <div key={b}>
-                <div className="font-display text-lg font-bold tabular" style={{ color: colorOf(b) }}>
+                <div className="font-display text-lg font-bold tabular" style={{ color: colorOf(st, b) }}>
                   {t[b]}
                 </div>
-                <div className="text-[10px] text-fog-500">{BLOC_LABEL[b]}</div>
+                <div className="text-[10px] text-fog-500">{labelOf(st, b)}</div>
               </div>
             ))}
           </div>
@@ -300,32 +308,32 @@ export default function SwingExplorer({
   );
 }
 
-function Tally({ t }: { t: Record<Bloc, number> }) {
+function Tally({ st, t }: { st: StateInfo; t: Record<Bloc, number> }) {
   const lead = ORDER.reduce((a, b) => (t[b] > t[a] ? b : a));
   return (
     <div>
       <div className="flex items-baseline gap-3">
-        <motion.span key={`${lead}-${t[lead]}`} initial={{ y: 6, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="font-display text-6xl font-extrabold tabular" style={{ color: colorOf(lead) }}>
+        <motion.span key={`${lead}-${t[lead]}`} initial={{ y: 6, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="font-display text-6xl font-extrabold tabular" style={{ color: colorOf(st, lead) }}>
           {t[lead]}
         </motion.span>
         <span className="text-sm text-fog-300">
-          seats for the {BLOC_LABEL[lead]}
-          <span className="block text-xs text-fog-500">{t[lead] >= 202 ? "a majority" : `short of 202 by ${202 - t[lead]}`}</span>
+          seats for {the(labelOf(st, lead)).replace("the Others", "others")}
+          <span className="block text-xs text-fog-500">{t[lead] >= st.majority ? "a majority" : `short of ${st.majority} by ${st.majority - t[lead]}`}</span>
         </span>
       </div>
       <div className="relative mt-4 flex h-4 overflow-hidden rounded-full bg-ink-800">
         {ORDER.map((b) => (
-          <motion.div key={b} animate={{ width: `${(t[b] / 403) * 100}%` }} transition={{ type: "spring", stiffness: 260, damping: 32 }} style={{ background: colorOf(b) }} />
+          <motion.div key={b} animate={{ width: `${(t[b] / st.seats) * 100}%` }} transition={{ type: "spring", stiffness: 260, damping: 32 }} style={{ background: colorOf(st, b) }} />
         ))}
-        <div className="absolute inset-y-[-3px] left-1/2 w-0.5 bg-fog-100" title="202-seat majority" />
+        <div className="absolute inset-y-[-3px] left-1/2 w-0.5 bg-fog-100" title={`${st.majority}-seat majority`} />
       </div>
       <div className="mt-3 grid grid-cols-4 gap-2 text-center">
         {ORDER.map((b) => (
           <div key={b}>
-            <div className="font-display text-xl font-bold tabular" style={{ color: colorOf(b) }}>
+            <div className="font-display text-xl font-bold tabular" style={{ color: colorOf(st, b) }}>
               {t[b]}
             </div>
-            <div className="text-[11px] text-fog-500">{BLOC_LABEL[b]}</div>
+            <div className="text-[11px] text-fog-500">{labelOf(st, b)}</div>
           </div>
         ))}
       </div>
@@ -390,14 +398,14 @@ function Slider({
   );
 }
 
-function Need({ label, value, color }: { label: string; value: number | null; color: string }) {
+function Need({ label, value, color, towards }: { label: string; value: number | null; color: string; towards: string }) {
   return (
     <div className="rounded-xl bg-ink-950/60 p-3">
       <div className="text-fog-500">{label}</div>
       <div className="mt-1 font-display text-lg font-bold" style={{ color }}>
         {value === null ? "out of reach" : value === 0 ? "no swing" : `${Math.abs(value).toFixed(1)} pts`}
       </div>
-      <div className="text-[11px] text-fog-500">{value === null || value === 0 ? "\u00a0" : value < 0 ? "swing to the SP side" : "swing to the NDA"}
+      <div className="text-[11px] text-fog-500">{value === null || value === 0 ? "\u00a0" : `swing to ${towards}`}
       </div>
     </div>
   );
@@ -405,23 +413,26 @@ function Need({ label, value, color }: { label: string; value: number | null; co
 
 /** The published polls as a lead-over-time chart, each one loadable into the sliders. */
 function PollPanel({
+  st,
   polls,
   base,
   url,
   seatsFor,
   onLoad,
 }: {
+  st: StateInfo;
   polls: PollPreset[];
-  base: { nda: number; sp: number; bsp: number };
+  base: { a: number; b: number; c: number };
   url: string;
   seatsFor: (p: PollPreset) => Record<Bloc, number>;
   onLoad: (p: PollPreset) => void;
 }) {
+  const { side } = st.swing;
   const W = 640;
   const H = 180;
   const pad = { l: 44, r: 16, t: 16, b: 28 };
-  const leads = polls.map((p) => p.nda - p.sp);
-  const baseLead = base.nda - base.sp;
+  const leads = polls.map((p) => p.a - p.b);
+  const baseLead = base.a - base.b;
   const lo = Math.min(-5, ...leads, baseLead) - 2;
   const hi = Math.max(5, ...leads, baseLead) + 2;
   const t0 = Math.min(...polls.map((p) => p.time));
@@ -429,16 +440,16 @@ function PollPanel({
   const x = (t: number) => pad.l + (t1 === t0 ? 0.5 : (t - t0) / (t1 - t0)) * (W - pad.l - pad.r);
   const y = (v: number) => pad.t + ((hi - v) / (hi - lo)) * (H - pad.t - pad.b);
   const ticks = [-10, -5, 0, 5, 10, 15, 20].filter((v) => v > lo && v < hi);
-  const nda = partyColor("BJP");
-  const sp = partyColor("SP");
+  const colA = colorOf(st, "A");
+  const colB = colorOf(st, "B");
   return (
     <div className="rounded-2xl border border-ink-700/70 bg-ink-900/80 p-5 backdrop-blur-md">
       <h2 className="font-display text-xl font-bold">What the polls imply</h2>
       <p className="mb-3 text-sm text-fog-500">
-        The NDA&apos;s lead over the SP side in each published vote-share poll. The dashed line is the 2022 result in today&apos;s
-        alliances, a {baseLead.toFixed(1)}-point NDA lead. Load a poll to see the seats it implies here.
+        {The(side.A)}&apos;s lead over {the(side.B)} in each published vote-share poll. The dashed line is the 2022 result in today&apos;s
+        alliances, a {Math.abs(baseLead).toFixed(1)}-point {baseLead >= 0 ? side.A : side.B} lead. Load a poll to see the seats it implies here.
       </p>
-      <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label="NDA lead over the SP side in each opinion poll">
+      <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={`${side.A} lead over ${the(side.B)} in each opinion poll`}>
         {ticks.map((v) => (
           <g key={v}>
             <line x1={pad.l} x2={W - pad.r} y1={y(v)} y2={y(v)} stroke={v === 0 ? "#74596a" : "#3a2049"} strokeWidth={v === 0 ? 1.2 : 1} />
@@ -448,10 +459,10 @@ function PollPanel({
           </g>
         ))}
         <text x={W - pad.r} y={y(0) - 6} textAnchor="end" fontSize={10.5} fill="#b0948a">
-          NDA ahead ↑
+          {side.A} ahead ↑
         </text>
         <text x={W - pad.r} y={y(0) + 14} textAnchor="end" fontSize={10.5} fill="#b0948a">
-          SP side ahead ↓
+          {side.B} ahead ↓
         </text>
         <text x={W - pad.r} y={y(baseLead) - 6} textAnchor="end" fontSize={10.5} fill="#f2b83b">
           2022 result
@@ -464,18 +475,18 @@ function PollPanel({
         <line x1={pad.l} x2={W - pad.r} y1={y(baseLead)} y2={y(baseLead)} stroke="#f2b83b" strokeDasharray="5 5" />
         {polls.length > 1 && (
           <polyline
-            points={polls.map((p) => `${x(p.time)},${y(p.nda - p.sp)}`).join(" ")}
+            points={polls.map((p) => `${x(p.time)},${y(p.a - p.b)}`).join(" ")}
             fill="none"
             stroke="#e6d2b8"
             strokeOpacity={0.35}
           />
         )}
         {polls.map((p) => {
-          const lead = p.nda - p.sp;
+          const lead = p.a - p.b;
           return (
             <g key={`${p.pollster}-${p.date}`} className="cursor-pointer" onClick={() => onLoad(p)}>
-              <circle cx={x(p.time)} cy={y(lead)} r={7} fill={lead >= 0 ? nda : sp} stroke="#12081b" strokeWidth={2} />
-              <title>{`${p.pollster}, ${p.date}: NDA ${p.nda}%, SP side ${p.sp}%`}</title>
+              <circle cx={x(p.time)} cy={y(lead)} r={7} fill={lead >= 0 ? colA : colB} stroke="#12081b" strokeWidth={2} />
+              <title>{`${p.pollster}, ${p.date}: ${side.A} ${p.a}%, ${side.B} ${p.b}%`}</title>
             </g>
           );
         })}
@@ -488,16 +499,16 @@ function PollPanel({
               <span className="min-w-[150px] font-semibold">{p.pollster}</span>
               <span className="text-xs text-fog-500">{p.date}</span>
               <span className="text-xs">
-                <span style={{ color: nda }}>NDA {p.nda}%</span> · <span style={{ color: sp }}>SP side {p.sp}%</span>
-                {p.bsp != null && <span className="text-fog-500"> · BSP {p.bsp}%</span>}
+                <span style={{ color: colA }}>{side.A} {p.a}%</span> · <span style={{ color: colB }}>{side.B} {p.b}%</span>
+                {p.c != null && <span className="text-fog-500"> · {side.C} {p.c}%</span>}
               </span>
               <span className="ml-auto text-right text-xs text-fog-300">
                 {p.own && (
                   <span className="mr-3">
-                    their seats: <b style={{ color: nda }}>{p.own.nda}</b>–<b style={{ color: sp }}>{p.own.sp}</b>
+                    their seats: <b style={{ color: colA }}>{p.own.a}</b>–<b style={{ color: colB }}>{p.own.b}</b>
                   </span>
                 )}
-                this model: <b style={{ color: nda }}>{t.NDA}</b>–<b style={{ color: sp }}>{t.INDIA}</b>
+                this model: <b style={{ color: colA }}>{t.A}</b>–<b style={{ color: colB }}>{t.B}</b>
               </span>
               <button onClick={() => onLoad(p)} className="rounded-full border border-ink-600 px-3 py-0.5 text-xs hover:border-voter">
                 Load

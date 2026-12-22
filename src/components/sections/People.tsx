@@ -2,19 +2,24 @@ import Link from "next/link";
 import SegmentMap, { type MapLayer } from "@/components/SegmentMap";
 import { Rise } from "@/components/motion";
 import { stateDemographics } from "@/components/leaning";
+import { getContent } from "@/lib/content";
 import { getDemographics, getLsSegments, getMap, getSeats } from "@/lib/data";
 import { party, partyColor } from "@/lib/parties";
-import type { Seat } from "@/lib/types";
+import { STATES, type StateCode } from "@/lib/states";
+import type { Demographics, Seat } from "@/lib/types";
 
 const YEARS = [2012, 2017, 2022];
+const people = (n: number) => (n >= 1e7 ? `${(n / 1e7).toFixed(1)} cr` : `${(n / 1e5).toFixed(1)} lakh`);
 
-export default function PeopleSection() {
-  const seats = getSeats();
-  const demo = getDemographics();
-  const up = stateDemographics(demo);
-  const ls = getLsSegments();
+export default function PeopleSection({ st: code }: { st: StateCode }) {
+  const info = STATES[code];
+  const text = getContent(code).people;
+  const seats = getSeats(code);
+  const demo = getDemographics(code);
+  const all = stateDemographics(demo);
+  const ls = getLsSegments(code);
 
-  // Reserved seats: who won them, against all seats.
+  // Reserved seats: who won them, against general seats.
   const won = (list: Seat[], yi: number) => {
     const c = new Map<string, number>();
     for (const s of list) {
@@ -26,6 +31,8 @@ export default function PeopleSection() {
   const sc = seats.filter((s) => s.type === "SC");
   const st = seats.filter((s) => s.type === "ST");
   const gen = seats.filter((s) => s.type === "GEN");
+  const held = text.reserved?.type === "ST" ? st : sc;
+  const rest = text.reserved?.type === "ST" ? sc : st;
   const lsLead = (list: Seat[]) => {
     const c = new Map<string, number>();
     for (const s of list) {
@@ -51,16 +58,13 @@ export default function PeopleSection() {
     .filter(([name]) => !demo[name]?.parent)
     .map(([name, d]) => ({
       name,
-      muslim: demo[name].muslim,
-      sc: demo[name].sc,
-      // The SP's 2022 allies fought some seats on their own symbols, so count the alliance.
-      sp: (100 * ["SP", "RLD", "SBSP", "Apna Dal (Kamerawadi)", "NCP"].reduce((n, p) => n + (d.votes.get(p) ?? 0), 0)) / d.valid,
-      bsp: (100 * (d.votes.get("BSP") ?? 0)) / d.valid,
-      bjp: (100 * (d.votes.get("BJP") ?? 0)) / d.valid,
+      demo: demo[name],
+      share: (parties: string[]) => (100 * parties.reduce((n, p) => n + (d.votes.get(p) ?? 0), 0)) / d.valid,
     }));
 
-  const muslimColor = (v: number) => shade("#2fb35f", Math.min(1, v / 50));
-  const scColor = (v: number) => shade("#4c6fe0", Math.min(1, Math.max(0, (v - 8) / 25)));
+  const { group } = text;
+  // One layer for each faith that matters to the state's politics, then the SC or ST share.
+  const shares = [...text.focus.map((f) => ({ ...f, min: 0 })), { ...group, color: "#4c6fe0" }];
   const layers: MapLayer[] = [
     {
       key: "reserved",
@@ -77,38 +81,35 @@ export default function PeopleSection() {
         ]),
       ),
       legend: [
-        { color: partyColor("BJP"), label: "Reserved, coloured by 2022 winner" },
+        { color: partyColor(getContent(code).ageParties[0]), label: "Reserved, coloured by 2022 winner" },
         { color: "#55305f", label: "General" },
       ],
-      note: "84 seats are reserved for Scheduled Castes and 2, Obra and Duddhi in Sonbhadra, for Scheduled Tribes.",
+      note: text.reservedNote,
     },
-    {
-      key: "muslim",
-      label: "Muslim share",
-      fills: Object.fromEntries(
-        seats.map((s) => {
-          const d = demo[s.district];
-          return [s.no, { color: muslimColor(d.muslim), tip: `${s.district} district: ${d.muslim.toFixed(1)}% Muslim` }];
-        }),
-      ),
-      legend: [5, 15, 25, 35, 50].map((v) => ({ color: muslimColor(v), label: `${v}%` })),
-      note: "By district, Census 2011. Every seat takes its district's figure.",
-    },
-    {
-      key: "sc",
-      label: "Scheduled Caste share",
-      fills: Object.fromEntries(
-        seats.map((s) => {
-          const d = demo[s.district];
-          return [s.no, { color: scColor(d.sc), tip: `${s.district} district: ${d.sc.toFixed(1)}% Scheduled Caste` }];
-        }),
-      ),
-      legend: [10, 15, 20, 25, 30].map((v) => ({ color: scColor(v), label: `${v}%` })),
-      note: "By district, Census 2011. Every seat takes its district's figure.",
-    },
+    ...shares.map((g) => {
+      const color = (v: number) => shade(g.color, Math.min(1, Math.max(0, (v - g.min) / (g.max - g.min))));
+      const step = (g.max - g.min) / 5;
+      return {
+        key: g.key,
+        label: `${g.label} share`,
+        fills: Object.fromEntries(
+          seats.map((s) => {
+            const v = demo[s.district][g.key];
+            return [s.no, { color: color(v), tip: `${s.district} district: ${v.toFixed(1)}% ${g.label}` }];
+          }),
+        ),
+        legend: [1, 2, 3, 4, 5].map((i) => ({ color: color(g.min + step * i), label: `${Math.round(g.min + step * i)}%` })),
+        note: "By district, Census 2011. Every seat takes its district's figure.",
+      };
+    }),
   ];
 
-  const top = (k: "muslim" | "sc", n = 5) => [...districts].sort((a, b) => b[k] - a[k]).slice(0, n);
+  const top = (k: keyof Demographics, n = 3) =>
+    [...districts]
+      .sort((a, b) => Number(b.demo[k]) - Number(a.demo[k]))
+      .slice(0, n)
+      .map((d) => `${d.name} ${Number(d.demo[k]).toFixed(0)}%`)
+      .join(", ");
 
   return (
     <div className="mx-auto max-w-6xl space-y-16 px-4 py-12 sm:px-6">
@@ -116,14 +117,13 @@ export default function PeopleSection() {
         <p className="gilded w-fit font-poster text-5xl">जनता</p>
         <h2 className="font-display text-4xl font-extrabold tracking-tight sm:text-6xl">Who votes</h2>
         <p className="mt-4 max-w-2xl text-lg text-fog-300">
-          Religion and caste shape how UP votes, and the parties plan around them. Here is what the census says about each
-          district, and how the seats set aside for Scheduled Castes and Tribes have voted.
+          {text.intro}
         </p>
         <div className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-ink-700/70 bg-ink-700/70 sm:grid-cols-4">
-          <Stat v={`${(up.population / 1e7).toFixed(1)} cr`} k="people in UP in the 2011 census" />
-          <Stat v={`${up.muslim.toFixed(1)}%`} k="Muslim" />
-          <Stat v={`${up.sc.toFixed(1)}%`} k="Scheduled Castes" />
-          <Stat v={`${sc.length + st.length}`} k={`reserved seats: ${sc.length} SC, ${st.length} ST`} />
+          <Stat v={people(all.population)} k={`people in ${info.short} in the 2011 census`} />
+          <Stat v={`${all[text.focus[0].key].toFixed(1)}%`} k={text.focus[0].label} />
+          <Stat v={`${all[group.key].toFixed(1)}%`} k={`${group.label}s`} />
+          <Stat v={`${sc.length + st.length}`} k={`reserved seat${sc.length + st.length === 1 ? "" : "s"}: ${[sc.length && `${sc.length} SC`, st.length && `${st.length} ST`].filter(Boolean).join(", ")}`} />
         </div>
       </header>
 
@@ -131,30 +131,29 @@ export default function PeopleSection() {
         <section className="rounded-3xl border border-ink-700/70 bg-ink-900/85 p-6 backdrop-blur-xl sm:p-8" data-place="sarnath">
           <h2 className="font-display text-3xl font-bold tracking-tight">The map</h2>
           <p className="mb-6 mt-2 max-w-3xl text-fog-300">
-            Muslims are most concentrated in the west and the Rohilkhand belt: {top("muslim", 3).map((d) => `${d.name} ${d.muslim.toFixed(0)}%`).join(", ")}.
-            Scheduled Castes are spread more evenly, peaking in {top("sc", 3).map((d) => `${d.name} ${d.sc.toFixed(0)}%`).join(", ")}.
+            {text.mapText(top)}
           </p>
           <SegmentMap
-            map={getMap()}
+            st={code}
+            map={getMap(code)}
             seats={seats.map((s) => ({ no: s.no, slug: s.slug, name: s.name, district: s.district }))}
             layers={layers}
           />
         </section>
       </Rise>
 
+      {text.reserved && (
       <section>
         <h2 className="font-display text-3xl font-bold tracking-tight">How the reserved seats vote</h2>
         <p className="mb-6 mt-2 max-w-3xl text-fog-300">
-          Only SC candidates may stand in an SC seat, but everyone votes, and in most of them SC voters are a minority. The
-          reserved seats have swung with the state, not with the BSP: the party founded to represent Dalits won{" "}
-          {won(sc, 0).get("BSP") ?? 0} of them in 2012 but {won(sc, 2).get("BSP") ?? 0} in 2022.
+          {text.reserved.text((yi, p) => won(held, yi).get(p) ?? 0)}
         </p>
         <div className="overflow-x-auto rounded-2xl border border-ink-700/70 bg-ink-900/60">
           <table className="w-full min-w-[36rem] text-sm">
             <thead className="text-left text-xs text-fog-500">
               <tr className="border-b border-ink-700/70">
                 <th className="px-4 py-2.5 font-medium">Election</th>
-                <th className="px-4 py-2.5 font-medium">SC-reserved seats ({sc.length})</th>
+                <th className="px-4 py-2.5 font-medium">{text.reserved.type}-reserved seats ({held.length})</th>
                 <th className="px-4 py-2.5 font-medium">General seats ({gen.length})</th>
               </tr>
             </thead>
@@ -163,7 +162,7 @@ export default function PeopleSection() {
                 <tr key={y}>
                   <td className="px-4 py-3 font-mono">{y} assembly</td>
                   <td className="px-4 py-3">
-                    <Split c={won(sc, i)} total={sc.length} />
+                    <Split c={won(held, i)} total={held.length} />
                   </td>
                   <td className="px-4 py-3">
                     <Split c={won(gen, i)} total={gen.length} />
@@ -173,7 +172,7 @@ export default function PeopleSection() {
               <tr className="bg-ganga/[0.04]">
                 <td className="px-4 py-3 font-mono text-ganga">2024 Lok Sabha</td>
                 <td className="px-4 py-3">
-                  <Split c={lsLead(sc)} total={sc.length} />
+                  <Split c={lsLead(held)} total={held.length} />
                 </td>
                 <td className="px-4 py-3">
                   <Split c={lsLead(gen)} total={gen.length} />
@@ -183,44 +182,45 @@ export default function PeopleSection() {
           </table>
         </div>
         <p className="mt-2 text-xs text-fog-500">
-          The 2024 row counts the party that came first in each seat&apos;s Lok Sabha vote. The two ST seats are left out:{" "}
-          {st.map((s) => `${s.name} (${party(s.elections[2].winner.party).short} in 2022)`).join(", ")}.
+          The 2024 row counts the party that came first in each seat&apos;s Lok Sabha vote.
+          {rest.length > 0 &&
+            ` The ${rest.length === 1 ? "one" : rest.length} ${rest[0].type} seat${rest.length === 1 ? " is" : "s are"} left out: ${rest
+              .map((s) => `${s.name} (${party(s.elections[2].winner.party).short} in 2022)`)
+              .join(", ")}.`}
         </p>
       </section>
+      )}
 
+      {text.scatters.length > 0 && (
       <section>
         <h2 className="font-display text-3xl font-bold tracking-tight">Make-up and the vote, district by district</h2>
         <p className="mb-6 mt-2 max-w-3xl text-fog-300">
           Each dot is a district, placed by its census make-up and its 2022 vote. These are patterns across places, not a
-          measure of how any group votes: a district with more Muslims voting more for the SP does not say how many Muslims did.
+          measure of how any group votes{text.scatterText ? `: ${text.scatterText}` : "."}
         </p>
         <div className="grid gap-6 lg:grid-cols-2">
-          <Scatter
-            title="Muslim share and the SP alliance vote"
-            pts={districts.map((d) => ({ name: d.name, x: d.muslim, y: d.sp }))}
-            xLabel="Muslim share of population"
-            yLabel="SP alliance vote, 2022"
-            color={partyColor("SP")}
-          />
-          <Scatter
-            title="Scheduled Caste share and the BSP vote"
-            pts={districts.map((d) => ({ name: d.name, x: d.sc, y: d.bsp }))}
-            xLabel="Scheduled Caste share of population"
-            yLabel="BSP vote, 2022"
-            color={partyColor("BSP")}
-          />
+          {text.scatters.map((x) => (
+            <Scatter
+              key={x.title}
+              title={x.title}
+              pts={districts.map((d) => ({ name: d.name, x: Number(d.demo[x.x]), y: d.share(x.parties) }))}
+              xLabel={x.xLabel}
+              yLabel={x.yLabel}
+              color={x.color}
+            />
+          ))}
         </div>
       </section>
+      )}
 
       <section className="rounded-2xl border border-ink-700/70 bg-ink-900/70 p-6 text-sm leading-relaxed text-fog-300">
         <h2 className="font-display text-xl font-bold text-fog-100">What the numbers can&apos;t tell you</h2>
         <p className="mt-2">
           India&apos;s census counts religion and the Scheduled Castes and Tribes, but no other caste. There is no official
-          count of OBCs, of upper castes, or of single communities such as Yadavs, Kurmis, Jatavs or Brahmins, though parties
+          count of OBCs, of upper castes, or of single communities{text.communities && ` ${text.communities}`}, though parties
           and pollsters estimate them. The last census was in 2011; the next is under way and will be the first since 1931 to
           count every caste. Figures here are by district because the census is not published by assembly seat.
-          {" "}Districts formed after 2011 (Amethi, Hapur, Sambhal and Shamli) carry the figures of the districts they were
-          carved from, and are left out of the dot charts.
+          {" "}{text.districtsNote}
         </p>
       </section>
 

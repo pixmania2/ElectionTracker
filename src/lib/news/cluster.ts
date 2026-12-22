@@ -3,20 +3,20 @@
 
 const STOP = new Set(
   `a an the and or of in on at to for from by with as is are was were be been it its this that these those
-  up uttar pradesh 2027 polls poll election elections assembly ahead says said after over into amid will may
+  2027 polls poll election elections assembly ahead says said after over into amid will may
   can could would new news latest live updates what why how who not no his her their they he she we you
   key big top more than about vs his`
     .split(/\s+/)
     .filter(Boolean),
 );
 
-function tokens(title: string) {
+function tokens(title: string, stop: string[]) {
   return new Set(
     title
       .toLowerCase()
       .replace(/[^\p{L}\p{N}\s]/gu, " ")
       .split(/\s+/)
-      .filter((w) => w.length >= 3 && !STOP.has(w)),
+      .filter((w) => w.length >= 3 && !STOP.has(w) && !stop.includes(w)),
   );
 }
 
@@ -26,10 +26,10 @@ function jaccard(a: Set<string>, b: Set<string>) {
   return inter / (a.size + b.size - inter || 1);
 }
 
-export function cluster<T extends { title: string; lang: string; outlet: string }>(items: T[], threshold = 0.3) {
+export function cluster<T extends { title: string; lang: string; outlet: string }>(items: T[], stop: string[], threshold = 0.3) {
   const groups: { tokens: Set<string>; lang: string; items: T[] }[] = [];
   for (const it of items) {
-    const t = tokens(it.title);
+    const t = tokens(it.title, stop);
     if (t.size < 3) continue;
     let best: (typeof groups)[number] | null = null;
     let bestScore = threshold;

@@ -5,16 +5,19 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState, useSyncExternalStore } from "react";
 import { getMySeat, seatAt, setMySeat, subscribeMySeat } from "@/lib/locate";
 import { party, partyColor } from "@/lib/parties";
+import { STATES, type StateCode } from "@/lib/states";
 
 export type SeatLite = { no: number; slug: string; name: string; district: string; party: string };
 
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z]/g, "");
 
 export default function FindSeat({
+  st,
   seats,
   compact = false,
   stay = false,
 }: {
+  st: StateCode;
   seats: SeatLite[];
   compact?: boolean;
   /** Remember the seat without leaving the page, as the story does. */
@@ -23,7 +26,7 @@ export default function FindSeat({
   const router = useRouter();
   const [q, setQ] = useState("");
   const [status, setStatus] = useState<string | null>(null);
-  const mine = useSyncExternalStore(subscribeMySeat, getMySeat, () => null);
+  const mine = useSyncExternalStore(subscribeMySeat, () => getMySeat(st), () => null);
   const mySeat = seats.find((s) => s.slug === mine);
 
   const matches = useMemo(() => {
@@ -36,19 +39,19 @@ export default function FindSeat({
   }, [q, seats]);
 
   const choose = (s: SeatLite) => {
-    setMySeat(s.slug);
+    setMySeat(st, s.slug);
     setQ("");
-    if (!stay) router.push(`/seat/${s.slug}`);
+    if (!stay) router.push(`/${st}/seat/${s.slug}`);
   };
 
   const locate = () => {
     if (!("geolocation" in navigator)) return setStatus("This browser can't share a location. Type your town instead.");
     setStatus("Finding you…");
     navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        const no = seatAt(pos.coords.longitude, pos.coords.latitude);
+      async (pos) => {
+        const no = await seatAt(st, pos.coords.longitude, pos.coords.latitude);
         const s = seats.find((x) => x.no === no);
-        if (!s) return setStatus("You seem to be outside Uttar Pradesh. Type a town or district instead.");
+        if (!s) return setStatus(`You seem to be outside ${STATES[st].name}. Type a town or district instead.`);
         setStatus(null);
         choose(s);
       },
@@ -74,7 +77,7 @@ export default function FindSeat({
             value={q}
             onChange={(e) => setQ(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && matches[0] && choose(matches[0])}
-            placeholder="Town, seat or district, e.g. Ayodhya"
+            placeholder={`Town, seat or district, e.g. ${STATES[st].searchHint}`}
             aria-label="Search for your seat by town, seat or district"
             className="w-full rounded-xl border border-ink-600 bg-ink-950/70 px-4 py-3 text-fog-100 outline-none placeholder:text-fog-700 focus:border-voter"
           />
@@ -108,7 +111,7 @@ export default function FindSeat({
       {mySeat && (
         <p className="mt-3 text-sm text-fog-500">
           Your seat:{" "}
-          <Link href={`/seat/${mySeat.slug}`} className="font-semibold text-fog-100 underline decoration-voter/60 underline-offset-4">
+          <Link href={`/${st}/seat/${mySeat.slug}`} className="font-semibold text-fog-100 underline decoration-voter/60 underline-offset-4">
             {mySeat.name}
           </Link>
           , won by the {party(mySeat.party).short} in 2022. {stay ? "It's marked on the map below." : "The story follows it too."}

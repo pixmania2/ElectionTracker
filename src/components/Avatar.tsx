@@ -1,6 +1,8 @@
 import Link from "next/link";
+import { profileForCode } from "@/lib/content";
 import { FACE, person } from "@/lib/media";
 import { party, partyColor } from "@/lib/parties";
+import type { StateCode } from "@/lib/states";
 
 /** A round portrait with a ring in the person's party colour. */
 export function Face({ id, size = 64, className = "" }: { id: string; size?: number; className?: string }) {
@@ -27,11 +29,12 @@ export function Face({ id, size = 64, className = "" }: { id: string; size?: num
 }
 
 /** Portrait with name and role underneath, linking to the person's party page. */
-export function PersonCard({ id, size = 84 }: { id: string; size?: number }) {
+export function PersonCard({ st, id, size = 84 }: { st: StateCode; id: string; size?: number }) {
   const p = person(id);
   if (!p) return null;
+  const profile = profileForCode(st, p.party);
   return (
-    <Link href={`/party/${p.party.toLowerCase()}`} className="group flex w-36 flex-col items-center text-center">
+    <Link href={profile ? `/${st}/party/${profile.slug}` : `/${st}/party`} className="group flex w-36 flex-col items-center text-center">
       <span className="transition duration-300 group-hover:-translate-y-1 group-hover:scale-105">
         <Face id={id} size={size} />
       </span>

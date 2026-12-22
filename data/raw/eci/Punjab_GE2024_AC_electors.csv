@@ -1,0 +1,118 @@
+ac_name,pc_name,male,female,tg,total_electors
+Sujanpur,Gurdaspur,91738,78377,4,170119
+Bhoa,Gurdaspur,101479,84900,0,186379
+Pathankot,Gurdaspur,79437,71191,3,150631
+Gurdaspur,Gurdaspur,92033,81838,4,173875
+Dina Nagar,Gurdaspur,105792,91180,3,196975
+Qadian,Gurdaspur,99088,85568,6,184662
+Batala,Gurdaspur,102031,88691,6,190728
+Fatehgarh Churian,Gurdaspur,94290,82959,2,177251
+Dera Baba Nanak,Gurdaspur,104929,92054,8,196991
+Ajnala,Amritsar,86787,78051,3,164841
+Raja Sansi,Amritsar,95616,84614,6,180236
+Majitha,Amritsar,90101,80701,2,170804
+Amritsar North,Amritsar,106566,99079,9,205654
+Amritsar West,Amritsar,114679,105119,9,219807
+Amritsar Central,Amritsar,76611,68833,17,145461
+Amritsar East,Amritsar,90249,80120,5,170374
+Amritsar South,Amritsar,87446,79030,9,166485
+Attari,Amritsar,103458,90419,3,193880
+Jandiala,Khadoor Sahib,97487,84969,1,182457
+Tarn Taran,Khadoor Sahib,103028,92288,8,195324
+Khem Karan,Khadoor Sahib,111087,99440,10,210537
+Patti,Khadoor Sahib,103509,91851,6,195366
+Khadoor Sahib,Khadoor Sahib,108859,94963,7,203829
+Baba Bakala,Khadoor Sahib,107231,97931,10,205172
+Kapurthala,Khadoor Sahib,77081,71544,18,148643
+Sultanpur Lodhi,Khadoor Sahib,79372,70167,3,149542
+Zira,Khadoor Sahib,100542,88619,4,189165
+Phillaur,Jalandhar,105347,97184,5,202536
+Nakodar,Jalandhar,101266,94025,4,195295
+Shahkot,Jalandhar,94606,88630,2,183238
+Kartarpur,Jalandhar,96515,88650,4,185169
+Jalandhar West,Jalandhar,89426,82101,7,171534
+Jalandhar Central,Jalandhar,90260,84157,5,174422
+Jalandhar North,Jalandhar,98010,88635,6,186651
+Jalandhar Cantt,Jalandhar,98933,91130,7,190070
+Adampur,Jalandhar,87042,79907,4,166953
+Sri Hargobindpur,Hoshiarpur,98165,85711,0,183876
+Bholath,Hoshiarpur,69235,66016,1,135252
+Phagwara,Hoshiarpur,102510,92160,11,194681
+Mukerian,Hoshiarpur,109274,98561,7,207842
+Dasuya,Hoshiarpur,103141,93777,1,196919
+Urmar,Hoshiarpur,90482,84300,7,174789
+Sham Chaurasi,Hoshiarpur,92027,84246,4,176277
+Hoshiarpur,Hoshiarpur,97625,90753,9,188387
+Chabbewal,Hoshiarpur,84299,75860,4,160163
+Garhshankar,Anandpur Sahib,92191,83288,9,175488
+Banga,Anandpur Sahib,85818,80266,4,166088
+Nawan Shahr,Anandpur Sahib,89968,84822,9,174799
+Balachaur,Anandpur Sahib,81907,73678,6,155591
+Anandpur Sahib,Anandpur Sahib,98977,90544,7,189528
+Rupnagar,Anandpur Sahib,92460,82895,6,175361
+Chamkaur Sahib,Anandpur Sahib,101131,87834,5,188970
+Kharar,Anandpur Sahib,147931,133285,9,281225
+S A S Nagar,Anandpur Sahib,121780,111767,9,233556
+Ludhiana East,Ludhiana,124848,106349,27,231224
+Ludhiana South,Ludhiana,103105,80943,17,184065
+Atam Nagar,Ludhiana,85938,77776,15,163729
+Ludhiana Central,Ludhiana,83321,72970,18,156309
+Ludhiana West,Ludhiana,89317,83998,11,173326
+Ludhiana North,Ludhiana,107946,96052,25,204023
+Gill,Ludhiana,148091,130535,11,278637
+Dakha,Ludhiana,98718,87424,1,186143
+Jagraon,Ludhiana,97864,85427,9,183300
+Bassi Pathana,Fatehgarh Sahib,78280,69445,3,147728
+Fatehgarh Sahib,Fatehgarh Sahib,85455,77153,4,162612
+Amloh,Fatehgarh Sahib,75089,67220,5,142314
+Khanna,Fatehgarh Sahib,91737,82716,2,174455
+Samrala,Fatehgarh Sahib,93692,83761,5,177458
+Sahnewal,Fatehgarh Sahib,147495,124460,6,271961
+Payal,Fatehgarh Sahib,88259,77832,3,166094
+Raikot,Fatehgarh Sahib,80005,68780,1,148786
+Amargarh,Fatehgarh Sahib,87802,77988,3,165793
+Nihal Singh Wala,Faridkot,107265,91562,5,198832
+Bhagha Purana,Faridkot,93376,80269,8,173653
+Moga,Faridkot,110515,99548,16,210079
+Dharamkot,Faridkot,97364,85686,8,183058
+Gidderbaha,Faridkot,87566,80157,11,167734
+Faridkot,Faridkot,93569,85081,9,178659
+Kotkapura,Faridkot,86558,77063,11,163632
+Jaitu,Faridkot,80966,71768,2,152736
+Rampura Phul,Faridkot,90644,80823,11,171478
+Firozpur City,Firozpur,94489,81902,5,176396
+Firozpur Rural,Firozpur,104142,92198,7,196347
+Guru Har Sahai,Firozpur,89911,82365,8,172284
+Jalalabad,Firozpur,112159,102642,4,214805
+Fazilka,Firozpur,95028,86495,8,181531
+Abohar,Firozpur,97498,85577,6,183081
+Balluana,Firozpur,100145,86489,0,186634
+Malout,Firozpur,93332,83078,8,176418
+Muktsar,Firozpur,98687,88794,2,187483
+Lambi,Bathinda,86273,78494,2,164769
+Bhucho Mandi,Bathinda,97449,87011,1,184461
+Bathinda Urban,Bathinda,120053,110011,8,230072
+Bathinda Rural,Bathinda,84817,74804,4,159625
+Talwandi Sabo,Bathinda,83940,73511,4,157455
+Maur,Bathinda,88044,77885,3,165932
+Mansa,Bathinda,115527,102000,3,217530
+Sardulgarh,Bathinda,97217,86031,5,183253
+Budhlada,Bathinda,104431,91631,4,196066
+Lehra,Sangrur,92923,82410,7,175340
+Dirba,Sangrur,98218,84138,1,182357
+Sunam,Sangrur,103905,92049,2,195956
+Bhadaur,Sangrur,82831,72234,9,155074
+Barnala,Sangrur,95578,85142,4,180724
+Mehal Kalan,Sangrur,83907,72615,3,156525
+Malerkotla,Sangrur,84671,74849,8,159528
+Dhuri,Sangrur,86809,76768,11,163588
+Sangrur,Sangrur,102180,92535,1,194716
+Nabha,Patiala,98074,89739,10,187823
+Patiala Rural,Patiala,113736,106513,6,220255
+Rajpura,Patiala,95567,86129,5,181701
+Dera Bassi,Patiala,156642,141113,21,297776
+Ghanaur,Patiala,88887,75918,0,164805
+Sanour,Patiala,119863,107647,7,227517
+Patiala,Patiala,78620,74149,12,152781
+Samana,Patiala,99012,90455,13,189480
+Shutrana,Patiala,98829,90607,6,189442

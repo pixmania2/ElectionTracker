@@ -1,4 +1,4 @@
-// Downloads openly licensed photos of UP landmarks and political leaders from Wikimedia Commons,
+// Downloads openly licensed photos of landmarks and political leaders in the tracked states from Wikimedia Commons,
 // using each Wikipedia article's lead image, and records the credit and licence for each one.
 //
 //   node scripts/fetch-images.mjs
@@ -11,7 +11,7 @@ import sharp from "sharp";
 import path from "node:path";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
-const UA = "ElectionTracker/0.1 (open-source election data project)";
+const UA = "image-fetch-script/1.0 (Node.js fetch)";
 
 export const PLACES = [
   { id: "taj", article: "Taj Mahal", name: "Taj Mahal", hi: "ताज महल", city: "Agra" },
@@ -24,6 +24,30 @@ export const PLACES = [
   { id: "sarnath", article: "Dhamek Stupa", name: "Dhamek Stupa, Sarnath", hi: "सारनाथ", city: "Varanasi" },
   { id: "rumi", article: "Rumi Darwaza", name: "Rumi Darwaza", hi: "रूमी दरवाज़ा", city: "Lucknow" },
   { id: "dudhwa", article: "Dudhwa National Park", name: "Dudhwa National Park", hi: "दुधवा", city: "Lakhimpur Kheri" },
+
+  // Punjab
+  { id: "goldentemple", article: "Golden Temple", name: "Golden Temple", hi: "स्वर्ण मंदिर", city: "Amritsar" },
+  { id: "jallianwala", article: "Jallianwala Bagh", name: "Jallianwala Bagh", hi: "जलियांवाला बाग", city: "Amritsar" },
+  { id: "qilamubarak", article: "Qila Mubarak, Bathinda", name: "Qila Mubarak", hi: "क़िला मुबारक", city: "Bathinda" },
+  { id: "virasat", article: "Virasat-e-Khalsa", name: "Virasat-e-Khalsa", hi: "विरासत-ए-ख़ालसा", city: "Anandpur Sahib" },
+
+  // Uttarakhand
+  { id: "kedarnath", article: "Kedarnath Temple", name: "Kedarnath Temple", hi: "केदारनाथ", city: "Rudraprayag" },
+  { id: "harkipauri", article: "Har Ki Pauri", name: "Har Ki Pauri", hi: "हर की पौड़ी", city: "Haridwar" },
+  { id: "nainital", article: "Nainital Lake", name: "Naini Lake", hi: "नैनी झील", city: "Nainital" },
+  { id: "nandadevi", article: "Nanda Devi", name: "Nanda Devi", hi: "नंदा देवी", city: "Chamoli" },
+  { id: "valley", article: "Valley of Flowers National Park", name: "Valley of Flowers", hi: "फूलों की घाटी", city: "Chamoli" },
+
+  // Goa
+  { id: "bomjesus", article: "Basilica of Bom Jesus", name: "Basilica of Bom Jesus", hi: "बॉम जीसस बेसिलिका", city: "Old Goa" },
+  { id: "dudhsagar", article: "Dudhsagar Falls", name: "Dudhsagar Falls", hi: "दूधसागर", city: "Sanguem" },
+  { id: "aguada", article: "Fort Aguada", name: "Fort Aguada", hi: "अगुआडा क़िला", city: "Sinquerim" },
+  { id: "palolem", article: "Palolem Beach", name: "Palolem Beach", hi: "पालोलेम", city: "Canacona" },
+
+  // Manipur
+  { id: "loktak", article: "Loktak Lake", name: "Loktak Lake", hi: "लोकटक झील", city: "Bishnupur" },
+  { id: "imakeithel", article: "Ima Keithel", name: "Ima Keithel, the mothers' market", hi: "इमा कैथेल", city: "Imphal" },
+  { id: "dzukou", article: "Dzüko Valley", name: "Dzüko Valley", hi: "ज़ुको घाटी", city: "Senapati" },
 ];
 
 export const PEOPLE = [
@@ -44,6 +68,34 @@ export const PEOPLE = [
   { id: "rajbhar", article: "Om Prakash Rajbhar", party: "SBSP", role: "SBSP president, UP minister" },
   { id: "nishad", article: "Sanjay Nishad", party: "NINSHAD", role: "NISHAD Party president, UP minister" },
   { id: "chandrashekhar", article: "Chandrashekhar Azad (politician)", name: "Chandrashekhar Azad", party: "ASPKR", role: "Azad Samaj Party founder, MP from Nagina" },
+
+  // Punjab
+  { id: "mann", article: "Bhagwant Mann", party: "AAAP", role: "Chief Minister since 2022" },
+  { id: "kejriwal", article: "Arvind Kejriwal", party: "AAAP", role: "AAP founder and national convenor" },
+  { id: "pargat", article: "Pargat Singh", party: "INC", role: "Punjab Congress president" },
+  { id: "channi", article: "Charanjit Singh Channi", party: "INC", role: "Chief Minister 2021 to 2022, MP from Jalandhar" },
+  { id: "sukhbir", article: "Sukhbir Singh Badal", party: "SAD", role: "Shiromani Akali Dal president" },
+  { id: "harsimrat", article: "Harsimrat Kaur Badal", party: "SAD", role: "MP from Bathinda" },
+  { id: "ksdhillon", article: "Kewal Singh Dhillon", party: "BJP", role: "Punjab BJP president" },
+
+  // Uttarakhand
+  { id: "dhami", article: "Pushkar Singh Dhami", party: "BJP", role: "Chief Minister since 2021" },
+  { id: "godiyal", article: "Ganesh Godiyal", party: "INC", role: "Uttarakhand Congress president" },
+  { id: "harishrawat", article: "Harish Rawat", party: "INC", role: "Chief Minister 2014 to 2017" },
+  { id: "ritukhanduri", article: "Ritu Khanduri Bhushan", party: "BJP", role: "Speaker of the assembly" },
+
+  // Goa
+  { id: "sawant", article: "Pramod Sawant", party: "BJP", role: "Chief Minister since 2019" },
+  { id: "sudin", article: "Sudin Dhavalikar", party: "MAG", role: "MGP leader, Goa minister" },
+  { id: "yuri", article: "Yuri Alemao", party: "INC", role: "Leader of the Opposition in Goa" },
+  { id: "sardesai", article: "Vijai Sardesai", party: "GFP", role: "Goa Forward Party president" },
+  { id: "viresh", article: "Viresh Borkar", party: "RGP", role: "Revolutionary Goans MLA, St. Andre" },
+
+  // Manipur
+  { id: "khemchand", article: "Yumnam Khemchand Singh", party: "BJP", role: "Chief Minister since February 2026" },
+  { id: "biren", article: "N. Biren Singh", party: "BJP", role: "Chief Minister 2017 to 2025" },
+  { id: "ibobi", article: "Okram Ibobi Singh", party: "INC", role: "Chief Minister 2002 to 2017" },
+  { id: "conrad", article: "Conrad Sangma", party: "NPP", role: "NPP president, Chief Minister of Meghalaya" },
 ];
 
 const FREE = /^(cc[ -]by|cc[ -]by[ -]sa|cc0|public domain|pd|godl|gfdl)/i;

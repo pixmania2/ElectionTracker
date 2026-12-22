@@ -1,4 +1,5 @@
 import { party, partyColor } from "@/lib/parties";
+import type { StateInfo } from "@/lib/states";
 import type { Contest, Demographics, LsSegment } from "@/lib/types";
 
 type Point = {
@@ -186,25 +187,38 @@ const RELIGIONS: { key: keyof Demographics; label: string; color: string }[] = [
   { key: "muslim", label: "Muslim", color: "#2fb35f" },
   { key: "sikh", label: "Sikh", color: "#5fd4e6" },
   { key: "buddhist", label: "Buddhist", color: "#e2457a" },
+  { key: "christian", label: "Christian", color: "#c98bea" },
   { key: "otherReligion", label: "Other or not stated", color: "#7f8aa3" },
 ];
 
 /** Census 2011 religion, SC and ST shares for the seat's district, against the state's. */
 export function DistrictPeople({
   district,
-  d,
+  d: census,
   state,
   type,
+  info,
+  reserved,
 }: {
   district: string;
   d: Demographics;
   state: Demographics;
   type: "GEN" | "SC" | "ST";
+  info: StateInfo;
+  /** How many of the state's seats are reserved for this seat's group. */
+  reserved: number;
 }) {
+  // Where hardly any Christians live, count them with the other small faiths.
+  const d = state.christian < 1 ? { ...census, christian: 0, otherReligion: census.otherReligion + census.christian } : census;
   const rows = [
     { label: "Scheduled Castes", v: d.sc, s: state.sc, color: "#4c6fe0" },
     { label: "Scheduled Tribes", v: d.st, s: state.st, color: "#3cc4b2" },
-    { label: "Muslim", v: d.muslim, s: state.muslim, color: "#2fb35f" },
+    ...RELIGIONS.filter((r) => ["muslim", "sikh", "christian"].includes(r.key) && (r.key === "muslim" || (state[r.key] as number) >= 5)).map((r) => ({
+      label: r.label,
+      v: d[r.key] as number,
+      s: state[r.key] as number,
+      color: r.color,
+    })),
     { label: "Urban households", v: d.urbanHouseholds, s: state.urbanHouseholds, color: "#f2b83b" },
   ];
   const max = Math.max(...rows.map((r) => Math.max(r.v, r.s)), 30);
@@ -231,31 +245,31 @@ export function DistrictPeople({
         <p className="mt-4 text-sm leading-relaxed text-fog-300">
           {type === "GEN"
             ? "This is a general seat: anyone can stand."
-            : `This seat is reserved for ${type === "SC" ? "Scheduled Caste" : "Scheduled Tribe"} candidates: only they can stand, but everyone on the roll votes. ${type === "SC" ? "84" : "2"} of UP's 403 seats are ${type}-reserved.`}{" "}
+            : `This seat is reserved for ${type === "SC" ? "Scheduled Caste" : "Scheduled Tribe"} candidates: only they can stand, but everyone on the roll votes. ${reserved} of ${info.short}'s ${info.seats} seats ${reserved === 1 ? "is" : "are"} ${type}-reserved.`}{" "}
           {d.parent && `${district} was carved out of ${d.parent} after the 2011 census, so these are ${d.parent}'s figures.`}
         </p>
       </div>
       <div className="rounded-2xl border border-ink-700/70 bg-ink-900/60 p-5">
-        <h3 className="font-display text-lg font-bold">Compared with all of UP</h3>
+        <h3 className="font-display text-lg font-bold">Compared with all of {info.short}</h3>
         <ul className="mt-4 space-y-3.5">
           {rows.map((r) => (
             <li key={r.label}>
               <div className="flex items-baseline justify-between text-sm">
                 <span>{r.label}</span>
                 <span className="font-mono">
-                  {r.v.toFixed(1)}% <span className="text-fog-500">· UP {r.s.toFixed(1)}%</span>
+                  {r.v.toFixed(1)}% <span className="text-fog-500">· {info.short} {r.s.toFixed(1)}%</span>
                 </span>
               </div>
               <div className="relative mt-1.5 h-2 rounded-full bg-ink-800">
                 <div className="h-full rounded-full" style={{ width: `${(r.v / max) * 100}%`, background: r.color }} />
-                <div className="absolute -top-1 h-4 w-0.5 rounded bg-fog-100" style={{ left: `${(r.s / max) * 100}%` }} title={`UP: ${r.s.toFixed(1)}%`} />
+                <div className="absolute -top-1 h-4 w-0.5 rounded bg-fog-100" style={{ left: `${(r.s / max) * 100}%` }} title={`${info.short}: ${r.s.toFixed(1)}%`} />
               </div>
             </li>
           ))}
         </ul>
         <p className="mt-4 text-xs leading-relaxed text-fog-500">
           The white tick is the state figure. The census counts only SC and ST castes; there is no official count of OBCs,
-          upper castes or individual castes such as Yadavs or Jatavs.
+          upper castes or individual castes{info.code === "up" && " such as Yadavs or Jatavs"}.
         </p>
       </div>
     </div>
@@ -273,6 +287,7 @@ export function stateDemographics(all: Record<string, Demographics>): Demographi
     muslim: avg("muslim"),
     sikh: avg("sikh"),
     buddhist: avg("buddhist"),
+    christian: avg("christian"),
     otherReligion: avg("otherReligion"),
     sc: avg("sc"),
     st: avg("st"),

@@ -1,5 +1,7 @@
 import { PEOPLE, PLACES } from "@/lib/media";
 import type { Metadata } from "next";
+import { pollsUrl } from "@/lib/news/polls";
+import { STATE_LIST } from "@/lib/states";
 
 export const metadata: Metadata = { title: "Sources and methodology" };
 
@@ -13,7 +15,7 @@ export default function Sources() {
 
       <Section title="Election results">
         <p>
-          Constituency results for the 2012, 2017 and 2022 general elections, and the by-elections held between them,
+          Constituency results for the 2012, 2017 and 2022 assembly elections in Uttar Pradesh, Punjab, Uttarakhand, Goa and Manipur, and the by-elections held between them,
           come from the <b>TCPD Indian Elections Data</b> published through{" "}
           <a className="underline" href="https://lokdhaba.ashoka.edu.in/">
             Lok Dhaba
@@ -38,7 +40,7 @@ export default function Sources() {
           <a className="underline" href="https://github.com/datameet/maps">
             DataMeet&apos;s India maps
           </a>{" "}
-          (MIT licence), drawn to the 2008 delimitation that has applied to every UP election since 2012. The shapes are
+          (MIT licence), drawn to the 2008 delimitation that has applied to every election here since 2012. The shapes are
           simplified for the web, so they are for orientation and not for legal or survey use.
         </p>
       </Section>
@@ -50,29 +52,29 @@ export default function Sources() {
             valid votes in the constituency.
           </li>
           <li>
-            <b>Statewide vote share</b> sums each party&apos;s votes across all 403 seats and divides by total valid votes.
+            <b>Statewide vote share</b> sums each party&apos;s votes across all of a state&apos;s seats and divides by total valid votes.
           </li>
           <li>
             <b>Statewide turnout</b> is votes polled over registered electors, weighted by each seat&apos;s electorate.
           </li>
           <li>
             Party codes follow TCPD. Apna Dal (Soneylal) appears as ADAL in 2017 and ADS in 2022 and is shown as AD(S) in
-            both.
+            both; the National People&apos;s Party appears as NPEP in Manipur in 2017 and is shown as NPP.
           </li>
         </ul>
       </Section>
 
       <Section title="Campaign coverage">
         <p>
-          The coverage page reads headlines, never article text, from Google News search feeds (English and Hindi) and the
-          RSS feeds of The Hindu, Hindustan Times, The Times of India, The Indian Express, ThePrint and Amar Ujala. Every
+          Each state&apos;s coverage page reads headlines, never article text, from Google News search feeds (in English, and in Hindi for UP, Punjab
+          and Uttarakhand) and from publishers&apos; own RSS feeds, named at the foot of each page. Every
           headline links to its publisher. Publisher feeds are filtered to election headlines by keyword. Feeds are
           re-read at most once an hour.
         </p>
         <ul className="list-disc space-y-1.5 pl-5">
           <li>
             <b>Party and topic tags</b> come from keyword rules on the headline (party names, leaders, Hindi spellings).
-            They can miss or mislabel a headline; the rules are in <code>src/lib/news/tag.ts</code>.
+            They can miss or mislabel a headline; the rules are in <code>src/lib/content</code>.
           </li>
           <li>
             <b>Same story, different headlines</b> groups headlines in the same language whose distinctive words overlap
@@ -84,10 +86,15 @@ export default function Sources() {
           </li>
           <li>
             <b>Opinion polls</b> are read from{" "}
-            <a className="underline" href="https://en.wikipedia.org/wiki/2027_Uttar_Pradesh_Legislative_Assembly_election#Opinion_polls">
-              Wikipedia&apos;s table
-            </a>{" "}
-            (CC BY-SA), where each row cites the pollster. Ranges are drawn at their midpoint.
+            Wikipedia&apos;s tables (CC BY-SA) for{" "}
+            {STATE_LIST.map((st, i) => (
+              <span key={st.code}>
+                {i > 0 && (i === STATE_LIST.length - 1 ? " and " : ", ")}
+                <a className="underline" href={pollsUrl(st.code)}>
+                  {st.name}
+                </a>
+              </span>
+            ))}, where each row cites the pollster. Ranges are drawn at their midpoint.
           </li>
         </ul>
       </Section>

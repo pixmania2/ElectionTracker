@@ -4,6 +4,7 @@ import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 import { party, partyColor } from "@/lib/parties";
+import { STATES, type StateCode } from "@/lib/states";
 
 export type QuizSeat = {
   slug: string;
@@ -29,15 +30,7 @@ function pick<T>(items: T[], n: number) {
   return a.slice(0, n);
 }
 
-const VERDICT = [
-  [10, "Perfect. You could run a war room."],
-  [8, "Sharp. You know your Purvanchal from your Paschim."],
-  [6, "Not bad: better than most exit polls."],
-  [4, "UP is hard to read. Try the story, then come back."],
-  [0, "UP surprised you. It surprises everyone."],
-] as const;
-
-export default function Quiz({ pool }: { pool: QuizSeat[] }) {
+export default function Quiz({ st, pool }: { st: StateCode; pool: QuizSeat[] }) {
   const [round, setRound] = useState<QuizSeat[] | null>(null);
   const [i, setI] = useState(0);
   const [answer, setAnswer] = useState<string | null>(null);
@@ -62,8 +55,8 @@ export default function Quiz({ pool }: { pool: QuizSeat[] }) {
 
   const q = round?.[i];
   const done = round && i >= round.length;
-  const verdict = VERDICT.find(([min]) => score >= min)![1];
-  const shareText = `I got ${score}/${ROUNDS} guessing who won Uttar Pradesh's seats in 2022. Can you beat it?`;
+  const verdict = STATES[st].quizVerdicts.find(([min]) => score >= min)![1];
+  const shareText = `I got ${score}/${ROUNDS} guessing who won ${STATES[st].name}'s seats in 2022. Can you beat it?`;
 
   return (
     <div data-place="sarnath" className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
@@ -134,7 +127,7 @@ export default function Quiz({ pool }: { pool: QuizSeat[] }) {
                   <p className="mt-1 text-sm text-fog-300">
                     {q.winnerName} won by {q.margin.toLocaleString("en-IN")} votes ({q.marginPct.toFixed(1)}%)
                     {q.before !== q.winner ? `, taking it from the ${party(q.before).short}` : ", holding it"}.{" "}
-                    <Link href={`/seat/${q.slug}`} className="text-voter underline">
+                    <Link href={`/${st}/seat/${q.slug}`} className="text-voter underline">
                       See the seat
                     </Link>
                   </p>
@@ -165,7 +158,7 @@ export default function Quiz({ pool }: { pool: QuizSeat[] }) {
               >
                 Share on WhatsApp
               </a>
-              <Link href="/story" className="rounded-xl border border-ink-600 px-5 py-2.5 font-semibold hover:border-fog-500">
+              <Link href={`/${st}/story`} className="rounded-xl border border-ink-600 px-5 py-2.5 font-semibold hover:border-fog-500">
                 Read the story
               </Link>
             </div>

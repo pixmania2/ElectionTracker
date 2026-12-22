@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import type { StateCode } from "@/lib/states";
 import type { MapData } from "@/lib/types";
 
 export type MapLayer = {
@@ -16,10 +17,10 @@ export type MapLayer = {
 type Seat = { no: number; slug: string; name: string; district: string };
 
 /**
- * A flat map of the 403 assembly seats with switchable colourings. Hovering names the seat and
+ * A flat map of a state's assembly seats with switchable colourings. Hovering names the seat and
  * the layer's tooltip; clicking opens the seat's page.
  */
-export default function SegmentMap({ map, seats, layers }: { map: MapData; seats: Seat[]; layers: MapLayer[] }) {
+export default function SegmentMap({ st, map, seats, layers }: { st: StateCode; map: MapData; seats: Seat[]; layers: MapLayer[] }) {
   const router = useRouter();
   const [active, setActive] = useState(layers[0].key);
   const [hover, setHover] = useState<{ no: number; x: number; y: number; w: number } | null>(null);
@@ -63,7 +64,7 @@ export default function SegmentMap({ map, seats, layers }: { map: MapData; seats
                 }}
                 onClick={() => {
                   const seat = info.get(s.no);
-                  if (seat) router.push(`/seat/${seat.slug}`);
+                  if (seat) router.push(`/${st}/seat/${seat.slug}`);
                 }}
               />
             );

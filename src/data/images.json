@@ -119,6 +119,198 @@
         "license": "CC BY-SA 4.0",
         "page": "https://commons.wikimedia.org/wiki/File:Dudhwa_Tiger.jpg"
       }
+    },
+    {
+      "id": "goldentemple",
+      "name": "Golden Temple",
+      "hi": "स्वर्ण मंदिर",
+      "city": "Amritsar",
+      "src": "/images/places/goldentemple.jpg",
+      "credit": {
+        "artist": "Shagil Kannur",
+        "license": "CC BY-SA 4.0",
+        "page": "https://commons.wikimedia.org/wiki/File:The_Golden_Temple_of_Amrithsar_7.jpg"
+      }
+    },
+    {
+      "id": "jallianwala",
+      "name": "Jallianwala Bagh",
+      "hi": "जलियांवाला बाग",
+      "city": "Amritsar",
+      "src": "/images/places/jallianwala.jpg",
+      "credit": {
+        "artist": "Bernard Gagnon",
+        "license": "CC BY-SA 4.0",
+        "page": "https://commons.wikimedia.org/wiki/File:Jallianwala_Bagh,_Amritsar_01.jpg"
+      }
+    },
+    {
+      "id": "qilamubarak",
+      "name": "Qila Mubarak",
+      "hi": "क़िला मुबारक",
+      "city": "Bathinda",
+      "src": "/images/places/qilamubarak.jpg",
+      "credit": {
+        "artist": "Nitin544",
+        "license": "CC BY-SA 4.0",
+        "page": "https://commons.wikimedia.org/wiki/File:Qila_Mubarak_in_2015(2).jpg"
+      }
+    },
+    {
+      "id": "virasat",
+      "name": "Virasat-e-Khalsa",
+      "hi": "विरासत-ए-ख़ालसा",
+      "city": "Anandpur Sahib",
+      "src": "/images/places/virasat.jpg",
+      "credit": {
+        "artist": "Sanyambahga",
+        "license": "CC BY-SA 3.0",
+        "page": "https://commons.wikimedia.org/wiki/File:Khalsa_Heritage_Memorial_176_Edit.jpg"
+      }
+    },
+    {
+      "id": "kedarnath",
+      "name": "Kedarnath Temple",
+      "hi": "केदारनाथ",
+      "city": "Rudraprayag",
+      "src": "/images/places/kedarnath.jpg",
+      "credit": {
+        "artist": "Shivam Kumar 766",
+        "license": "CC BY-SA 4.0",
+        "page": "https://commons.wikimedia.org/wiki/File:Kedarnath_Temple_in_Rainy_season.jpg"
+      }
+    },
+    {
+      "id": "harkipauri",
+      "name": "Har Ki Pauri",
+      "hi": "हर की पौड़ी",
+      "city": "Haridwar",
+      "src": "/images/places/harkipauri.jpg",
+      "credit": {
+        "artist": "Sanatansociety Picture provided by Peter and Chris Marchand, provides free information for promotional purpose",
+        "license": "CC BY-SA 2.5",
+        "page": "https://commons.wikimedia.org/wiki/File:Evening_view_of_Har-ki-Pauri,_Haridwar.jpg"
+      }
+    },
+    {
+      "id": "nainital",
+      "name": "Naini Lake",
+      "hi": "नैनी झील",
+      "city": "Nainital",
+      "src": "/images/places/nainital.jpg",
+      "credit": {
+        "artist": "Incorelabs",
+        "license": "CC BY-SA 4.0",
+        "page": "https://commons.wikimedia.org/wiki/File:The_Boat_and_The_Lake.jpg"
+      }
+    },
+    {
+      "id": "nandadevi",
+      "name": "Nanda Devi",
+      "hi": "नंदा देवी",
+      "city": "Chamoli",
+      "src": "/images/places/nandadevi.jpg",
+      "credit": {
+        "artist": "Sumod K Mohan",
+        "license": "CC BY-SA 4.0",
+        "page": "https://commons.wikimedia.org/wiki/File:Mt._Nanda_Devi.jpg"
+      }
+    },
+    {
+      "id": "valley",
+      "name": "Valley of Flowers",
+      "hi": "फूलों की घाटी",
+      "city": "Chamoli",
+      "src": "/images/places/valley.jpg",
+      "credit": {
+        "artist": "Original: Rohit Sharma Derivative work: UnpetitproleX",
+        "license": "CC BY-SA 4.0",
+        "page": "https://commons.wikimedia.org/wiki/File:Valley_of_flowers_national_park,_Uttarakhand,_India_03_(edit).jpg"
+      }
+    },
+    {
+      "id": "bomjesus",
+      "name": "Basilica of Bom Jesus",
+      "hi": "बॉम जीसस बेसिलिका",
+      "city": "Old Goa",
+      "src": "/images/places/bomjesus.jpg",
+      "credit": {
+        "artist": "iMahesh",
+        "license": "CC BY-SA 4.0",
+        "page": "https://commons.wikimedia.org/wiki/File:Front_Elevation_of_Basilica_of_Bom_Jesus.jpg"
+      }
+    },
+    {
+      "id": "dudhsagar",
+      "name": "Dudhsagar Falls",
+      "hi": "दूधसागर",
+      "city": "Sanguem",
+      "src": "/images/places/dudhsagar.jpg",
+      "credit": {
+        "artist": "Hsp wiki",
+        "license": "CC BY-SA 4.0",
+        "page": "https://commons.wikimedia.org/wiki/File:Doodhsagar_Fall.jpg"
+      }
+    },
+    {
+      "id": "aguada",
+      "name": "Fort Aguada",
+      "hi": "अगुआडा क़िला",
+      "city": "Sinquerim",
+      "src": "/images/places/aguada.jpg",
+      "credit": {
+        "artist": "Nanasur at English Wikipedia",
+        "license": "CC BY-SA 3.0",
+        "page": "https://commons.wikimedia.org/wiki/File:Fort_aguada.jpg"
+      }
+    },
+    {
+      "id": "palolem",
+      "name": "Palolem Beach",
+      "hi": "पालोलेम",
+      "city": "Canacona",
+      "src": "/images/places/palolem.jpg",
+      "credit": {
+        "artist": "iMahesh",
+        "license": "CC BY-SA 4.0",
+        "page": "https://commons.wikimedia.org/wiki/File:Palolem_Beach,_South_Goa.jpg"
+      }
+    },
+    {
+      "id": "loktak",
+      "name": "Loktak Lake",
+      "hi": "लोकटक झील",
+      "city": "Bishnupur",
+      "src": "/images/places/loktak.jpg",
+      "credit": {
+        "artist": "Sudiptorana",
+        "license": "CC BY-SA 4.0",
+        "page": "https://commons.wikimedia.org/wiki/File:The_Loktak_Lake.jpg"
+      }
+    },
+    {
+      "id": "imakeithel",
+      "name": "Ima Keithel, the mothers' market",
+      "hi": "इमा कैथेल",
+      "city": "Imphal",
+      "src": "/images/places/imakeithel.jpg",
+      "credit": {
+        "artist": "PP Yoonus",
+        "license": "CC BY-SA 3.0",
+        "page": "https://commons.wikimedia.org/wiki/File:Imphal,_Manipur_(62).jpeg"
+      }
+    },
+    {
+      "id": "dzukou",
+      "name": "Dzüko Valley",
+      "hi": "ज़ुको घाटी",
+      "city": "Senapati",
+      "src": "/images/places/dzukou.jpg",
+      "credit": {
+        "artist": "Original: Samudra Bikash Hazarika Derivative work: UnpetitproleX",
+        "license": "CC BY-SA 4.0",
+        "page": "https://commons.wikimedia.org/wiki/File:Breathtaking_beauty_of_Dzukou_Valley_in_Manipur-Nagaland_border_(edit).jpg"
+      }
     }
   ],
   "people": [
@@ -300,6 +492,246 @@
         "artist": "sansad.in",
         "license": "GODL-India",
         "page": "https://commons.wikimedia.org/wiki/File:Chandrashekhar_Azad_(politician).jpg"
+      }
+    },
+    {
+      "id": "mann",
+      "party": "AAAP",
+      "role": "Chief Minister since 2022",
+      "name": "Bhagwant Mann",
+      "src": "/images/people/mann.jpg",
+      "credit": {
+        "artist": "Press Information Bureau",
+        "license": "GODL-India",
+        "page": "https://commons.wikimedia.org/wiki/File:Bhagwant_Mann_2026.jpg"
+      }
+    },
+    {
+      "id": "kejriwal",
+      "party": "AAAP",
+      "role": "AAP founder and national convenor",
+      "name": "Arvind Kejriwal",
+      "src": "/images/people/kejriwal.jpg",
+      "credit": {
+        "artist": "Vice President's Secretariat",
+        "license": "GODL-India",
+        "page": "https://commons.wikimedia.org/wiki/File:Arvind_Kejriwal_2022_Official_Portrait.jpg"
+      }
+    },
+    {
+      "id": "pargat",
+      "party": "INC",
+      "role": "Punjab Congress president",
+      "name": "Pargat Singh",
+      "src": "/images/people/pargat.jpg",
+      "credit": {
+        "artist": "Harnurpowar",
+        "license": "CC BY-SA 4.0",
+        "page": "https://commons.wikimedia.org/wiki/File:During_oath_taking_ceremony.jpg"
+      }
+    },
+    {
+      "id": "channi",
+      "party": "INC",
+      "role": "Chief Minister 2021 to 2022, MP from Jalandhar",
+      "name": "Charanjit Singh Channi",
+      "src": "/images/people/channi.jpg",
+      "credit": {
+        "artist": "Wikiravidas",
+        "license": "CC0",
+        "page": "https://commons.wikimedia.org/wiki/File:Channi.jpg"
+      }
+    },
+    {
+      "id": "sukhbir",
+      "party": "SAD",
+      "role": "Shiromani Akali Dal president",
+      "name": "Sukhbir Singh Badal",
+      "src": "/images/people/sukhbir.jpg",
+      "credit": {
+        "artist": "Ministry of Power",
+        "license": "GODL-India",
+        "page": "https://commons.wikimedia.org/wiki/File:Sukhbir_Singh_Badal_(cropped).jpg"
+      }
+    },
+    {
+      "id": "harsimrat",
+      "party": "SAD",
+      "role": "MP from Bathinda",
+      "name": "Harsimrat Kaur Badal",
+      "src": "/images/people/harsimrat.jpg",
+      "credit": {
+        "artist": "Ministry of Food Processing Industries",
+        "license": "GODL-India",
+        "page": "https://commons.wikimedia.org/wiki/File:Harsimrat_Kaur_Badal.jpg"
+      }
+    },
+    {
+      "id": "ksdhillon",
+      "party": "BJP",
+      "role": "Punjab BJP president",
+      "name": "Kewal Singh Dhillon",
+      "src": "/images/people/ksdhillon.jpg",
+      "credit": {
+        "artist": "SangrurUser",
+        "license": "CC BY-SA 4.0",
+        "page": "https://commons.wikimedia.org/wiki/File:Kewal_Singh_Dhillon_with_Jaswinder_Singh_(cropped).jpg"
+      }
+    },
+    {
+      "id": "dhami",
+      "party": "BJP",
+      "role": "Chief Minister since 2021",
+      "name": "Pushkar Singh Dhami",
+      "src": "/images/people/dhami.jpg",
+      "credit": {
+        "artist": "Prime Minister's Office",
+        "license": "GODL-India",
+        "page": "https://commons.wikimedia.org/wiki/File:Pushkar_Singh_Dhami,_Chief_Minister_of_Uttarakhand.jpg"
+      }
+    },
+    {
+      "id": "godiyal",
+      "party": "INC",
+      "role": "Uttarakhand Congress president",
+      "name": "Ganesh Godiyal",
+      "src": "/images/people/godiyal.jpg",
+      "credit": {
+        "artist": "AS Sayyad",
+        "license": "CC0",
+        "page": "https://commons.wikimedia.org/wiki/File:Ganesh_Godiyal.png"
+      }
+    },
+    {
+      "id": "harishrawat",
+      "party": "INC",
+      "role": "Chief Minister 2014 to 2017",
+      "name": "Harish Rawat",
+      "src": "/images/people/harishrawat.jpg",
+      "credit": {
+        "artist": "Ministry of Water Resources, River Development and Ganga Rejuvenation",
+        "license": "GODL-India",
+        "page": "https://commons.wikimedia.org/wiki/File:HarishRawat.jpg"
+      }
+    },
+    {
+      "id": "ritukhanduri",
+      "party": "BJP",
+      "role": "Speaker of the assembly",
+      "name": "Ritu Khanduri Bhushan",
+      "src": "/images/people/ritukhanduri.jpg",
+      "credit": {
+        "artist": "President's Secretariat",
+        "license": "GODL-India",
+        "page": "https://commons.wikimedia.org/wiki/File:Ritu_Khanduri_Bhushan.jpg"
+      }
+    },
+    {
+      "id": "sawant",
+      "party": "BJP",
+      "role": "Chief Minister since 2019",
+      "name": "Pramod Sawant",
+      "src": "/images/people/sawant.jpg",
+      "credit": {
+        "artist": "Goa University",
+        "license": "CC BY 2.0",
+        "page": "https://commons.wikimedia.org/wiki/File:Pramod_Sawant_at_the_inauguration_of_the_Chhatrapati_Shivaji_Maharaj_Chair_in_Goa_University_(cropped).jpg"
+      }
+    },
+    {
+      "id": "sudin",
+      "party": "MAG",
+      "role": "MGP leader, Goa minister",
+      "name": "Sudin Dhavalikar",
+      "src": "/images/people/sudin.jpg",
+      "credit": {
+        "artist": "Joegoauk Goa from Goa",
+        "license": "CC BY-SA 2.0",
+        "page": "https://commons.wikimedia.org/wiki/File:Sudin_Dhavalikar_in_2018.jpg"
+      }
+    },
+    {
+      "id": "yuri",
+      "party": "INC",
+      "role": "Leader of the Opposition in Goa",
+      "name": "Yuri Alemao",
+      "src": "/images/people/yuri.jpg",
+      "credit": {
+        "artist": "DD News Panaji",
+        "license": "CC BY 3.0",
+        "page": "https://commons.wikimedia.org/wiki/File:Yuri_Alemao_during_Chieftains_Martyrs_Day_at_Cuncolim.jpg"
+      }
+    },
+    {
+      "id": "sardesai",
+      "party": "GFP",
+      "role": "Goa Forward Party president",
+      "name": "Vijai Sardesai",
+      "src": "/images/people/sardesai.jpg",
+      "credit": {
+        "artist": "Joegoauk Goa from Goa",
+        "license": "CC BY-SA 2.0",
+        "page": "https://commons.wikimedia.org/wiki/File:Vijai_Sardesai_in_2016.jpg"
+      }
+    },
+    {
+      "id": "viresh",
+      "party": "RGP",
+      "role": "Revolutionary Goans MLA, St. Andre",
+      "name": "Viresh Borkar",
+      "src": "/images/people/viresh.jpg",
+      "credit": {
+        "artist": "GoaPages UK",
+        "license": "CC BY 3.0",
+        "page": "https://commons.wikimedia.org/wiki/File:Viresh_Borkar_UK.jpg"
+      }
+    },
+    {
+      "id": "khemchand",
+      "party": "BJP",
+      "role": "Chief Minister since February 2026",
+      "name": "Yumnam Khemchand Singh",
+      "src": "/images/people/khemchand.jpg",
+      "credit": {
+        "artist": "assembly.mn.gov",
+        "license": "CC0",
+        "page": "https://commons.wikimedia.org/wiki/File:YumnamKhemchandSingh_(cropped).webp"
+      }
+    },
+    {
+      "id": "biren",
+      "party": "BJP",
+      "role": "Chief Minister 2017 to 2025",
+      "name": "N. Biren Singh",
+      "src": "/images/people/biren.jpg",
+      "credit": {
+        "artist": "Vice President's Secretariat",
+        "license": "GODL-India",
+        "page": "https://commons.wikimedia.org/wiki/File:The_Chief_Minister_of_Manipur,_Shri_Biren_Singh_calling_on_the_Vice_President,_Shri_M._Venkaiah_Naidu,_in_New_Delhi_on_September_06,_2017_(cropped).jpg"
+      }
+    },
+    {
+      "id": "ibobi",
+      "party": "INC",
+      "role": "Chief Minister 2002 to 2017",
+      "name": "Okram Ibobi Singh",
+      "src": "/images/people/ibobi.jpg",
+      "credit": {
+        "artist": "Ministry of Information and Broadcasting",
+        "license": "GODL-India",
+        "page": "https://commons.wikimedia.org/wiki/File:Okram_Ibobi_Singh_Official.jpg"
+      }
+    },
+    {
+      "id": "conrad",
+      "party": "NPP",
+      "role": "NPP president, Chief Minister of Meghalaya",
+      "name": "Conrad Sangma",
+      "src": "/images/people/conrad.jpg",
+      "credit": {
+        "artist": "Prime Minister's Office",
+        "license": "GODL-India",
+        "page": "https://commons.wikimedia.org/wiki/File:Conrad_Sangma_(cropped).jpg"
       }
     }
   ]

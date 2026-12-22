@@ -1,6 +1,8 @@
 import "server-only";
 import { cacheLife } from "next/cache";
+import { getContent } from "@/lib/content";
 import { getSeats } from "@/lib/data";
+import type { StateCode } from "@/lib/states";
 import { cluster } from "./cluster";
 import { fetchAll } from "./fetch";
 import { fetchPolls, type Poll } from "./polls";
@@ -34,13 +36,14 @@ const WINDOW_DAYS = 21;
  * Everything the coverage page shows. Cached for an hour: the first visitor after that
  * triggers a refresh in the background, so the page stays fast and needs no cron job.
  */
-export async function getCoverage(): Promise<Coverage> {
+export async function getCoverage(st: StateCode): Promise<Coverage> {
   "use cache";
   cacheLife("hours");
 
-  const [news, polls] = await Promise.allSettled([fetchAll(), fetchPolls()]);
+  const content = getContent(st);
+  const [news, polls] = await Promise.allSettled([fetchAll(content.news), fetchPolls(st)]);
   const fetchedAt = new Date().toISOString();
-  const seatMatch = makeSeatMatcher(getSeats());
+  const seatMatch = makeSeatMatcher(getSeats(st));
   const cutoff = Date.now() - WINDOW_DAYS * 86400_000;
 
   const raw = news.status === "fulfilled" ? news.value.items : [];
@@ -54,7 +57,7 @@ export async function getCoverage(): Promise<Coverage> {
       link: it.link,
       published: it.published,
       lang: it.lang,
-      parties: tagParties(it.title, it.lang),
+      parties: tagParties(content.news.parties, it.title, it.lang),
       topics: tagTopics(it.title, it.lang),
       seats: it.lang === "en" ? seatMatch(it.title) : [],
     }));
@@ -76,7 +79,7 @@ export async function getCoverage(): Promise<Coverage> {
   return {
     fetchedAt,
     articles,
-    stories: cluster(articles).slice(0, 8),
+    stories: cluster(articles, content.news.stop).slice(0, 8),
     outletParty,
     polls: polls.status === "fulfilled" ? polls.value : null,
     feeds:
@@ -87,11 +90,11 @@ export async function getCoverage(): Promise<Coverage> {
 }
 
 /** Just the opinion polls, for pages that don't need the headlines. Cached like the coverage. */
-export async function getPolls() {
+export async function getPolls(st: StateCode) {
   "use cache";
   cacheLife("hours");
   try {
-    return await fetchPolls();
+    return await fetchPolls(st);
   } catch {
     return null;
   }
