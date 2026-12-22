@@ -1,5 +1,6 @@
 import { XMLParser } from "fast-xml-parser";
-import { ELECTION_TERMS, FEEDS, OUTLET_ALIASES, type Feed } from "./sources";
+import type { Feed, NewsContent } from "@/lib/content/types";
+import { ELECTION_TERMS, OUTLET_ALIASES } from "./sources";
 
 export type RawItem = {
   title: string;
@@ -11,7 +12,7 @@ export type RawItem = {
   feed: string;
 };
 
-const UA = "Mozilla/5.0 (compatible; UP2027ElectionTracker/0.1)";
+const UA = "Mozilla/5.0 (compatible; ElectionNewsReader/1.0)";
 const parser = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: "@", textNodeName: "#text" });
 
 const text = (v: unknown): string => {
@@ -32,7 +33,7 @@ const decode = (s: string) =>
     .replace(/\s+/g, " ")
     .trim();
 
-async function readFeed(feed: Feed): Promise<RawItem[]> {
+async function readFeed(feed: Feed, news: NewsContent): Promise<RawItem[]> {
   const res = await fetch(feed.url, { headers: { "user-agent": UA }, signal: AbortSignal.timeout(15000) });
   if (!res.ok) throw new Error(`${feed.id}: HTTP ${res.status}`);
   const doc = parser.parse(await res.text());
@@ -57,7 +58,8 @@ async function readFeed(feed: Feed): Promise<RawItem[]> {
     }
     outlet = OUTLET_ALIASES[outlet] ?? outlet;
     if (!outlet) continue;
-    if (feed.filter && !ELECTION_TERMS.some((rx) => rx.test(title))) continue;
+    if (feed.filter && ![...ELECTION_TERMS, ...news.terms].some((rx) => rx.test(title))) continue;
+    if (feed.national && !news.about.test(title)) continue;
 
     out.push({ title, outlet, outletUrl, link, published: date.toISOString(), lang: feed.lang, feed: feed.id });
   }
@@ -65,10 +67,10 @@ async function readFeed(feed: Feed): Promise<RawItem[]> {
 }
 
 /** Fetch every feed; a feed that fails is reported but never breaks the page. */
-export async function fetchAll() {
-  const results = await Promise.allSettled(FEEDS.map(readFeed));
+export async function fetchAll(news: NewsContent) {
+  const results = await Promise.allSettled(news.feeds.map((f) => readFeed(f, news)));
   const items: RawItem[] = [];
-  const status = FEEDS.map((f, i) => {
+  const status = news.feeds.map((f, i) => {
     const r = results[i];
     if (r.status === "fulfilled") {
       items.push(...r.value);

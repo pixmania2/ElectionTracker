@@ -1,42 +1,52 @@
-# UP 2027 Election Tracker
+# Siyasat Bharat
 
-A dashboard for the build-up to the 2027 Uttar Pradesh assembly election:
+सियासत भारत: a tracker for the build-up to the assembly elections due in early 2027 in Uttar Pradesh, Punjab,
+Uttarakhand, Goa and Manipur. The opening page picks a state; each state then has the same six sections:
 
-- **Map:** a 3D map of all 403 constituencies (React Three Fiber), coloured by the 2012, 2017 or
-  2022 winner and raised by winning margin or by closeness. A 2D view is one click away.
-- **Seat pages:** full candidate results, vote share over time and by-elections for every seat.
-- **Coverage:** election headlines from 80+ outlets in English and Hindi, grouped so the same
-  story can be compared across outlets, party attention by outlet, and published opinion polls.
-  Refreshed at most hourly, with no API keys and no cron job.
+- **Map:** a 3D map of every constituency (React Three Fiber), coloured by the 2012, 2017 or 2022 winner and raised by
+  winning margin or by closeness. A 2D view is one click away.
+- **Story:** a scrolling account of the last three elections.
+- **2027:** a swingometer, published opinion polls, and headlines grouped so the same story can be compared across
+  outlets. Refreshed at most hourly, with no API keys and no cron job.
+- **Voters:** census figures, turnout, and the Lok Sabha vote by assembly seat.
+- **Parties** and **Learn:** party pages, MLAs, how the election works, and a quiz.
 
-Still to come: 2027 candidates with their affidavits, and a transparent seat-leaning estimate.
+Every seat also has its own page with full candidate results since 2012.
 
 ## Running it
 
 ```sh
 npm install
 npm run dev          # http://localhost:3000
-npm run build        # prerenders the home page and all 403 seat pages
+npm run build
 ```
 
 ## Data
 
-Results come from TCPD Lok Dhaba (Ashoka University), compiled from Election Commission of India
-statistical reports. Boundaries come from DataMeet. `data/SOURCES.md` lists every file, where it came
-from, its licence, the checks run on it, and how to rebuild.
+Results come from TCPD Lok Dhaba (Ashoka University), compiled from Election Commission of India statistical reports.
+Boundaries come from DataMeet. `data/SOURCES.md` lists every file, where it came from, its licence, the checks run on
+it, and how to rebuild.
 
-`npm run build:data` regenerates `src/data/up/*.json` from the raw files in `data/`.
+`npm run build:data` regenerates `src/data/<state>/*.json` from the raw files in `data/`.
 
 ## Layout
 
 | Path | What it holds |
 | --- | --- |
-| `scripts/build-data.mjs` | Turns raw results and boundaries into the app's JSON |
-| `src/data/up/` | Generated: map paths, per-seat results, statewide totals |
-| `src/app/page.tsx` | State overview with the interactive map |
-| `src/app/seat/[slug]/` | Constituency pages |
-| `src/app/sources/` | Sources and methodology shown on the site |
-| `src/app/news/` | Coverage page |
-| `src/lib/news/` | Feed list, fetching, tagging, story grouping and poll parsing |
+| `scripts/states.mjs` | What differs between states when building the data |
+| `scripts/build-data.mjs`, `build-extra.mjs` | Turn raw results, boundaries and census into the app's JSON |
+| `src/data/<state>/` | Generated: map shapes, per-seat results, Lok Sabha, census |
+| `src/lib/states.ts` | The list of states, their size, chief minister and landmarks |
+| `src/lib/content/<state>.tsx` | Each state's words: regions, parties, leaders, rules, swing blocs, news feeds |
+| `src/stories/` | Each state's scrolling story |
+| `src/app/page.tsx` | The state selector |
+| `src/app/[state]/` | Every section, shared by all states |
+| `src/lib/news/` | Fetching, tagging, story grouping and poll parsing |
 | `src/components/map/` | 3D map (`SeatMap3D`) and the explorer around it, with a 2D fallback |
-| `src/components/motion.tsx` | Shared animation pieces (Motion) |
+
+## Adding a state
+
+1. Add it to `scripts/states.mjs`, put its raw files in `data/`, and run the build scripts.
+2. Add it to `src/lib/states.ts`, then write `src/lib/content/<state>.tsx` and `src/stories/<state>.tsx`. TypeScript
+   lists whatever is missing.
+3. List its photos in `scripts/fetch-images.mjs` and run `npm run fetch:images`.

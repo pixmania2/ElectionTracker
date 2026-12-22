@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "motion/react";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { party, partyColor } from "@/lib/parties";
+import { STATES, type StateCode } from "@/lib/states";
 import type { MapData, SeatSummary } from "@/lib/types";
 import type { HeightMode } from "./SeatMap3D";
 
@@ -43,17 +44,20 @@ type Insets = { right: number; left: number; wide: boolean };
  * floating over it on wide screens, and stacked around it on phones.
  */
 export default function MapExplorer({
+  st,
   map,
   seats,
   intro,
   footer,
 }: {
+  st: StateCode;
   map: MapData;
   seats: SeatSummary[];
   intro: React.ReactNode;
   footer?: React.ReactNode;
 }) {
   const router = useRouter();
+  const info = STATES[st];
   const reduced = useReducedMotion() ?? false;
   const webgl = useSyncExternalStore(subscribeNoop, hasWebGL, () => true);
   const touch = useSyncExternalStore(subscribeNoop, isCoarse, () => false);
@@ -104,7 +108,7 @@ export default function MapExplorer({
   }, [seats, query]);
 
   // On touch screens a tap shows the seat's card first; a second tap on the card opens it.
-  const go = (no: number) => (touch ? setPinned(no) : router.push(`/seat/${byNo.get(no)!.slug}`));
+  const go = (no: number) => (touch ? setPinned(no) : router.push(`/${st}/seat/${byNo.get(no)!.slug}`));
   const onHover = (no: number | null, x?: number, y?: number) =>
     setHover(no == null ? null : { no, x: x ?? 20, y: y ?? 60, w: boxRef.current?.clientWidth ?? 800 });
 
@@ -139,9 +143,11 @@ export default function MapExplorer({
             ]}
             onChange={setMode}
           />
-          <Toggle on={rivers} onClick={() => setRivers(!rivers)} color="var(--color-ganga)">
-            Rivers
-          </Toggle>
+          {info.rivers.length > 0 && (
+            <Toggle on={rivers} onClick={() => setRivers(!rivers)} color="var(--color-ganga)">
+              Rivers
+            </Toggle>
+          )}
           <Toggle on={cities} onClick={() => setCities(!cities)} color="var(--color-voter)">
             Cities
           </Toggle>
@@ -165,6 +171,7 @@ export default function MapExplorer({
       >
         {show3d ? (
           <SeatMap3D
+            st={st}
             seats={seats}
             year={year}
             mode={mode}
@@ -181,7 +188,7 @@ export default function MapExplorer({
           />
         ) : (
           <div className={`h-full ${insets.wide ? "py-8 pl-[440px] pr-[340px]" : "p-2"}`}>
-            <FlatMap map={map} byNo={byNo} year={year} focusParty={focusParty} hover={hover?.no ?? null} onHover={onHover} onSelect={go} />
+            <FlatMap label={`Map of ${info.name}'s ${info.seats} assembly constituencies coloured by ${year} winner`} map={map} byNo={byNo} year={year} focusParty={focusParty} hover={hover?.no ?? null} onHover={onHover} onSelect={go} />
           </div>
         )}
 
@@ -239,7 +246,7 @@ export default function MapExplorer({
               exit={{ opacity: 0, y: 10 }}
               className="-mt-16 flex items-center gap-3 rounded-2xl border border-voter/30 bg-ink-900/95 p-3.5 shadow-2xl backdrop-blur"
             >
-              <PinnedSeat s={byNo.get(pinned)!} year={year} />
+              <PinnedSeat st={st} s={byNo.get(pinned)!} year={year} />
               <button onClick={() => setPinned(null)} aria-label="Close" className="shrink-0 rounded-full p-2 text-fog-500">
                 ✕
               </button>
@@ -247,7 +254,7 @@ export default function MapExplorer({
           )}
         </AnimatePresence>
         {controls("phone")}
-        <MobileTally tally={tally} year={year} focusParty={focusParty} setFocusParty={setFocusParty} />
+        <MobileTally st={st} tally={tally} year={year} focusParty={focusParty} setFocusParty={setFocusParty} />
       </div>
 
       {/* Party tally and search: a panel on the right on wide screens. */}
@@ -267,7 +274,7 @@ export default function MapExplorer({
               </motion.span>
               <span className="text-sm text-fog-300">
                 for {party(leader[0]).name}
-                <span className="block text-xs text-fog-500">{leader[1] >= 202 ? "a majority" : "short of the 202 majority"}</span>
+                <span className="block text-xs text-fog-500">{leader[1] >= info.majority ? "a majority" : `short of the ${info.majority} majority`}</span>
               </span>
             </div>
           )}
@@ -288,7 +295,7 @@ export default function MapExplorer({
                   <motion.span
                     className="absolute inset-y-0 left-0 opacity-20"
                     style={{ background: partyColor(p) }}
-                    animate={{ width: `${(n / 403) * 100}%` }}
+                    animate={{ width: `${(n / info.seats) * 100}%` }}
                     transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
                   />
                   <span className="relative h-2.5 w-2.5 shrink-0 rounded-sm" style={{ background: partyColor(p) }} />
@@ -330,7 +337,7 @@ export default function MapExplorer({
               >
                 {matches.map((s) => (
                   <li key={s.no}>
-                    <Link href={`/seat/${s.slug}`} className="flex justify-between gap-2 px-3.5 py-2 hover:bg-ink-700">
+                    <Link href={`/${st}/seat/${s.slug}`} className="flex justify-between gap-2 px-3.5 py-2 hover:bg-ink-700">
                       <span className="truncate">{s.name}</span>
                       <span className="shrink-0 text-fog-500">{s.district}</span>
                     </Link>
@@ -349,10 +356,10 @@ export default function MapExplorer({
   );
 }
 
-function PinnedSeat({ s, year }: { s: SeatSummary; year: number }) {
+function PinnedSeat({ st, s, year }: { st: StateCode; s: SeatSummary; year: number }) {
   const r = s.results[year];
   return (
-    <Link href={`/seat/${s.slug}`} className="flex min-w-0 flex-1 items-center gap-3">
+    <Link href={`/${st}/seat/${s.slug}`} className="flex min-w-0 flex-1 items-center gap-3">
       <span className="h-10 w-1.5 shrink-0 rounded-full" style={{ background: partyColor(r?.party ?? "") }} />
       <span className="min-w-0 flex-1">
         <span className="block truncate font-display text-lg font-bold leading-tight">{s.name}</span>
@@ -367,16 +374,19 @@ function PinnedSeat({ s, year }: { s: SeatSummary; year: number }) {
 
 /** The seat count as one stacked bar with tappable party chips. */
 function MobileTally({
+  st,
   tally,
   year,
   focusParty,
   setFocusParty,
 }: {
+  st: StateCode;
   tally: [string, number][];
   year: number;
   focusParty: string | null;
   setFocusParty: (p: string | null) => void;
 }) {
+  const { seats: total, majority } = STATES[st];
   const [lead, n] = tally[0] ?? ["", 0];
   return (
     <div className="rounded-2xl border border-voter/20 bg-ink-900/80 p-4 backdrop-blur-xl">
@@ -387,7 +397,7 @@ function MobileTally({
           </span>
           <span className="text-sm text-fog-300">{party(lead).short} seats</span>
         </div>
-        <span className="text-xs text-fog-500">{n >= 202 ? "majority" : "short of 202"} · {year}</span>
+        <span className="text-xs text-fog-500">{n >= majority ? "majority" : `short of ${majority}`} · {year}</span>
       </div>
       <div className="relative mt-3 flex h-3 overflow-hidden rounded-full bg-ink-800">
         {tally.map(([p, k]) => (
@@ -396,10 +406,10 @@ function MobileTally({
             layout
             className="h-full"
             style={{ background: partyColor(p), opacity: focusParty && focusParty !== p ? 0.25 : 1 }}
-            animate={{ width: `${(k / 403) * 100}%` }}
+            animate={{ width: `${(k / total) * 100}%` }}
           />
         ))}
-        <div className="absolute inset-y-0 left-1/2 w-px bg-fog-100/80" title="202 for a majority" />
+        <div className="absolute inset-y-0 left-1/2 w-px bg-fog-100/80" title={`${majority} for a majority`} />
       </div>
       <div className="mt-3 flex flex-wrap gap-1.5">
         {tally.map(([p, k]) => (
@@ -478,6 +488,7 @@ function Segmented<T extends string | number>({
 }
 
 function FlatMap({
+  label,
   map,
   byNo,
   year,
@@ -486,6 +497,7 @@ function FlatMap({
   onHover,
   onSelect,
 }: {
+  label: string;
   map: MapData;
   byNo: Map<number, SeatSummary>;
   year: number;
@@ -499,7 +511,7 @@ function FlatMap({
       viewBox={`-20 -40 ${map.width + 40} ${map.height + 60}`}
       className="h-full w-full"
       role="img"
-      aria-label={`Map of Uttar Pradesh's 403 assembly constituencies coloured by ${year} winner`}
+      aria-label={label}
     >
       {map.seats.map((g) => {
         const s = byNo.get(g.no)!;

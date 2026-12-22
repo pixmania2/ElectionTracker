@@ -4,6 +4,7 @@ import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { useMemo, useState } from "react";
 import { party, partyColor } from "@/lib/parties";
+import { STATES, type StateCode } from "@/lib/states";
 import type { Article } from "@/lib/news";
 
 const fmt = new Intl.DateTimeFormat("en-IN", {
@@ -17,10 +18,12 @@ const fmt = new Intl.DateTimeFormat("en-IN", {
 const PAGE = 30;
 
 export default function NewsFeed({
+  st,
   articles,
   topics,
   seatNames,
 }: {
+  st: StateCode;
   articles: Article[];
   topics: { id: string; label: string }[];
   seatNames: Record<string, string>;
@@ -69,8 +72,9 @@ export default function NewsFeed({
               {t.label}
             </Chip>
           ))}
-          <span className="mx-1 w-px self-stretch bg-ink-700" />
-          {(["all", "en", "hi"] as const).map((l) => (
+          {STATES[st].hindiNews && <span className="mx-1 w-px self-stretch bg-ink-700" />}
+          {STATES[st].hindiNews &&
+            (["all", "en", "hi"] as const).map((l) => (
             <Chip key={l} active={lang === l} onClick={() => setLang(l)}>
               {l === "all" ? "Both languages" : l === "en" ? "English" : "हिन्दी"}
             </Chip>
@@ -121,7 +125,7 @@ export default function NewsFeed({
                       {a.seats.map((s) => (
                         <Link
                           key={s}
-                          href={`/seat/${s}`}
+                          href={`/${st}/seat/${s}`}
                           className="rounded bg-ink-700 px-1.5 py-0.5 text-[11px] text-fog-300 hover:text-fog-100"
                         >
                           {seatNames[s]} seat

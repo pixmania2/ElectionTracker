@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { STATE_LIST, stateFromPath } from "@/lib/states";
 
+/** Each state's sections; paths are relative to the state's own address. */
 export const SECTIONS = [
-  { href: "/", label: "Map", hi: "नक्शा", icon: "map" },
+  { href: "", label: "Map", hi: "नक्शा", icon: "map" },
   { href: "/story", label: "Story", hi: "कहानी", icon: "story" },
   { href: "/2027", label: "2027", hi: "२०२७", icon: "swing" },
   { href: "/voters", label: "Voters", hi: "मतदाता", icon: "voters" },
@@ -12,17 +14,51 @@ export const SECTIONS = [
   { href: "/learn", label: "Learn", hi: "जानें", icon: "learn" },
 ] as const;
 
-const active = (path: string, href: string) => (href === "/" ? path === "/" : path.startsWith(href));
+/** The section of a state's pages an address is in: "/up/party/bjp" is in "/party". */
+const sectionOf = (path: string) => {
+  const part = path.split("/")[2];
+  return SECTIONS.find((s) => s.href === `/${part}`)?.href ?? "";
+};
+const active = (path: string, href: string) => (href === "" ? path.split("/").length === 2 : path.split("/")[2] === href.slice(1));
+
+/** Picks another state, keeping the reader in the same section. Shown on every state's pages. */
+export function StateSwitcher() {
+  const path = usePathname();
+  const router = useRouter();
+  const st = stateFromPath(path);
+  if (!st) return null;
+  return (
+    <label className="relative flex items-center">
+      <span className="sr-only">State</span>
+      <select
+        value={st.code}
+        onChange={(e) => router.push(`/${e.target.value}${sectionOf(path)}`)}
+        className="cursor-pointer appearance-none rounded-full border border-voter/40 bg-ink-900 py-1.5 pl-3.5 pr-8 text-sm font-semibold text-voter transition hover:border-voter"
+      >
+        {STATE_LIST.map((s) => (
+          <option key={s.code} value={s.code} className="bg-ink-900 text-fog-100">
+            {s.name}
+          </option>
+        ))}
+      </select>
+      <svg width="10" height="7" viewBox="0 0 10 7" aria-hidden className="pointer-events-none absolute right-3.5 text-voter">
+        <path d="M1 1.5l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </label>
+  );
+}
 
 /** The top links on wide screens. */
 export function TopNav() {
   const path = usePathname();
+  const st = stateFromPath(path);
+  if (!st) return null;
   return (
     <nav className="hidden gap-1 text-sm md:flex" aria-label="Main">
       {SECTIONS.map((s) => (
         <Link
           key={s.href}
-          href={s.href}
+          href={`/${st.code}${s.href}`}
           aria-current={active(path, s.href) ? "page" : undefined}
           className={`rounded-lg px-3 py-1.5 transition ${
             active(path, s.href) ? "bg-ink-800 text-voter" : "text-fog-300 hover:bg-ink-800 hover:text-fog-100"
@@ -35,9 +71,11 @@ export function TopNav() {
   );
 }
 
-/** An app-style tab bar pinned to the bottom of the screen on phones. */
+/** An app-style tab bar pinned to the bottom of the screen on phones, once a state is chosen. */
 export function BottomNav() {
   const path = usePathname();
+  const st = stateFromPath(path);
+  if (!st) return null;
   return (
     <nav
       aria-label="Main"
@@ -49,7 +87,7 @@ export function BottomNav() {
           return (
             <li key={s.href}>
               <Link
-                href={s.href}
+                href={`/${st.code}${s.href}`}
                 aria-current={on ? "page" : undefined}
                 className={`relative flex flex-col items-center gap-0.5 pb-2 pt-2.5 text-[10.5px] font-medium transition ${on ? "text-voter" : "text-fog-500"}`}
               >

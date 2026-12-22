@@ -7,12 +7,14 @@ type Neighbour = { no: number; name: string; slug: string; party: string; distri
  * winner and labelled, with a small outline of the whole state in the corner for orientation.
  */
 export function LocatorMap({
+  st,
   map,
   no,
   seats,
   district,
   colorOf,
 }: {
+  st: string;
   map: MapData;
   no: number;
   seats: Neighbour[];
@@ -86,7 +88,7 @@ export function LocatorMap({
           const n = info.get(s.no);
           const same = n?.district === district;
           return s.no === no ? null : (
-            <a key={s.no} href={n ? `/seat/${n.slug}` : undefined}>
+            <a key={s.no} href={n ? `/${st}/seat/${n.slug}` : undefined}>
               <path
                 d={s.d}
                 fill={n ? colorOf(n.party) : "#2e1a3d"}

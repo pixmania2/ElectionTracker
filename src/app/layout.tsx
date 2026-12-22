@@ -1,50 +1,52 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Bricolage_Grotesque, Instrument_Sans, JetBrains_Mono, Tiro_Devanagari_Hindi, Yatra_One } from "next/font/google";
+import { Bricolage_Grotesque, Instrument_Sans, JetBrains_Mono, Tiro_Bangla, Tiro_Devanagari_Hindi, Tiro_Gurmukhi, Yatra_One } from "next/font/google";
 import "./globals.css";
 import PlaceBackdrop from "@/components/PlaceBackdrop";
-import { BottomNav, TopNav } from "@/components/SiteNav";
+import { BottomNav, StateSwitcher, TopNav } from "@/components/SiteNav";
 import { PLACES } from "@/lib/media";
 
 const bricolage = Bricolage_Grotesque({ variable: "--font-bricolage", subsets: ["latin"] });
 const instrument = Instrument_Sans({ variable: "--font-instrument", subsets: ["latin"] });
 const jetbrains = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["latin"] });
 const tiro = Tiro_Devanagari_Hindi({ variable: "--font-tiro", subsets: ["devanagari"], weight: "400" });
-// Hand-painted signboard lettering, as on UP's shopfronts, trucks and rally banners.
+// Punjab's and Manipur's names in their own scripts; only their pages load these.
+const gurmukhi = Tiro_Gurmukhi({ variable: "--font-gurmukhi", subsets: ["gurmukhi"], weight: "400", preload: false });
+const bangla = Tiro_Bangla({ variable: "--font-bangla", subsets: ["bengali"], weight: "400", preload: false });
+// Hand-painted signboard lettering, as on north India's shopfronts, trucks and rally banners.
 const yatra = Yatra_One({ variable: "--font-yatra", subsets: ["devanagari", "latin"], weight: "400" });
 
 export const metadata: Metadata = {
   // Absolute links for share images. Set NEXT_PUBLIC_SITE_URL once the site has a public address.
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
   title: {
-    default: "UP 2027 Election Tracker",
-    template: "%s · UP 2027 Election Tracker",
+    default: "Siyasat Bharat: state elections, seat by seat",
+    template: "%s · Siyasat Bharat",
   },
   description:
-    "Constituency-level history and build-up to the 2027 Uttar Pradesh assembly election: a 3D seat map, past results, campaign coverage and polls for all 403 seats.",
+    "The build-up to the 2027 assembly elections in Uttar Pradesh, Punjab, Uttarakhand, Goa and Manipur: 3D seat maps, past results, campaign coverage and polls for every seat.",
+  applicationName: "Siyasat Bharat",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${bricolage.variable} ${instrument.variable} ${jetbrains.variable} ${tiro.variable} ${yatra.variable} h-full antialiased`}
+      className={`${bricolage.variable} ${instrument.variable} ${jetbrains.variable} ${tiro.variable} ${yatra.variable} ${gurmukhi.variable} ${bangla.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col text-fog-100">
         <PlaceBackdrop places={PLACES} fallback="taj" />
         <header className="sticky top-0 z-30 bg-ink-950/90 backdrop-blur-xl">
-          <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
-            <Link href="/" className="group flex shrink-0 items-center gap-3">
+          <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
+            <Link href="/" className="group flex shrink-0 items-center gap-2.5 sm:gap-3" title="All states">
               <InkMark />
               <span className="font-display text-lg font-extrabold tracking-tight">
-                UP<span className="text-voter">·</span>2027
+                Siyasat <span className="text-voter">Bharat</span>
               </span>
-              <span className="hidden font-poster text-base text-voter/80 sm:inline">उत्तर प्रदेश चुनाव</span>
+              <span className="hidden font-poster text-base text-voter/80 lg:inline">सियासत भारत</span>
             </Link>
             <TopNav />
-            <Link href="/sources" className="text-xs text-fog-500 hover:text-fog-100 md:hidden">
-              Sources
-            </Link>
+            <StateSwitcher />
           </div>
         </header>
         <div className="zari" aria-hidden />

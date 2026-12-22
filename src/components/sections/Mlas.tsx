@@ -1,10 +1,13 @@
 import Link from "next/link";
 import { GrowBar, Rise } from "@/components/motion";
+import { getContent } from "@/lib/content";
 import { getSeats } from "@/lib/data";
+import type { StateCode } from "@/lib/states";
 import { party, partyColor } from "@/lib/parties";
 
-export default function MlasSection() {
-  const seats = getSeats();
+export default function MlasSection({ st }: { st: StateCode }) {
+  const seats = getSeats(st);
+  const text = getContent(st).mlas;
   const winners = (y: number) => seats.map((s) => ({ seat: s, c: s.elections[y].candidates[0] }));
 
   const incumbency = [1, 2].map((y) => {
@@ -40,7 +43,7 @@ export default function MlasSection() {
         <p className="gilded w-fit font-poster text-5xl">माननीय विधायक</p>
         <h2 className="font-display text-4xl font-extrabold tracking-tight sm:text-6xl">Who gets elected</h2>
         <p className="mt-4 max-w-2xl text-lg text-fog-300">
-          The people behind the 403 seats: how safe a sitting MLA really is, who changed sides, and who has been there for decades.
+          The people behind the {seats.length} seats: how safe a sitting MLA really is, who changed sides, and who has been there for decades.
         </p>
         <div className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-ink-700/70 bg-ink-700/70 sm:grid-cols-4">
           <Stat v={String(firstTime)} k="first-time MLAs elected in 2022" />
@@ -54,7 +57,7 @@ export default function MlasSection() {
         <section data-place="imambara" className="rounded-3xl border border-ink-700/70 bg-ink-900/85 p-6 backdrop-blur-xl sm:p-8">
           <h2 className="font-display text-2xl font-bold">Is a sitting MLA safe?</h2>
           <p className="mt-2 text-fog-300">
-            It depends on the wave. In 2017 most sitting MLAs who stood again were thrown out; in 2022 most survived.
+            {text.wave}
           </p>
           <div className="mt-6 space-y-5">
             {incumbency.map((r) => (
@@ -80,7 +83,7 @@ export default function MlasSection() {
             <h2 className="font-display text-2xl font-bold">Changing sides</h2>
             <p className="mt-2 text-fog-300">
               {switchers.length} candidates who finished first or second in 2022 had stood for a different party last time.{" "}
-              {switchWins.length} of them won. The biggest flow was out of the BSP, much of it into the SP.
+              {switchWins.length} of them won. {text.switching}
             </p>
             <ul className="mt-6 space-y-2.5">
               {flows.map(([k, n]) => {
@@ -108,7 +111,7 @@ export default function MlasSection() {
             <ul className="mt-3 max-h-[380px] divide-y divide-ink-800 overflow-auto pr-2 text-sm">
               {switchWins.map(({ seat, c }) => (
                 <li key={seat.no} className="flex items-center gap-2 py-1.5">
-                  <Link href={`/seat/${seat.slug}`} className="min-w-0 truncate hover:text-voter">
+                  <Link href={`/${st}/seat/${seat.slug}`} className="min-w-0 truncate hover:text-voter">
                     {c.name}
                   </Link>
                   <span className="hidden min-w-0 truncate text-xs text-fog-500 sm:inline">{seat.name}</span>
@@ -135,7 +138,7 @@ export default function MlasSection() {
                   <span className="w-8 text-right font-display text-2xl font-extrabold text-voter">{c.terms}</span>
                   <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: partyColor(c.party) }} />
                   <span className="font-semibold">{c.name}</span>
-                  <Link href={`/seat/${seat.slug}`} className="ml-auto text-sm text-fog-500 hover:text-voter">
+                  <Link href={`/${st}/seat/${seat.slug}`} className="ml-auto text-sm text-fog-500 hover:text-voter">
                     {seat.name}
                   </Link>
                 </li>
@@ -155,7 +158,7 @@ export default function MlasSection() {
                   <span className="font-display text-3xl font-extrabold text-ganga">{c.age}</span>
                   <div>
                     <div className="font-semibold">{c.name}</div>
-                    <Link href={`/seat/${seat.slug}`} className="text-sm text-fog-500 hover:text-voter">
+                    <Link href={`/${st}/seat/${seat.slug}`} className="text-sm text-fog-500 hover:text-voter">
                       {party(c.party).short}, {seat.name}
                     </Link>
                   </div>
@@ -167,7 +170,7 @@ export default function MlasSection() {
       </div>
       <p className="text-xs text-fog-500">
         Terms, party switches and sitting-MLA status are from the Trivedi Centre for Political Data, which links each candidate across
-        elections. Ages are as declared at nomination.
+        elections, so switchers who had not stood at the last election are not counted. Ages are as declared at nomination.
       </p>
     </div>
   );

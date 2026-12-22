@@ -1,9 +1,8 @@
 import { getMap, getSeats } from "@/lib/data";
 import { party, partyColor } from "@/lib/parties";
-import { REGIONS } from "@/lib/regions";
+import { getContent } from "@/lib/content";
+import type { StateCode } from "@/lib/states";
 import { GrowBar } from "./motion";
-
-
 
 const YEARS = [2012, 2017, 2022];
 
@@ -25,26 +24,26 @@ function bbox(paths: string[]) {
   return { x0, y0, w: x1 - x0, h: y1 - y0 };
 }
 
-/** Seven regions as small maps, each with how its seats split in the last three elections. */
-export default function Regions() {
-  const map = getMap();
-  const seats = getSeats();
+/** The state's regions as small maps, each with how its seats split in the last three elections. */
+export default function Regions({ st }: { st: StateCode }) {
+  const map = getMap(st);
+  const seats = getSeats(st);
+  const r0 = getContent(st).regions;
   const pathByNo = new Map(map.seats.map((s) => [s.no, s.d]));
 
   return (
     <section data-place="sikri">
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="font-poster text-xl text-voter">सात अंचल</p>
-          <h2 className="mt-1 font-display text-3xl font-bold tracking-tight sm:text-4xl">One state, seven regions</h2>
+          <p className="font-poster text-xl text-voter">{r0.hi}</p>
+          <h2 className="mt-1 font-display text-3xl font-bold tracking-tight sm:text-4xl">{r0.title}</h2>
         </div>
         <p className="max-w-md text-sm text-fog-500">
-          UP votes as several states at once. Each map shows a region coloured by its 2022 winners; the bars show how its seats
-          split in each election.
+          {r0.intro}
         </p>
       </div>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {REGIONS.map((r, idx) => {
+      <div className={`grid gap-4 sm:grid-cols-2 ${r0.list.length === 2 ? "lg:grid-cols-3" : "lg:grid-cols-4"}`}>
+        {r0.list.map((r, idx) => {
           const list = seats.filter((s) => s.subRegion === r.key);
           const box = bbox(list.map((s) => pathByNo.get(s.no)!));
           const pad = Math.max(box.w, box.h) * 0.06;
@@ -114,8 +113,7 @@ export default function Regions() {
           );
         })}
         <article className="flex flex-col justify-center rounded-2xl border border-dashed border-ink-600 p-5 text-sm text-fog-500">
-          Regions follow the Trivedi Centre&apos;s grouping of constituencies. Names in Hindi are the ones used in UP
-          politics; boundaries between them are approximate.
+          {r0.note}
         </article>
       </div>
     </section>

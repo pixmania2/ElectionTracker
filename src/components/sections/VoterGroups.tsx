@@ -1,18 +1,22 @@
 import SegmentMap, { type MapLayer } from "@/components/SegmentMap";
 import { Rise } from "@/components/motion";
+import { getContent } from "@/lib/content";
 import { getLsPcs2024, getLsSegments, getMap, getSeats, getSurveys } from "@/lib/data";
 import { party, partyColor } from "@/lib/parties";
+import { STATES, type StateCode } from "@/lib/states";
 import type { CasteSurvey } from "@/lib/types";
 
 /**
  * How groups of voters lean: survey estimates by caste (statewide only, since votes are secret),
  * and the official figures that do exist by place, for women and for age.
  */
-export default function VoterGroups() {
-  const seats = getSeats();
-  const ls = getLsSegments();
-  const pcs = getLsPcs2024();
-  const surveys = getSurveys();
+export default function VoterGroups({ st: code }: { st: StateCode }) {
+  const info = STATES[code];
+  const { sexRatio, ageParties } = getContent(code);
+  const seats = getSeats(code);
+  const ls = getLsSegments(code);
+  const pcs = getLsPcs2024(code);
+  const surveys = getSurveys(code);
 
   // ---- Women: turnout by Lok Sabha seat, the roll by assembly seat, candidates and MLAs ----
   const sum = (k: "votersMale" | "votersFemale" | "electorsMale" | "electorsFemale") => pcs.reduce((a, p) => a + (p[k] ?? 0), 0);
@@ -39,14 +43,19 @@ export default function VoterGroups() {
     districts.set(s.district, d);
   }
   const dRows = [...districts.entries()].map(([name, d]) => ({ name, ratio: (1000 * d.female) / d.male, ...d }));
-  const fewest = [...dRows].sort((a, b) => a.ratio - b.ratio).slice(0, 5);
-  const most = [...dRows].sort((a, b) => b.ratio - a.ratio).slice(0, 5);
+  const listed = Math.min(5, Math.floor(dRows.length / 2));
+  const fewest = [...dRows].sort((a, b) => a.ratio - b.ratio).slice(0, listed);
+  const most = [...dRows].sort((a, b) => b.ratio - a.ratio).slice(0, listed);
   const womenMlas = seats.filter((s) => s.elections[2].candidates.find((c) => c.pos === 1)?.sex === "F");
   const womenCands = seats.reduce((a, s) => a + s.elections[2].candidates.filter((c) => c.sex === "F" && c.party !== "NOTA").length, 0);
   const allCands = seats.reduce((a, s) => a + s.elections[2].candidates.filter((c) => c.party !== "NOTA").length, 0);
 
   const gapColor = (g: number) => (g >= 0 ? mix("#e2457a", Math.min(1, g / 8)) : mix("#5fd4e6", Math.min(1, -g / 8)));
-  const ratioColor = (r: number) => mix("#e2457a", Math.min(1, Math.max(0, (r - 800) / 140)));
+  // The scale for women on the roll runs from the state's low end to its high end, in steps of 20.
+  const byRatio = seats.map((s) => ratio(s.no)).sort((a, b) => a - b);
+  const low = Math.floor(byRatio[Math.floor(seats.length * 0.03)] / 20) * 20;
+  const span = Math.max(80, Math.ceil(byRatio[Math.floor(seats.length * 0.97)] / 20) * 20 - low);
+  const ratioColor = (r: number) => mix("#e2457a", Math.min(1, Math.max(0, (r - low) / span)));
   const layers: MapLayer[] = [
     {
       key: "gap",
@@ -78,8 +87,8 @@ export default function VoterGroups() {
       fills: Object.fromEntries(
         seats.map((s) => [s.no, { color: ratioColor(ratio(s.no)), tip: `${Math.round(ratio(s.no))} women on the roll for every 1,000 men (2024)` }]),
       ),
-      legend: [820, 860, 900, 940].map((v) => ({ color: ratioColor(v), label: `${v}` })),
-      note: "Women electors per 1,000 men, 2024. Fewer women on the roll than in the population usually means women are missing from it.",
+      legend: [1, 2, 3, 4].map((i) => low + (span * i) / 4).map((v) => ({ color: ratioColor(v), label: `${Math.round(v)}` })),
+      note: `Women electors per 1,000 men, 2024.${stateRatio < sexRatio ? " Fewer women on the roll than in the population usually means women are missing from it." : ""}`,
     },
   ];
 
@@ -100,11 +109,14 @@ export default function VoterGroups() {
     const s = [...xs].sort((a, b) => a - b);
     return s[s.length >> 1];
   };
-  const byParty = ["BJP", "SP", "BSP", "INC"].map((p) => ({
+  const byParty = ageParties.map((p) => ({
     p,
     cand: median(all22.filter((c) => c.party === p).map((c) => c.age!)),
     won: won22.filter((c) => c.party === p).length ? median(won22.filter((c) => c.party === p).map((c) => c.age!)) : null,
   }));
+
+  const barScale = Math.min(2.4, 96 / Math.max(...candBands, ...wonBands));
+  const ages = { won: median(won22.map((c) => c.age!)), all: median(all22.map((c) => c.age!)) };
 
   return (
     <div className="mx-auto max-w-6xl space-y-16 px-4 py-12 sm:px-6">
@@ -113,10 +125,11 @@ export default function VoterGroups() {
         <h2 className="font-display text-4xl font-extrabold tracking-tight sm:text-5xl">How groups vote</h2>
         <p className="mt-4 max-w-2xl text-lg text-fog-300">
           The ballot is secret, so no one counts how a caste, women or the young voted, district by district. What exists:
-          survey estimates for the whole state, and official counts of who turns out, who is on the roll and who stands.
+          {surveys && " survey estimates for the whole state, and"} official counts of who turns out, who is on the roll and who stands.
         </p>
       </header>
 
+      {surveys && (
       <Rise>
         <section className="rounded-3xl border border-ink-700/70 bg-ink-900/85 p-5 backdrop-blur-xl sm:p-8" data-place="ghats">
           <h3 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">Caste: how the coalitions moved, 2019 to 2024</h3>
@@ -138,22 +151,28 @@ export default function VoterGroups() {
           </p>
         </section>
       </Rise>
+      )}
 
       <section>
         <h3 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">Women</h3>
         <div className="mt-5 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-ink-700/70 bg-ink-700/70 sm:grid-cols-4">
           <Stat v={`${tWomen.toFixed(1)}%`} k="of women on the roll voted in 2024" />
           <Stat v={`${tMen.toFixed(1)}%`} k="of men" />
-          <Stat v={`${womenAhead} of 80`} k="Lok Sabha seats where women turned out more than men" />
+          <Stat v={`${womenAhead} of ${pcs.length}`} k="Lok Sabha seats where women turned out more than men" />
           <Stat v={`${Math.round(stateRatio)}`} k="women on the roll per 1,000 men" />
         </div>
         <p className="mb-6 mt-5 max-w-3xl text-fog-300">
-          Women now vote at least as often as men in UP, but fewer of them are on the roll: {Math.round(stateRatio)} for every
-          1,000 men, against 912 in the 2011 census population. In 2022 only {womenCands} of {allCands} candidates (
-          {((100 * womenCands) / allCands).toFixed(0)}%) and {womenMlas.length} of 403 MLAs were women.
+          {tWomen >= tMen
+            ? `Women now vote at least as often as men in ${info.short}`
+            : `In 2024 men in ${info.short} still voted a little more often than women`}
+          {stateRatio < 1000
+            ? `${tWomen >= tMen ? ", but" : ", and"} fewer of them are on the roll: ${Math.round(stateRatio)}`
+            : `, and more women than men are on the roll: ${Math.round(stateRatio)}`}{" "}
+          for every 1,000 men, against {sexRatio} in the 2011 census population. In 2022 only {womenCands} of {allCands} candidates (
+          {((100 * womenCands) / allCands).toFixed(0)}%) and {womenMlas.length} of {info.seats} MLAs were women.
         </p>
         <div className="rounded-3xl border border-ink-700/70 bg-ink-900/85 p-5 backdrop-blur-xl sm:p-6">
-          <SegmentMap map={getMap()} seats={seats.map((s) => ({ no: s.no, slug: s.slug, name: s.name, district: s.district }))} layers={layers} />
+          <SegmentMap st={code} map={getMap(code)} seats={seats.map((s) => ({ no: s.no, slug: s.slug, name: s.name, district: s.district }))} layers={layers} />
         </div>
         <div className="mt-6 grid gap-4 md:grid-cols-2">
           <DistrictList title="Fewest women on the roll" rows={fewest} />
@@ -164,9 +183,9 @@ export default function VoterGroups() {
       <section>
         <h3 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">Age</h3>
         <p className="mb-6 mt-2 max-w-3xl text-fog-300">
-          Turnout by age is not published, so the official picture is of who stands and who wins. Winners skew older than
-          candidates: half of 2022&apos;s MLAs were {median(won22.map((c) => c.age!))} or older, against{" "}
-          {median(all22.map((c) => c.age!))} for all candidates.
+          Turnout by age is not published, so the official picture is of who stands and who wins.{" "}
+          {ages.won > ages.all ? "Winners skew older than candidates: half" : "Half"} of 2022&apos;s MLAs were {ages.won} or older,
+          against {ages.all} for all candidates.
         </p>
         <div className="grid gap-4 lg:grid-cols-[1.3fr_1fr]">
           <div className="rounded-2xl border border-ink-700/70 bg-ink-900/70 p-5">
@@ -184,8 +203,8 @@ export default function VoterGroups() {
               {bands.map(([a, b], i) => (
                 <div key={a} className="flex h-full flex-col justify-end">
                   <div className="flex flex-1 items-end justify-center gap-1">
-                    <div className="w-1/2 rounded-t bg-fog-500/70" style={{ height: `${candBands[i] * 2.4}%` }} title={`${candBands[i].toFixed(0)}%`} />
-                    <div className="w-1/2 rounded-t bg-voter" style={{ height: `${wonBands[i] * 2.4}%` }} title={`${wonBands[i].toFixed(0)}%`} />
+                    <div className="w-1/2 rounded-t bg-fog-500/70" style={{ height: `${candBands[i] * barScale}%` }} title={`${candBands[i].toFixed(0)}%`} />
+                    <div className="w-1/2 rounded-t bg-voter" style={{ height: `${wonBands[i] * barScale}%` }} title={`${wonBands[i].toFixed(0)}%`} />
                   </div>
                   <div className="mt-2 text-center font-mono text-[11px] text-fog-500">{b > 90 ? `${a}+` : `${a}–${b}`}</div>
                   <div className="text-center font-mono text-[11px] text-fog-300">{wonBands[i].toFixed(0)}%</div>
@@ -220,7 +239,7 @@ export default function VoterGroups() {
 
       <p className="text-xs text-fog-500">
         Sources: Election Commission of India, Lok Sabha 2024 statistical reports 13 (turnout by sex) and 15 (electors by
-        assembly seat); TCPD Lok Dhaba for candidates&apos; sex and age; CSDS-Lokniti surveys as cited above.
+        assembly seat); TCPD Lok Dhaba for candidates&apos; sex and age{surveys && "; CSDS-Lokniti surveys as cited above"}.
       </p>
     </div>
   );

@@ -1,18 +1,14 @@
 import Link from "next/link";
 import { GrowBar, Rise, Stagger } from "@/components/motion";
 import NewsFeed from "@/components/news/NewsFeed";
+import { getContent } from "@/lib/content";
+import type { PollColumn } from "@/lib/content/types";
 import { getSeats, getStateSummary } from "@/lib/data";
+import { STATES, type StateCode, type StateInfo } from "@/lib/states";
 import { getCoverage, type Article } from "@/lib/news";
-import { POLLS_URL, type Poll, type Range } from "@/lib/news/polls";
+import { pollsUrl, type Poll, type Range } from "@/lib/news/polls";
 import { TOPIC_RULES } from "@/lib/news/tag";
 import { party, partyColor } from "@/lib/parties";
-
-const ALLIANCES = [
-  { key: "nda", label: "NDA", color: partyColor("BJP"), members: ["BJP", "ADS", "NINSHAD", "RLD", "SBSP"] },
-  { key: "spPlus", label: "SP+", color: partyColor("SP"), members: ["SP", "INC"] },
-  { key: "bsp", label: "BSP", color: partyColor("BSP"), members: ["BSP"] },
-  { key: "others", label: "Others", color: "#8a7383", members: [] },
-] as const;
 
 const when = new Intl.DateTimeFormat("en-IN", {
   timeZone: "Asia/Kolkata",
@@ -22,10 +18,12 @@ const when = new Intl.DateTimeFormat("en-IN", {
   minute: "2-digit",
 });
 
-export default async function CoverageSection() {
-  const c = await getCoverage();
+export default async function CoverageSection({ st }: { st: StateCode }) {
+  const c = await getCoverage(st);
+  const info = STATES[st];
+  const content = getContent(st);
   const outlets = new Set(c.articles.map((a) => a.outlet)).size;
-  const seatNames = Object.fromEntries(getSeats().map((s) => [s.slug, s.name]));
+  const seatNames = Object.fromEntries(getSeats(st).map((s) => [s.slug, s.name]));
   const failed = c.feeds.filter((f) => !f.ok);
 
   return (
@@ -42,7 +40,7 @@ export default async function CoverageSection() {
         <Rise>
           <p className="mt-4 max-w-2xl text-lg text-fog-300">
             <span className="font-mono text-fog-100">{c.articles.length}</span> election headlines from{" "}
-            <span className="font-mono text-fog-100">{outlets}</span> outlets in the last three weeks, in English and Hindi.
+            <span className="font-mono text-fog-100">{outlets}</span> outlets in the last three weeks{info.hindiNews && ", in English and Hindi"}.
             Read how different newsrooms frame the same story, who they cover, and what the polls say.
           </p>
           <p className="mt-2 text-xs text-fog-500">
@@ -52,7 +50,7 @@ export default async function CoverageSection() {
         </Rise>
       </Stagger>
 
-      {c.polls && c.polls.seats.length > 0 && <Polls seats={c.polls.seats} votes={c.polls.votes} />}
+      {c.polls && c.polls.seats.length > 0 ? <Polls st={info} columns={content.polls} note={content.pollsNote} seats={c.polls.seats} votes={c.polls.votes} /> : c.polls && <NoPolls st={info} />}
 
       {c.stories.length > 0 && (
         <section data-place="ghats">
@@ -72,14 +70,14 @@ export default async function CoverageSection() {
             Share of each outlet&apos;s election headlines that mention a party or its leaders. It shows where attention goes,
             not whether coverage is favourable.
           </p>
-          <AttentionGrid rows={c.outletParty} />
+          <AttentionGrid parties={content.news.attention} rows={c.outletParty} />
         </section>
       )}
 
       <section data-place="sangam">
         <Head kicker="Every headline" title="Latest coverage" />
         {c.articles.length > 0 ? (
-          <NewsFeed articles={c.articles} topics={TOPIC_RULES.map((t) => ({ id: t.id, label: t.label }))} seatNames={seatNames} />
+          <NewsFeed st={st} articles={c.articles} topics={TOPIC_RULES.map((t) => ({ id: t.id, label: t.label }))} seatNames={seatNames} />
         ) : (
           <p className="rounded-2xl border border-ink-700 p-6 text-fog-300">
             The news feeds could not be reached just now. This page tries again within the hour.
@@ -89,9 +87,9 @@ export default async function CoverageSection() {
 
       <p className="text-xs leading-relaxed text-fog-500">
         Headlines link to each publisher; we show headlines only. Sources: Google News search feeds and the publishers&apos;
-        own RSS feeds (The Hindu, Hindustan Times, The Times of India, The Indian Express, ThePrint, Amar Ujala). Party and
+        own RSS feeds ({content.news.outlets}). Party and
         topic tags come from keyword rules applied to the headline. Polls:{" "}
-        <a className="underline" href={POLLS_URL}>
+        <a className="underline" href={pollsUrl(st)}>
           Wikipedia&apos;s table of published opinion polls
         </a>
         , each citing its pollster.
@@ -113,22 +111,52 @@ const mid = (r: Range | null) => (r ? (r.lo + r.hi) / 2 : 0);
 const show = (r: Range | null, pct = false) =>
   r ? (r.lo === r.hi ? `${r.lo}${pct ? "%" : ""}` : `${r.lo}–${r.hi}${pct ? "%" : ""}`) : "–";
 
-function Polls({ seats, votes }: { seats: Poll[]; votes: Poll[] }) {
+/** For a state whose table of polls is still empty. */
+function NoPolls({ st }: { st: StateInfo }) {
+  return (
+    <section data-place="sarnath">
+      <Head kicker="Opinion polls" title="No published polls yet" />
+      <p className="-mt-3 max-w-2xl text-fog-300">
+        No opinion poll for {st.name}&apos;s 2027 election is listed in{" "}
+        <a className="text-voter underline" href={pollsUrl(st.code)}>
+          Wikipedia&apos;s table
+        </a>{" "}
+        so far. When one is, it will show up here and in the swingometer.
+      </p>
+    </section>
+  );
+}
+
+function Polls({
+  st,
+  columns,
+  note,
+  seats,
+  votes,
+}: {
+  st: StateInfo;
+  columns: PollColumn[];
+  note?: string;
+  seats: Poll[];
+  votes: Poll[];
+}) {
+  // Leave out a column no poll in the table reports.
+  const ALLIANCES = columns.filter((c) => [...seats, ...votes].some((p) => p[c.key]));
   // 2022 result grouped into today's alliances, for reference against the polls.
-  const y2022 = getStateSummary().find((y) => y.year === 2022)!;
+  const y2022 = getStateSummary(st.code).find((y) => y.year === 2022)!;
   const sum = (members: readonly string[], key: "seats" | "share") =>
     y2022.parties.filter((p) => members.includes(p.party)).reduce((n, p) => n + p[key], 0);
-  const nda = sum(ALLIANCES[0].members, "seats");
-  const spp = sum(ALLIANCES[1].members, "seats");
-  const bsp = sum(ALLIANCES[2].members, "seats");
+  const won = Object.fromEntries(ALLIANCES.map((a) => [a.key, sum(a.members, "seats")])) as Record<PollColumn["key"], number>;
+  const rest = st.seats - Object.values(won).reduce((a, b) => a + b, 0);
+  const at = (n: number | undefined) => (n == null ? null : { lo: n, hi: n });
   const base: Poll = {
     date: "March 2022",
     pollster: "2022 result in today's alliances",
     sample: null,
-    nda: { lo: nda, hi: nda },
-    spPlus: { lo: spp, hi: spp },
-    bsp: { lo: bsp, hi: bsp },
-    others: { lo: 403 - nda - spp - bsp, hi: 403 - nda - spp - bsp },
+    A: at(won.A),
+    B: at(won.B),
+    C: at(won.C),
+    others: at(rest),
   };
 
   return (
@@ -136,14 +164,14 @@ function Polls({ seats, votes }: { seats: Poll[]; votes: Poll[] }) {
       <Head kicker="Opinion polls" title="What the surveys project" />
       <p className="-mt-4 mb-6 text-sm text-fog-300">
         Want to see what each poll would mean seat by seat?{" "}
-        <Link href="/2027" className="text-voter underline">
+        <Link href={`/${st.code}/2027`} className="text-voter underline">
           Load it into the swingometer
         </Link>
         .
       </p>
       <div className="grid gap-10 lg:grid-cols-[1.3fr_1fr]">
         <div className="min-w-0">
-          <h3 className="mb-3 text-sm text-fog-500">Seat projections, out of 403. The white line is the 202-seat majority.</h3>
+          <h3 className="mb-3 text-sm text-fog-500">Seat projections, out of {st.seats}. The white line is the {st.majority}-seat majority.</h3>
           <div className="space-y-4">
             {[...seats, base].map((p, i) => (
               <div key={i} className={p === base ? "border-t border-dashed border-ink-600 pt-4" : ""}>
@@ -158,7 +186,7 @@ function Polls({ seats, votes }: { seats: Poll[]; votes: Poll[] }) {
                   {ALLIANCES.map((a, j) => (
                     <GrowBar
                       key={a.key}
-                      width={(mid(p[a.key]) / 403) * 100}
+                      width={(mid(p[a.key]) / st.seats) * 100}
                       color={a.color}
                       delay={j * 0.05}
                       className={`h-full border-r border-ink-950/60 ${p === base ? "opacity-50" : ""}`}
@@ -221,7 +249,7 @@ function Polls({ seats, votes }: { seats: Poll[]; votes: Poll[] }) {
             </div>
             <p className="mt-3 text-xs leading-relaxed text-fog-500">
               Alliance lines follow the pollsters, who group parties differently. Polls published months before voting have a
-              mixed record in UP; treat the spread between them as the real signal.
+              mixed record in {st.short}; treat the spread between them as the real signal. {note}
             </p>
           </div>
         )}
@@ -263,8 +291,8 @@ function StoryCard({ story }: { story: Article[] }) {
   );
 }
 
-function AttentionGrid({ rows }: { rows: { outlet: string; total: number; parties: Record<string, number> }[] }) {
-  const cols = ["BJP", "SP", "BSP", "INC", "RLD", "SBSP", "ADS", "ASPKR"].filter((p) =>
+function AttentionGrid({ parties, rows }: { parties: string[]; rows: { outlet: string; total: number; parties: Record<string, number> }[] }) {
+  const cols = parties.filter((p) =>
     rows.some((r) => (r.parties[p] ?? 0) > 0),
   );
   return (

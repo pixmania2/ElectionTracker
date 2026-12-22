@@ -5,7 +5,8 @@
   "muslim": 7.08,
   "sikh": 0.08,
   "buddhist": 0.07,
-  "otherReligion": 16.71,
+  "christian": 16.4,
+  "otherReligion": 0.31,
   "sc": 2.15,
   "st": 6.92,
   "urbanHouseholds": 64.36
@@ -16,7 +17,8 @@
   "muslim": 9.93,
   "sikh": 0.13,
   "buddhist": 0.08,
-  "otherReligion": 36.51,
+  "christian": 36.21,
+  "otherReligion": 0.3,
   "sc": 1.22,
   "st": 14.47,
   "urbanHouseholds": 64.76

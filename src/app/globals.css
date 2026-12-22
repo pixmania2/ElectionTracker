@@ -14,7 +14,7 @@
   --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
   --font-deva: var(--font-tiro), serif;
-  --font-poster: var(--font-yatra), var(--font-tiro), serif;
+  --font-poster: var(--font-yatra), var(--font-tiro), var(--font-gurmukhi), var(--font-bangla), serif;
 
   --color-ink-950: #12081b;
   --color-ink-900: #190d25;

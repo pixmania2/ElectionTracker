@@ -5,7 +5,8 @@
   "muslim": 7.87,
   "sikh": 0.02,
   "buddhist": 0.03,
-  "otherReligion": 18.31,
+  "christian": 1.8,
+  "otherReligion": 16.52,
   "sc": 9.31,
   "st": 1.38,
   "urbanHouseholds": 37.71
@@ -16,7 +17,8 @@
   "muslim": 2.14,
   "sikh": 0.09,
   "buddhist": 0.28,
-  "otherReligion": 89.99,
+  "christian": 89.5,
+  "otherReligion": 0.49,
   "sc": 0.37,
   "st": 88.97,
   "urbanHouseholds": 11.07
@@ -27,7 +29,8 @@
   "muslim": 1.05,
   "sikh": 0.06,
   "buddhist": 0.18,
-  "otherReligion": 94.32,
+  "christian": 93.01,
+  "otherReligion": 1.31,
   "sc": 0.16,
   "st": 92.94,
   "urbanHouseholds": 8.39
@@ -38,7 +41,8 @@
   "muslim": 17.58,
   "sikh": 0.04,
   "buddhist": 0.14,
-  "otherReligion": 21.97,
+  "christian": 6,
+  "otherReligion": 15.97,
   "sc": 3.47,
   "st": 6.06,
   "urbanHouseholds": 41.93
@@ -49,7 +53,8 @@
   "muslim": 4.69,
   "sikh": 0.11,
   "buddhist": 0.37,
-  "otherReligion": 20.02,
+  "christian": 4.51,
+  "otherReligion": 15.51,
   "sc": 3.19,
   "st": 4.66,
   "urbanHouseholds": 62.68
@@ -60,7 +65,8 @@
   "muslim": 0.34,
   "sikh": 0.03,
   "buddhist": 0.5,
-  "otherReligion": 89.98,
+  "christian": 89.08,
+  "otherReligion": 0.9,
   "sc": 0.21,
   "st": 87.49,
   "urbanHouseholds": 4.58
@@ -71,7 +77,8 @@
   "muslim": 0.42,
   "sikh": 0.04,
   "buddhist": 0.3,
-  "otherReligion": 97.11,
+  "christian": 95.81,
+  "otherReligion": 1.3,
   "sc": 0.02,
   "st": 95.72,
   "urbanHouseholds": 14.66
@@ -82,7 +89,8 @@
   "muslim": 25.42,
   "sikh": 0.03,
   "buddhist": 0.03,
-  "otherReligion": 11.25,
+  "christian": 1.02,
+  "otherReligion": 10.22,
   "sc": 9.62,
   "st": 0.43,
   "urbanHouseholds": 36.74
@@ -93,7 +101,8 @@
   "muslim": 0.61,
   "sikh": 0.06,
   "buddhist": 0.35,
-  "otherReligion": 94.89,
+  "christian": 94.63,
+  "otherReligion": 0.26,
   "sc": 0.13,
   "st": 94.35,
   "urbanHouseholds": 13.86

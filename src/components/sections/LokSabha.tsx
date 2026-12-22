@@ -1,59 +1,56 @@
 import Link from "next/link";
 import SegmentMap, { type MapLayer } from "@/components/SegmentMap";
 import { GrowBar, Rise } from "@/components/motion";
+import { getContent } from "@/lib/content";
+import type { LsNumbers } from "@/lib/content/types";
 import { LS_YEARS, getLsSegments, getLsState, getMap, getSeats } from "@/lib/data";
 import { party, partyColor } from "@/lib/parties";
+import { STATES, type StateCode } from "@/lib/states";
 
-// Apna Dal (Soneylal) is ADAL in Lok Sabha files and ADS in the 2022 assembly file.
-const same = (p: string) => (p === "ADS" ? "ADAL" : p);
-// Alliances as they stood at each election. Parties left out stood alone.
-const BLOC: Record<number, Partial<Record<string, "NDA" | "OPP">>> = {
-  2014: { BJP: "NDA", ADAL: "NDA" },
-  2019: { BJP: "NDA", ADAL: "NDA", SP: "OPP", BSP: "OPP", RLD: "OPP" },
-  2022: { BJP: "NDA", ADS: "NDA", NINSHAD: "NDA", SP: "OPP", RLD: "OPP", SBSP: "OPP" },
-  2024: { BJP: "NDA", ADAL: "NDA", RLD: "NDA", SBSP: "NDA", NINSHAD: "NDA", SP: "OPP", INC: "OPP", AITC: "OPP" },
+// Parties filed under different codes in different years. Apna Dal (Soneylal) is ADAL in Lok
+// Sabha files and ADS in the 2022 assembly file; the National People's Party is NPEP in 2017.
+const same = (p: string) => (p === "ADS" ? "ADAL" : p === "NPEP" ? "NPP" : p);
+const count = (list: string[]) => {
+  const c = new Map<string, number>();
+  for (const x of list) c.set(x, (c.get(x) ?? 0) + 1);
+  return [...c.entries()].sort((a, b) => b[1] - a[1]);
 };
-const OPP_NAME: Record<number, string> = { 2019: "SP-BSP-RLD alliance", 2022: "SP alliance", 2024: "SP-Congress alliance" };
 
-export default function LokSabhaSection() {
-  const seats = getSeats();
-  const ls = getLsSegments();
-  const state = getLsState();
-  const map = getMap();
+export default function LokSabhaSection({ st }: { st: StateCode }) {
+  const info = STATES[st];
+  const text = getContent(st).ls;
+  const seats = getSeats(st);
+  const ls = getLsSegments(st);
+  const state = getLsState(st);
+  const map = getMap(st);
 
-  const leads = LS_YEARS.map((y) => {
-    const c = new Map<string, number>();
-    for (const s of ls) c.set(s.years[y].cands[0].party, (c.get(s.years[y].cands[0].party) ?? 0) + 1);
-    return { year: y, parties: [...c.entries()].sort((a, b) => b[1] - a[1]) };
-  });
-  const blocLeads = (y: number) => {
-    let nda = 0;
-    let opp = 0;
-    for (const s of ls) {
-      const b = BLOC[y][s.years[y].cands[0].party];
-      if (b === "NDA") nda++;
-      if (b === "OPP") opp++;
-    }
-    return { nda, opp };
-  };
-  const b24 = blocLeads(2024);
-  const b19 = blocLeads(2019);
+  // Alliances as they stood at each election where the state's politics runs on them; otherwise
+  // each party is its own side.
+  const sideOf = (y: number, p: string) => (text.sides ? (text.sides[y][p] ?? "OTH") : same(p));
+  const leads = LS_YEARS.map((y) => ({ year: y, parties: count(ls.map((s) => same(s.years[y].cands[0].party))) }));
 
-  // 2022 assembly winner against the 2024 Lok Sabha leader, by alliance.
+  // 2022 assembly winner against the 2024 Lok Sabha leader.
   const pairs = seats.map((s, i) => {
     const a = s.elections[2].winner.party;
     const l = ls[i].years[2024].cands[0].party;
-    return { s, a, l, ab: BLOC[2022][a] ?? ("OTH" as const), lb: BLOC[2024][l] ?? ("OTH" as const) };
+    return { s, a, l, ab: sideOf(2022, a), lb: sideOf(2024, l) };
   });
-  const ndaToOpp = pairs.filter((p) => p.ab === "NDA" && p.lb === "OPP");
-  const oppToNda = pairs.filter((p) => p.ab === "OPP" && p.lb === "NDA");
+  const movers = pairs.filter((p) => p.ab !== p.lb && p.ab !== "OTH" && p.lb !== "OTH");
+  const flows = text.flows ?? count(movers.map((p) => `${p.ab}>${p.lb}`)).slice(0, 2).map(([k]) => k.split(">") as [string, string]);
+  const flowSeats = flows.map(([from, to]) => pairs.filter((p) => p.ab === from && p.lb === to));
   const partyChanged = pairs.filter((p) => same(p.a) !== same(p.l)).length;
-
   // Counted the other way: 2019 Lok Sabha leader against the 2022 assembly winner.
   const split19 = seats.filter((s, i) => same(s.elections[2].winner.party) !== same(ls[i].years[2019].cands[0].party)).length;
+  const n: LsNumbers = {
+    leads: Object.fromEntries(LS_YEARS.map((y) => [y, Object.fromEntries(count(ls.map((s) => sideOf(y, s.years[y].cands[0].party))))])),
+    top: Object.fromEntries(leads.map((l) => [l.year, l.parties])),
+    flows: flowSeats.map((f) => f.length),
+    partyChanged,
+    split19,
+  };
 
   const legendOf = (y: number) =>
-    leads.find((l) => l.year === y)!.parties.map(([p, n]) => ({ color: partyColor(p), label: `${party(p).short} ${n}` }));
+    leads.find((l) => l.year === y)!.parties.slice(0, 8).map(([p, n]) => ({ color: partyColor(p), label: `${party(p).short} ${n}` }));
   const layers: MapLayer[] = [
     ...[...LS_YEARS].reverse().map((y) => ({
       key: String(y),
@@ -76,7 +73,7 @@ export default function LokSabhaSection() {
     })),
     {
       key: "split",
-      label: "Changed sides, 2022 to 2024",
+      label: text.sides ? "Changed sides, 2022 to 2024" : "Changed party, 2022 to 2024",
       fills: Object.fromEntries(
         pairs.map((p) => {
           const moved = p.ab !== p.lb && p.ab !== "OTH" && p.lb !== "OTH";
@@ -91,30 +88,29 @@ export default function LokSabhaSection() {
         }),
       ),
       legend: [
-        { color: partyColor("SP"), label: `NDA in 2022, SP-Congress in 2024: ${ndaToOpp.length}` },
-        { color: partyColor("BJP"), label: `SP alliance in 2022, NDA in 2024: ${oppToNda.length}` },
-        { color: "#55305f", label: "Same side both times" },
+        ...(text.flowLegend
+          ? text.flowLegend.map((label, i) => ({ color: partyColor([info.swing.party.B, info.swing.party.A][i]), label: `${label}: ${flowSeats[i].length}` }))
+          : count(movers.map((p) => p.lb)).map(([p, k]) => ({ color: partyColor(p), label: `Moved to ${party(p).short}: ${k}` }))),
+        { color: "#55305f", label: text.sides ? "Same side both times" : "Same party both times" },
       ],
-      note: "Alliances as they stood at each election. The RLD and SBSP fought 2022 with the SP and 2024 with the NDA, so their seats count as changing sides only if the vote moved.",
+      note: text.splitNote ?? "Coloured by the party that led in the 2024 Lok Sabha vote, where a different one won the seat in 2022.",
     },
   ];
 
-  const maxSeats = 80;
+  const flowTitle = (i: number) => (flows[i] ? `${flows[i].map((p) => party(p).short).join(" in 2022, ")} in 2024` : "");
+
   return (
     <div className="mx-auto max-w-6xl space-y-16 px-4 py-12 sm:px-6">
       <header>
         <p className="gilded w-fit font-poster text-5xl">लोक सभा</p>
         <h2 className="font-display text-4xl font-extrabold tracking-tight sm:text-6xl">The Lok Sabha view</h2>
         <p className="mt-4 max-w-2xl text-lg text-fog-300">
-          UP elects 80 MPs, and the Election Commission counts each one&apos;s votes assembly seat by assembly seat. That
-          lets every Lok Sabha election be read as a dress rehearsal for the assembly: the same 403 seats, the same voters,
-          two years apart.
+          {text.intro}
         </p>
         <div className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-ink-700/70 bg-ink-700/70 sm:grid-cols-4">
-          <Stat v={String(b24.opp)} k="assembly seats where the SP-Congress alliance led in 2024" />
-          <Stat v={String(b24.nda)} k="where the NDA led in 2024" />
-          <Stat v={String(ndaToOpp.length)} k="NDA seats in 2022 where the SP-Congress alliance led in 2024" />
-          <Stat v="202" k="seats needed for a majority in the assembly" />
+          {text.stats(n).map(([v, k]) => (
+            <Stat key={k} v={v} k={k} />
+          ))}
         </div>
       </header>
 
@@ -122,11 +118,10 @@ export default function LokSabhaSection() {
         <section className="rounded-3xl border border-ink-700/70 bg-ink-900/85 p-6 backdrop-blur-xl sm:p-8" data-place="ganga">
           <h2 className="font-display text-3xl font-bold tracking-tight">Every assembly seat, in the Lok Sabha vote</h2>
           <p className="mb-6 mt-2 max-w-3xl text-fog-300">
-            Read as an assembly result, 2024 would have given the SP-Congress alliance {b24.opp} seats, a majority, two years
-            after the NDA won 273. In 2019 the NDA led in {b19.nda} and the SP-BSP-RLD alliance in {b19.opp}. Tap a seat to open
-            it.
+            {text.reading(n)} Tap a seat to open it.
           </p>
           <SegmentMap
+            st={st}
             map={map}
             seats={seats.map((s) => ({ no: s.no, slug: s.slug, name: s.name, district: s.district }))}
             layers={layers}
@@ -135,9 +130,9 @@ export default function LokSabhaSection() {
       </Rise>
 
       <section>
-        <h2 className="font-display text-3xl font-bold tracking-tight">80 MPs, three elections</h2>
+        <h2 className="font-display text-3xl font-bold tracking-tight">{info.lsSeats} MPs, three elections</h2>
         <p className="mb-6 mt-2 max-w-3xl text-fog-300">
-          Lok Sabha seats won in UP, added up from the assembly-seat counts. The 2024 count uses EVM votes only; postal
+          Lok Sabha seats won in {info.short}, added up from the assembly-seat counts. The 2024 count uses EVM votes only; postal
           ballots, published separately, did not change any result.
         </p>
         <div className="grid gap-4 md:grid-cols-3">
@@ -145,24 +140,24 @@ export default function LokSabhaSection() {
             <div key={y.year} className="rounded-2xl border border-ink-700/70 bg-ink-900/70 p-5">
               <div className="flex items-baseline justify-between">
                 <span className="font-mono text-2xl text-fog-100">{y.year}</span>
-                <span className="text-xs text-fog-500">{OPP_NAME[y.year] ? `vs ${OPP_NAME[y.year]}` : "four-way contest"}</span>
+                <span className="text-xs text-fog-500">{text.contest[y.year]}</span>
               </div>
               <div className="mt-3 flex h-3 overflow-hidden rounded-full bg-ink-800">
                 {y.parties
                   .filter((p) => p.seats)
                   .map((p) => (
-                    <div key={p.party} style={{ width: `${(p.seats / maxSeats) * 100}%`, background: partyColor(p.party) }} title={`${party(p.party).short} ${p.seats}`} />
+                    <div key={p.party} style={{ width: `${(p.seats / info.lsSeats) * 100}%`, background: partyColor(p.party) }} title={`${party(p.party).short} ${p.seats}`} />
                   ))}
               </div>
               <ul className="mt-4 space-y-2 text-sm">
-                {y.parties.slice(0, 6).map((p) => (
+                {y.parties.filter((p) => p.share >= 0.5).slice(0, 6).map((p) => (
                   <li key={p.party} className="grid grid-cols-[4.5rem_1fr_3rem] items-center gap-2">
                     <span className="flex items-center gap-1.5">
                       <span className="h-2 w-2 rounded-full" style={{ background: partyColor(p.party) }} />
                       {party(p.party).short}
                     </span>
                     <div className="h-1.5 overflow-hidden rounded-full bg-ink-800">
-                      <GrowBar width={p.share * 2} color={partyColor(p.party)} className="h-full rounded-full" />
+                      <GrowBar width={Math.min(100, p.share * 2)} color={partyColor(p.party)} className="h-full rounded-full" />
                     </div>
                     <span className="text-right font-mono">
                       {p.seats}
@@ -176,17 +171,17 @@ export default function LokSabhaSection() {
         </div>
       </section>
 
-      <section className="grid gap-6 lg:grid-cols-2">
+      <section className={`grid gap-6 ${flows.length > 1 ? "lg:grid-cols-2" : ""}`}>
         <div className="rounded-2xl border border-ink-700/70 bg-ink-900/70 p-6">
           <h2 className="font-display text-2xl font-bold tracking-tight">Seats that led one way, then the other</h2>
           <p className="mt-2 text-fog-300">
-            In {partyChanged} of the 403 seats a different party came first in the 2024 Lok Sabha vote than won the seat in
+            In {partyChanged} of the {info.seats} seats a different party came first in the 2024 Lok Sabha vote than won the seat in
             2022. Going the other way, {split19} seats elected a different party in 2022 from the one that led in 2019.
-            Voters in UP do not vote the same way twice.
+            {text.splitText}
           </p>
-          <h3 className="mt-6 text-sm font-semibold uppercase tracking-wider text-fog-500">Biggest swings to the SP-Congress alliance</h3>
+          <h3 className="mt-6 text-sm font-semibold uppercase tracking-wider text-fog-500">{text.flowText?.[0].title ?? flowTitle(0)}</h3>
           <ul className="mt-3 divide-y divide-ink-800">
-            {ndaToOpp
+            {(flowSeats[0] ?? [])
               .map((p) => {
                 const c = ls[p.s.no - 1].years[2024].cands;
                 return { ...p, lead: c[0].share - c[1].share };
@@ -195,7 +190,7 @@ export default function LokSabhaSection() {
               .slice(0, 8)
               .map((p) => (
                 <li key={p.s.no} className="flex items-center justify-between gap-3 py-2 text-sm">
-                  <Link href={`/seat/${p.s.slug}`} className="min-w-0 truncate hover:text-voter">
+                  <Link href={`/${st}/seat/${p.s.slug}`} className="min-w-0 truncate hover:text-voter">
                     {p.s.name} <span className="text-fog-500">· {p.s.district}</span>
                   </Link>
                   <span className="shrink-0 font-mono">
@@ -208,16 +203,17 @@ export default function LokSabhaSection() {
               ))}
           </ul>
         </div>
+        {flows.length > 1 && (
         <div className="rounded-2xl border border-ink-700/70 bg-ink-900/70 p-6">
-          <h2 className="font-display text-2xl font-bold tracking-tight">The other way</h2>
+          <h2 className="font-display text-2xl font-bold tracking-tight">{text.flowText?.[1].title ?? flowTitle(1)}</h2>
           <p className="mt-2 text-fog-300">
-            Only {oppToNda.length} seats the SP alliance won in 2022 had the NDA ahead in 2024. Six were RLD seats in
-            western UP, which came over with the party when it joined the NDA.
+            {text.flowText?.[1].body(flowSeats[1].length) ??
+              `The next most common move between the two votes: ${flowSeats[1].length} seat${flowSeats[1].length === 1 ? "" : "s"}.`}
           </p>
           <ul className="mt-4 divide-y divide-ink-800">
-            {oppToNda.slice(0, 12).map((p) => (
+            {flowSeats[1].slice(0, 12).map((p) => (
               <li key={p.s.no} className="flex items-center justify-between gap-3 py-2 text-sm">
-                <Link href={`/seat/${p.s.slug}`} className="min-w-0 truncate hover:text-voter">
+                <Link href={`/${st}/seat/${p.s.slug}`} className="min-w-0 truncate hover:text-voter">
                   {p.s.name} <span className="text-fog-500">· {p.s.district}</span>
                 </Link>
                 <span className="shrink-0 font-mono">
@@ -229,6 +225,7 @@ export default function LokSabhaSection() {
             ))}
           </ul>
         </div>
+        )}
       </section>
 
       <p className="text-xs text-fog-500">

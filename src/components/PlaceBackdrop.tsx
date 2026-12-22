@@ -4,20 +4,30 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { Place } from "@/lib/media";
+import { STATES, stateFromPath } from "@/lib/states";
 
 /**
- * A full-screen photo of one of UP's landmarks behind the page. Any element with a
+ * Shared sections name a UP landmark; elsewhere that stands for the photo in the same position
+ * of the state's own list, so one page layout travels across any state.
+ */
+const localPlace = (id: string, own: string[]) => {
+  if (own.includes(id)) return id;
+  const i = STATES.up.places.indexOf(id);
+  return own[Math.max(i, 0) % own.length];
+};
+
+/**
+ * A full-screen photo of one of the state's landmarks behind the page. Any element with a
  * data-place="<id>" attribute switches the photo when it reaches the middle of the screen,
  * so the backdrop travels across the state as the reader scrolls.
  */
 export default function PlaceBackdrop({ places, fallback }: { places: Place[]; fallback: string }) {
   const pathname = usePathname();
   const reduced = useReducedMotion();
+  const st = stateFromPath(pathname);
   const [active, setActive] = useState(fallback);
 
   useEffect(() => {
-    const els = Array.from(document.querySelectorAll<HTMLElement>("[data-place]"));
-    const first = els[0]?.dataset.place;
     const io = new IntersectionObserver(
       (entries) => {
         for (const e of entries) if (e.isIntersecting) setActive(e.target.getAttribute("data-place")!);
@@ -25,17 +35,35 @@ export default function PlaceBackdrop({ places, fallback }: { places: Place[]; f
       // A thin band across the middle of the screen decides which section is current.
       { rootMargin: "-45% 0px -45% 0px" },
     );
-    els.forEach((el) => io.observe(el));
-    const t = setTimeout(() => {
-      if (window.scrollY < 40) setActive(first ?? fallback);
+    // Pages can arrive in pieces, so sections that turn up later are picked up too.
+    const seen = new WeakSet<Element>();
+    const scan = () => {
+      const els = Array.from(document.querySelectorAll<HTMLElement>("[data-place]"));
+      if (els[0] && !seen.has(els[0]) && window.scrollY < 40) setActive(els[0].dataset.place!);
+      for (const el of els) {
+        if (seen.has(el)) continue;
+        seen.add(el);
+        io.observe(el);
+      }
+    };
+    let t = setTimeout(() => {
+      if (window.scrollY < 40) setActive(fallback);
+      scan();
     }, 0);
+    const mo = new MutationObserver(() => {
+      clearTimeout(t);
+      t = setTimeout(scan, 150);
+    });
+    mo.observe(document.querySelector("main") ?? document.body, { childList: true, subtree: true });
     return () => {
       io.disconnect();
+      mo.disconnect();
       clearTimeout(t);
     };
   }, [pathname, fallback]);
 
-  const p = places.find((x) => x.id === active) ?? places[0];
+  const id = st ? localPlace(active, st.places) : active;
+  const p = places.find((x) => x.id === id) ?? places[0];
   if (!p) return null;
 
   return (
