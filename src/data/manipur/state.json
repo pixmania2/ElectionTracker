@@ -1,0 +1,191 @@
+[
+ {
+  "year": 2012,
+  "totalSeats": 60,
+  "turnout": 79.9,
+  "parties": [
+   {
+    "party": "INC",
+    "seats": 42,
+    "votes": 592566,
+    "share": 42.42
+   },
+   {
+    "party": "AITC",
+    "seats": 7,
+    "votes": 237517,
+    "share": 17
+   },
+   {
+    "party": "MSCP",
+    "seats": 5,
+    "votes": 117170,
+    "share": 8.39
+   },
+   {
+    "party": "NPF",
+    "seats": 4,
+    "votes": 104793,
+    "share": 7.5
+   },
+   {
+    "party": "NCP",
+    "seats": 1,
+    "votes": 100986,
+    "share": 7.23
+   },
+   {
+    "party": "LJP",
+    "seats": 1,
+    "votes": 7727,
+    "share": 0.55
+   },
+   {
+    "party": "CPI",
+    "seats": 0,
+    "votes": 80798,
+    "share": 5.78
+   },
+   {
+    "party": "MPP",
+    "seats": 0,
+    "votes": 55975,
+    "share": 4.01
+   },
+   {
+    "party": "IND",
+    "seats": 0,
+    "votes": 46023,
+    "share": 3.29
+   },
+   {
+    "party": "BJP",
+    "seats": 0,
+    "votes": 29663,
+    "share": 2.12
+   },
+   {
+    "party": "NPP",
+    "seats": 0,
+    "votes": 17301,
+    "share": 1.24
+   }
+  ]
+ },
+ {
+  "year": 2017,
+  "totalSeats": 60,
+  "turnout": 86.59,
+  "parties": [
+   {
+    "party": "INC",
+    "seats": 28,
+    "votes": 581869,
+    "share": 35.1
+   },
+   {
+    "party": "BJP",
+    "seats": 21,
+    "votes": 601527,
+    "share": 36.29
+   },
+   {
+    "party": "NPF",
+    "seats": 4,
+    "votes": 118850,
+    "share": 7.17
+   },
+   {
+    "party": "NPEP",
+    "seats": 4,
+    "votes": 83744,
+    "share": 5.05
+   },
+   {
+    "party": "IND",
+    "seats": 1,
+    "votes": 83834,
+    "share": 5.06
+   },
+   {
+    "party": "LJP",
+    "seats": 1,
+    "votes": 42263,
+    "share": 2.55
+   },
+   {
+    "party": "AITC",
+    "seats": 1,
+    "votes": 23384,
+    "share": 1.41
+   },
+   {
+    "party": "NEINDP",
+    "seats": 0,
+    "votes": 56185,
+    "share": 3.39
+   },
+   {
+    "party": "MNDF",
+    "seats": 0,
+    "votes": 20120,
+    "share": 1.21
+   }
+  ]
+ },
+ {
+  "year": 2022,
+  "totalSeats": 60,
+  "turnout": 88.83,
+  "parties": [
+   {
+    "party": "BJP",
+    "seats": 32,
+    "votes": 702632,
+    "share": 37.83
+   },
+   {
+    "party": "NPP",
+    "seats": 7,
+    "votes": 321224,
+    "share": 17.29
+   },
+   {
+    "party": "JD(U)",
+    "seats": 6,
+    "votes": 200100,
+    "share": 10.77
+   },
+   {
+    "party": "INC",
+    "seats": 5,
+    "votes": 312659,
+    "share": 16.83
+   },
+   {
+    "party": "NPF",
+    "seats": 5,
+    "votes": 150209,
+    "share": 8.09
+   },
+   {
+    "party": "IND",
+    "seats": 3,
+    "votes": 94333,
+    "share": 5.08
+   },
+   {
+    "party": "KPA",
+    "seats": 2,
+    "votes": 18808,
+    "share": 1.01
+   },
+   {
+    "party": "RPI(A)",
+    "seats": 0,
+    "votes": 25511,
+    "share": 1.37
+   }
+  ]
+ }
+]

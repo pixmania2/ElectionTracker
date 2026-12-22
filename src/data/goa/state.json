@@ -1,0 +1,185 @@
+[
+ {
+  "year": 2012,
+  "totalSeats": 40,
+  "turnout": 82.71,
+  "parties": [
+   {
+    "party": "BJP",
+    "seats": 21,
+    "votes": 294392,
+    "share": 34.68
+   },
+   {
+    "party": "INC",
+    "seats": 9,
+    "votes": 261295,
+    "share": 30.78
+   },
+   {
+    "party": "IND",
+    "seats": 5,
+    "votes": 141517,
+    "share": 16.67
+   },
+   {
+    "party": "MAG",
+    "seats": 3,
+    "votes": 57012,
+    "share": 6.72
+   },
+   {
+    "party": "GVP",
+    "seats": 2,
+    "votes": 29675,
+    "share": 3.5
+   },
+   {
+    "party": "NCP",
+    "seats": 0,
+    "votes": 34627,
+    "share": 4.08
+   },
+   {
+    "party": "AITC",
+    "seats": 0,
+    "votes": 15323,
+    "share": 1.81
+   },
+   {
+    "party": "UGDP",
+    "seats": 0,
+    "votes": 9892,
+    "share": 1.17
+   }
+  ]
+ },
+ {
+  "year": 2017,
+  "totalSeats": 40,
+  "turnout": 82.42,
+  "parties": [
+   {
+    "party": "INC",
+    "seats": 17,
+    "votes": 259758,
+    "share": 28.35
+   },
+   {
+    "party": "BJP",
+    "seats": 13,
+    "votes": 297588,
+    "share": 32.48
+   },
+   {
+    "party": "MAG",
+    "seats": 3,
+    "votes": 103290,
+    "share": 11.27
+   },
+   {
+    "party": "IND",
+    "seats": 3,
+    "votes": 101922,
+    "share": 11.12
+   },
+   {
+    "party": "GFP",
+    "seats": 3,
+    "votes": 31900,
+    "share": 3.48
+   },
+   {
+    "party": "NCP",
+    "seats": 1,
+    "votes": 20916,
+    "share": 2.28
+   },
+   {
+    "party": "AAAP",
+    "seats": 0,
+    "votes": 57420,
+    "share": 6.27
+   },
+   {
+    "party": "NOTA",
+    "seats": 0,
+    "votes": 10919,
+    "share": 1.19
+   },
+   {
+    "party": "GSM",
+    "seats": 0,
+    "votes": 10745,
+    "share": 1.17
+   }
+  ]
+ },
+ {
+  "year": 2022,
+  "totalSeats": 40,
+  "turnout": 79.63,
+  "parties": [
+   {
+    "party": "BJP",
+    "seats": 20,
+    "votes": 316573,
+    "share": 33.31
+   },
+   {
+    "party": "INC",
+    "seats": 11,
+    "votes": 222948,
+    "share": 23.46
+   },
+   {
+    "party": "IND",
+    "seats": 3,
+    "votes": 88902,
+    "share": 9.35
+   },
+   {
+    "party": "MAG",
+    "seats": 2,
+    "votes": 72269,
+    "share": 7.6
+   },
+   {
+    "party": "AAAP",
+    "seats": 2,
+    "votes": 64354,
+    "share": 6.77
+   },
+   {
+    "party": "RGP",
+    "seats": 1,
+    "votes": 93255,
+    "share": 9.81
+   },
+   {
+    "party": "GFP",
+    "seats": 1,
+    "votes": 17477,
+    "share": 1.84
+   },
+   {
+    "party": "AITC",
+    "seats": 0,
+    "votes": 49480,
+    "share": 5.21
+   },
+   {
+    "party": "NCP",
+    "seats": 0,
+    "votes": 10846,
+    "share": 1.14
+   },
+   {
+    "party": "NOTA",
+    "seats": 0,
+    "votes": 10629,
+    "share": 1.12
+   }
+  ]
+ }
+]

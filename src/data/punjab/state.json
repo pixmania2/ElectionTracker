@@ -1,0 +1,143 @@
+[
+ {
+  "year": 2012,
+  "totalSeats": 117,
+  "turnout": 78.25,
+  "parties": [
+   {
+    "party": "SAD",
+    "seats": 56,
+    "votes": 4828612,
+    "share": 34.73
+   },
+   {
+    "party": "INC",
+    "seats": 46,
+    "votes": 5572643,
+    "share": 40.09
+   },
+   {
+    "party": "BJP",
+    "seats": 12,
+    "votes": 998098,
+    "share": 7.18
+   },
+   {
+    "party": "IND",
+    "seats": 3,
+    "votes": 938770,
+    "share": 6.75
+   },
+   {
+    "party": "PPOP",
+    "seats": 0,
+    "votes": 700145,
+    "share": 5.04
+   },
+   {
+    "party": "BSP",
+    "seats": 0,
+    "votes": 597020,
+    "share": 4.29
+   }
+  ]
+ },
+ {
+  "year": 2017,
+  "totalSeats": 117,
+  "turnout": 77.1,
+  "parties": [
+   {
+    "party": "INC",
+    "seats": 77,
+    "votes": 5945899,
+    "share": 38.5
+   },
+   {
+    "party": "AAAP",
+    "seats": 20,
+    "votes": 3662665,
+    "share": 23.72
+   },
+   {
+    "party": "SAD",
+    "seats": 15,
+    "votes": 3898161,
+    "share": 25.24
+   },
+   {
+    "party": "BJP",
+    "seats": 3,
+    "votes": 833092,
+    "share": 5.39
+   },
+   {
+    "party": "LIP",
+    "seats": 2,
+    "votes": 189228,
+    "share": 1.23
+   },
+   {
+    "party": "IND",
+    "seats": 0,
+    "votes": 323286,
+    "share": 2.09
+   },
+   {
+    "party": "BSP",
+    "seats": 0,
+    "votes": 234399,
+    "share": 1.52
+   }
+  ]
+ },
+ {
+  "year": 2022,
+  "totalSeats": 117,
+  "turnout": 71.96,
+  "parties": [
+   {
+    "party": "AAAP",
+    "seats": 92,
+    "votes": 6538783,
+    "share": 42.01
+   },
+   {
+    "party": "INC",
+    "seats": 18,
+    "votes": 3576684,
+    "share": 22.98
+   },
+   {
+    "party": "SAD",
+    "seats": 3,
+    "votes": 2861286,
+    "share": 18.38
+   },
+   {
+    "party": "BJP",
+    "seats": 2,
+    "votes": 1027143,
+    "share": 6.6
+   },
+   {
+    "party": "IND",
+    "seats": 1,
+    "votes": 457410,
+    "share": 2.94
+   },
+   {
+    "party": "BSP",
+    "seats": 1,
+    "votes": 275232,
+    "share": 1.77
+   },
+   {
+    "party": "SAD(M)",
+    "seats": 0,
+    "votes": 386176,
+    "share": 2.48
+   }
+  ]
+ }
+]
