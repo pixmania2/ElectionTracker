@@ -136,30 +136,30 @@
  {
   "year": 2022,
   "totalSeats": 60,
-  "turnout": 88.83,
+  "turnout": 90.28,
   "parties": [
    {
     "party": "BJP",
     "seats": 32,
-    "votes": 702632,
+    "votes": 702720,
     "share": 37.83
    },
    {
     "party": "NPP",
     "seats": 7,
-    "votes": 321224,
-    "share": 17.29
+    "votes": 321303,
+    "share": 17.3
    },
    {
     "party": "JD(U)",
     "seats": 6,
-    "votes": 200100,
+    "votes": 200103,
     "share": 10.77
    },
    {
     "party": "INC",
     "seats": 5,
-    "votes": 312659,
+    "votes": 312705,
     "share": 16.83
    },
    {

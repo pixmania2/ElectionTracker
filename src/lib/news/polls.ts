@@ -9,11 +9,24 @@ import type { StateCode } from "@/lib/states";
 
 export const pollsUrl = (st: StateCode) => `https://en.wikipedia.org/wiki/${getContent(st).news.pollsPage}#Opinion_polls`;
 
+/**
+ * The off switch. Set HIDE_POLLS to `all`, or to state codes such as `up,goa`, and redeploy: poll tables,
+ * the swingometer's poll presets and headlines about polls all disappear. Indian law (Representation of the
+ * People Act, sections 126 and 126A) stops opinion and exit polls being shown at set times around voting.
+ */
+export function pollsHidden(st: StateCode) {
+  const off = (process.env.HIDE_POLLS ?? "").toLowerCase().split(/[\s,]+/);
+  return off.includes("all") || off.includes(st);
+}
+
 export type Range = { lo: number; hi: number };
 export type Poll = {
   date: string;
   pollster: string;
+  /** Null when the table gives no sample size. */
   sample: string | null;
+  /** The publication the table cites for this poll, or null when it cites none. */
+  source: string | null;
 } & Record<PollColumn["key"], Range | null>;
 
 const num = (s: string): Range | null => {
@@ -30,7 +43,26 @@ const clean = (s: string) =>
     .replace(/\s+/g, " ")
     .trim();
 
-type Cell = { text: string; data: boolean };
+type Cell = { text: string; data: boolean; notes: string[] };
+
+/** Ids of the footnotes a cell points to. */
+const citations = (el: HTMLElement) =>
+  el
+    .querySelectorAll("a")
+    .map((a) => a.getAttribute("href") ?? "")
+    .filter((h) => h.startsWith("#cite_note"))
+    .map((h) => decodeURIComponent(h.slice(1)));
+
+/** The first web address in each footnote. */
+function footnotes(doc: HTMLElement) {
+  const links = new Map<string, string>();
+  for (const li of doc.querySelectorAll("li")) {
+    if (!li.id?.startsWith("cite_note")) continue;
+    const href = li.querySelectorAll("a.external").map((a) => a.getAttribute("href") ?? "").find((h) => /^https?:\/\//.test(h));
+    if (href) links.set(li.id, href);
+  }
+  return links;
+}
 
 /** Lay a table out as a full grid, repeating merged cells, so every row lines up with the headings. */
 function grid(table: HTMLElement): Cell[][] {
@@ -40,7 +72,7 @@ function grid(table: HTMLElement): Cell[][] {
     let x = 0;
     for (const el of tr.querySelectorAll("td, th")) {
       while (rows[y][x]) x++;
-      const cell = { text: clean(el.text), data: el.tagName === "TD" };
+      const cell = { text: clean(el.text), data: el.tagName === "TD", notes: citations(el) };
       const w = Number(el.getAttribute("colspan")) || 1;
       const h = Number(el.getAttribute("rowspan")) || 1;
       for (let dy = 0; dy < h; dy++) for (let dx = 0; dx < w; dx++) (rows[y + dy] ??= [])[x + dx] = cell;
@@ -52,7 +84,9 @@ function grid(table: HTMLElement): Cell[][] {
 
 export function readTable(html: string, caption: RegExp, columns: PollColumn[]): Poll[] {
   const polls: Poll[] = [];
-  for (const table of parse(html).querySelectorAll("table")) {
+  const doc = parse(html);
+  const notes = footnotes(doc);
+  for (const table of doc.querySelectorAll("table")) {
     if (!caption.test(table.querySelector("caption")?.text ?? "")) continue;
     const rows = grid(table);
     const date = (rows[0] ?? []).findIndex((c) => /date|fieldwork|published/i.test(c?.text ?? ""));
@@ -60,7 +94,9 @@ export function readTable(html: string, caption: RegExp, columns: PollColumn[]):
     const first = date < 0 ? -1 : rows.findIndex((r) => r[date]?.data);
     if (first < 1) continue;
     // Every heading above a column counts, so a party named under its alliance is still found.
-    const headings = rows[first].map((_, x) => [...new Set(rows.slice(0, first).map((r) => r[x]?.text ?? ""))]);
+    // A note merged across the whole table ("SAD returns to the NDA…") is not a heading.
+    const heads = rows.slice(0, first).filter((r) => new Set(r).size > 1);
+    const headings = rows[first].map((_, x) => [...new Set(heads.map((r) => r[x]?.text ?? ""))]);
     const find = (rx: RegExp) => headings.findIndex((h) => h.some((t) => rx.test(t)));
     const pollster = find(/agency|pollster|polling|firm/i);
     const sample = find(/sample/i);
@@ -73,6 +109,7 @@ export function readTable(html: string, caption: RegExp, columns: PollColumn[]):
         date: r[date].text,
         pollster: r[pollster].text,
         sample: sample >= 0 && /\d/.test(r[sample]?.text ?? "") ? r[sample].text : null,
+        source: r.flatMap((c) => c?.notes ?? []).map((id) => notes.get(id)).find(Boolean) ?? null,
         A: null,
         B: null,
         C: null,

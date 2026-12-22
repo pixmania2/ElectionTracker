@@ -8,8 +8,8 @@ export type Candidate = {
   age: number | null;
   incumbent: boolean;
   depositLost: boolean;
-  /** Assembly terms won, counting this election if they won it. */
-  terms: number;
+  /** Assembly terms won, counting this election if they won it. Null for by-elections since 2022, where the source does not say. */
+  terms: number | null;
   /** Set when the candidate switched parties: the party they last contested for. */
   lastParty?: string;
 };

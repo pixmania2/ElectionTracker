@@ -50,6 +50,8 @@ export default async function SwingSection({ st }: { st: StateCode }) {
       c,
       toA: Math.round(((a - b - (base.a - base.b)) / 2) * 2) / 2,
       toC: c == null ? 0 : Math.round((c - base.c) * 2) / 2,
+      sample: p.sample,
+      source: p.source,
       own: ownSeats.get(p.pollster) ?? null,
     }))
     .sort((a, b) => a.time - b.time);

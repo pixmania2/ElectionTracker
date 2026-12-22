@@ -15,17 +15,29 @@ export default function Sources() {
 
       <Section title="Election results">
         <p>
-          Constituency results for the 2012, 2017 and 2022 assembly elections in Uttar Pradesh, Punjab, Uttarakhand, Goa and Manipur, and the by-elections held between them,
-          come from the <b>TCPD Indian Elections Data</b> published through{" "}
+          Votes, electors and turnout for the 2022 assembly elections in Uttar Pradesh, Punjab, Uttarakhand, Goa and Manipur, and for
+          the 32 by-elections held in those states from then to the end of 2025, come from the{" "}
+          <a className="underline" href="https://www.eci.gov.in/statistical-reports">
+            Election Commission of India&apos;s statistical reports
+          </a>
+          .
+        </p>
+        <p>
+          Results for 2012 and 2017, the by-elections before 2022, and candidates&apos; past parties and terms come from the <b>TCPD Indian Elections Data</b> published through{" "}
           <a className="underline" href="https://lokdhaba.ashoka.edu.in/">
             Lok Dhaba
           </a>{" "}
-          by the Trivedi Centre for Political Data at Ashoka University. TCPD compiles it from the Election Commission of
-          India&apos;s statistical reports. We use the archive snapshot published at{" "}
+          by the Trivedi Centre for Political Data at Ashoka University. TCPD compiles it from the Commission&apos;s
+          reports. We use the archive snapshot published at{" "}
           <a className="underline" href="https://github.com/tcpd/tcpd-ld-data-archive">
             github.com/tcpd/tcpd-ld-data-archive
           </a>{" "}
-          (data as of June 2023), so by-elections after that date are not yet included.
+          (data as of June 2023).
+        </p>
+        <p>
+          We compared the two sources for all 690 seats in 2022. Every winner and winning party is the same. Candidates&apos; votes differ
+          in six seats, by small amounts, and we show the Commission&apos;s. Its elector counts are lower than TCPD&apos;s in each state, so
+          turnout for 2022 is slightly higher here than in TCPD.
         </p>
         <p className="rounded-lg border border-ink-700 bg-ink-900 p-3 text-sm">
           Ananay Agarwal, Neelesh Agrawal, Saloni Bhogale, Sudheendra Hangal, Francesca Refsum Jensenius, Mohit Kumar,
@@ -40,8 +52,12 @@ export default function Sources() {
           <a className="underline" href="https://github.com/datameet/maps">
             DataMeet&apos;s India maps
           </a>{" "}
-          (MIT licence), drawn to the 2008 delimitation that has applied to every election here since 2012. The shapes are
-          simplified for the web, so they are for orientation and not for legal or survey use.
+          (
+          <a className="underline" href="https://creativecommons.org/licenses/by/2.5/in/">
+            Creative Commons Attribution 2.5 India
+          </a>
+          ). In Uttar Pradesh, Punjab, Uttarakhand and Goa they follow the 2008 delimitation. That exercise was put off in Manipur, whose
+          seats are older, dating from the 1970s. We have simplified the shapes for the web, so they are for orientation and not for legal or survey use.
         </p>
       </Section>
 
@@ -56,6 +72,8 @@ export default function Sources() {
           </li>
           <li>
             <b>Statewide turnout</b> is votes polled over registered electors, weighted by each seat&apos;s electorate.
+            For 2022 and later by-elections it counts everyone who voted; for 2012 and 2017 it is TCPD&apos;s figure, which can be a little
+            lower because it leaves out some rejected votes. Compare turnout across those years with care.
           </li>
           <li>
             Party codes follow TCPD. Apna Dal (Soneylal) appears as ADAL in 2017 and ADS in 2022 and is shown as AD(S) in
@@ -94,9 +112,19 @@ export default function Sources() {
                   {st.name}
                 </a>
               </span>
-            ))}, where each row cites the pollster. Ranges are drawn at their midpoint.
+            ))}, with a link to the publication cited for each poll. A poll listed without a sample size or a source is
+            labelled so. We do not check how polls were done. Ranges are drawn at their midpoint. Polls can be switched off for the
+            periods when the law does not allow them to be shown.
           </li>
         </ul>
+      </Section>
+
+      <Section title="Party background">
+        <p>
+          Notes on each party in Punjab, Uttarakhand, Goa and Manipur link to the articles they were checked against, at the top of the party&apos;s
+          page. Where its votes come from is described from our own seat results, and from the Lokniti-CSDS post-poll surveys of 2022 as
+          reported in The Hindu. Surveys are estimates: votes are secret.
+        </p>
       </Section>
 
       <Section title="Photographs">

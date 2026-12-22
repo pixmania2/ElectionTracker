@@ -43,6 +43,8 @@ export type PollPreset = {
   c: number | null;
   toA: number;
   toC: number;
+  sample: string | null;
+  source: string | null;
   /** The pollster's own seat projection, when it published one. */
   own: { a: number; b: number } | null;
 };

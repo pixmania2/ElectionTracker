@@ -49,7 +49,11 @@ export const punjab: StateContent = {
       place: "qilamubarak",
       story:
         "AAP arrived in Punjab by winning four Lok Sabha seats in 2014 and became the main opposition in 2017. In 2022 it swept the state with 92 of 117 seats, and Bhagwant Mann became chief minister. Since losing Delhi, Punjab is the only state it governs.",
-      base: "Strongest in Malwa, where it won 66 of 69 seats in 2022 across farming and Dalit communities.",
+      base: "Strongest in Malwa in 2022, with 47% of the vote and 66 of 69 seats. The Lokniti-CSDS survey found it won 56% of OBC Sikhs and a little over a third of upper-caste Hindus.",
+      sources: [
+        { label: "The Hindu / Lokniti-CSDS post-poll survey, 2022", url: "https://inkl.com/news/aap-wave-rises-on-support-from-all-castes-communities" },
+        { label: "Wikipedia: Aam Aadmi Party", url: "https://en.wikipedia.org/wiki/Aam_Aadmi_Party" },
+      ],
     },
     {
       slug: "inc",
@@ -65,7 +69,12 @@ export const punjab: StateContent = {
       place: "jallianwala",
       story:
         "Congress won 77 seats under Amarinder Singh in 2017, replaced him with Charanjit Singh Channi, the state's first Dalit chief minister, months before the 2022 election, and fell to 18. It recovered to win seven of Punjab's 13 Lok Sabha seats in 2024.",
-      base: "A broad mix of Hindu, Sikh and Dalit voters, strongest in Doaba and Majha in 2022.",
+      base: "Did best in Doaba (30%) and Majha (28%) in 2022, and only 20% in Malwa. The Lokniti-CSDS survey found its support fell sharply among Hindu and Sikh Dalits.",
+      sources: [
+        { label: "The Hindu / Lokniti-CSDS post-poll survey, 2022", url: "https://inkl.com/news/aap-wave-rises-on-support-from-all-castes-communities" },
+        { label: "Wikipedia: 2022 Punjab Legislative Assembly election", url: "https://en.wikipedia.org/wiki/2022_Punjab_Legislative_Assembly_election" },
+        { label: "Wikipedia: Charanjit Singh Channi", url: "https://en.wikipedia.org/wiki/Charanjit_Singh_Channi" },
+      ],
     },
     {
       slug: "sad",
@@ -81,7 +90,12 @@ export const punjab: StateContent = {
       place: "goldentemple",
       story:
         "One of India's oldest regional parties, it governed Punjab with the BJP from 2007 to 2017, and in 2012 that alliance became the first government in the state to be re-elected in decades. It left the BJP in 2020 over the farm laws, fell to 3 seats in 2022, and renewed the alliance in November 2026.",
-      base: "Rural Sikh voters, though breakaway Akali groups and AAP have cut into them.",
+      base: "Its best districts in 2022 were Sri Muktsar Sahib, Tarn Taran and Ferozepur, with 29% to 32% of the vote.",
+      sources: [
+        { label: "The Federal: the alliance revived", url: "https://thefederal.com/elections-2027/bjp-akali-dal-end-six-year-split-revive-alliance-ahead-of-2027-punjab-elections-263942" },
+        { label: "Wikipedia: Shiromani Akali Dal", url: "https://en.wikipedia.org/wiki/Shiromani_Akali_Dal" },
+        { label: "Wikipedia: 2012 Punjab Legislative Assembly election", url: "https://en.wikipedia.org/wiki/2012_Punjab_Legislative_Assembly_election" },
+      ],
     },
     {
       slug: "bjp",
@@ -97,7 +111,11 @@ export const punjab: StateContent = {
       place: "virasat",
       story:
         "For years the BJP was the Akali Dal's junior partner, fighting 23 of Punjab's seats. On its own it won only 2 seats in 2022, but came close to a fifth of the Lok Sabha vote in 2024 and led in 23 assembly seats.",
-      base: "Urban Hindu voters in cities such as Ludhiana, Jalandhar and Pathankot.",
+      base: "Its best districts in 2022 were Pathankot (30%) and Fazilka (17%). The Lokniti-CSDS survey found a fifth of upper-caste Hindus voted for it.",
+      sources: [
+        { label: "The Hindu / Lokniti-CSDS post-poll survey, 2022", url: "https://inkl.com/news/aap-wave-rises-on-support-from-all-castes-communities" },
+        { label: "The Federal: the alliance revived", url: "https://thefederal.com/elections-2027/bjp-akali-dal-end-six-year-split-revive-alliance-ahead-of-2027-punjab-elections-263942" },
+      ],
     },
     {
       slug: "bsp",
@@ -113,7 +131,12 @@ export const punjab: StateContent = {
       place: "virasat",
       story:
         "Its founder Kanshi Ram was born in Punjab, the state with the highest Scheduled Caste share in India. It fought 2022 with the Akali Dal and won one seat, Nawan Shahr. Mayawati has said it will fight 2027 alone.",
-      base: "Dalit voters in Doaba.",
+      base: "Almost all in Doaba, where it took 7% in 2022, against under 1% in Malwa and Majha.",
+      sources: [
+        { label: "The Hindu: the BSP in Punjab", url: "https://inkl.com/news/in-punjab-bsp-s-chronic-spoilsport-role-continues-to-shrink-yet-it-may-be-spoilsport-on-handful-seats" },
+        { label: "Wikipedia: Kanshi Ram", url: "https://en.wikipedia.org/wiki/Kanshi_Ram" },
+        { label: "Wikipedia: 2022 Punjab Legislative Assembly election", url: "https://en.wikipedia.org/wiki/2022_Punjab_Legislative_Assembly_election" },
+      ],
     },
     {
       slug: "sadm",
@@ -128,7 +151,11 @@ export const punjab: StateContent = {
       place: "goldentemple",
       story:
         "Simranjit Singh Mann's party. In December 2026 it was in talks on a joint front with two newer Akali groups: Akali Dal (Waris Punjab De), linked to the Khadoor Sahib MP Amritpal Singh, and Akali Dal (Punar Surjit). Neither existed at the 2022 election, so this page shows only the older party's results.",
-      base: "Voters drawn to Sikh religious and autonomy causes.",
+      base: "A Sikh nationalist party. Its best districts in 2022 were Malerkotla (15%) and Barnala (11%).",
+      sources: [
+        { label: "PTI in ThePrint: three Akali groups in talks", url: "https://theprint.in/india/3-akali-factions-in-final-stages-of-talks-for-alliance-ahead-of-punjab-assembly-polls/3121867/" },
+        { label: "Wikipedia: Shiromani Akali Dal (Amritsar)", url: "https://en.wikipedia.org/wiki/Shiromani_Akali_Dal_(Amritsar)" },
+      ],
     },
   ],
   swingTeaser: "Move votes between AAP, Congress and the renewed Akali-BJP alliance, and watch all 117 seats recount.",

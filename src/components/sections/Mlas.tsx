@@ -19,7 +19,7 @@ export default function MlasSection({ st }: { st: StateCode }) {
   const firstTime = w22.filter((w) => w.c.terms === 1).length;
   const ages = w22.map((w) => w.c.age).filter((a): a is number => a != null).sort((a, b) => a - b);
   const youngest = [...w22].filter((w) => w.c.age).sort((a, b) => a.c.age! - b.c.age!).slice(0, 3);
-  const veterans = [...w22].sort((a, b) => b.c.terms - a.c.terms).slice(0, 10);
+  const veterans = [...w22].sort((a, b) => (b.c.terms ?? 0) - (a.c.terms ?? 0)).slice(0, 10);
 
   // Switchers who finished first or second in 2022, grouped by where they came from and went.
   const switchers = seats.flatMap((s) =>

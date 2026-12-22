@@ -497,7 +497,16 @@ function PollPanel({
           return (
             <li key={`${p.pollster}-${p.date}`} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-2">
               <span className="min-w-[150px] font-semibold">{p.pollster}</span>
-              <span className="text-xs text-fog-500">{p.date}</span>
+              <span className="text-xs text-fog-500">
+                {p.date} · {p.sample ? `sample ${p.sample}` : "sample size not given"} ·{" "}
+                {p.source ? (
+                  <a href={p.source} className="underline" target="_blank" rel="noopener noreferrer">
+                    source
+                  </a>
+                ) : (
+                  "no source cited"
+                )}
+              </span>
               <span className="text-xs">
                 <span style={{ color: colA }}>{side.A} {p.a}%</span> · <span style={{ color: colB }}>{side.B} {p.b}%</span>
                 {p.c != null && <span className="text-fog-500"> · {side.C} {p.c}%</span>}
@@ -522,7 +531,7 @@ function PollPanel({
         <a href={url} className="underline" target="_blank" rel="noopener noreferrer">
           Wikipedia&apos;s table
         </a>
-        , each citing its pollster. &ldquo;This model&rdquo; applies each poll&apos;s swing evenly to every seat. Pollsters model seats
+        . &ldquo;This model&rdquo; applies each poll&apos;s swing evenly to every seat. Pollsters model seats
         region by region, so their own projections can differ a lot: the gap is a measure of how much depends on where the votes
         move, not just how many.
       </p>

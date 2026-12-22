@@ -22,7 +22,10 @@ export type Profile = {
   leaders: string[];
   place: string;
   story: string;
+  /** Where its votes come from: our own results, or a survey named in the text. Never an unsourced claim. */
   base: string;
+  /** Where the background above was checked. Vote counts come from our own data and need no entry. */
+  sources?: { label: string; url: string }[];
 };
 
 export type LsNumbers = {

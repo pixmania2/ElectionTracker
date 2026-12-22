@@ -46,7 +46,11 @@ export const uttarakhand: StateContent = {
       place: "kedarnath",
       story:
         "The BJP won 57 seats in 2017 and changed chief minister twice in 2021, ending with Pushkar Singh Dhami. In 2022 it became the first party to be re-elected in Uttarakhand, though Dhami lost his own seat, Khatima, and returned through a by-election in Champawat.",
-      base: "Broad support across the hills and the Terai, and every Lok Sabha seat in the state since 2014.",
+      base: "Even across the state in 2022: 44% in Garhwal and 45% in Kumaon. The Lokniti-CSDS survey found over three in four Brahmins and two in three Thakurs in the Garhwal hills voted for it.",
+      sources: [
+        { label: "The Hindu / Lokniti-CSDS post-poll survey, 2022", url: "https://inkl.com/news/thakur-brahmin-combine-further-consolidated-behind-bjp-in-uttarakhand" },
+        { label: "Wikipedia: 2022 Uttarakhand Legislative Assembly election", url: "https://en.wikipedia.org/wiki/2022_Uttarakhand_Legislative_Assembly_election" },
+      ],
     },
     {
       slug: "inc",
@@ -62,7 +66,11 @@ export const uttarakhand: StateContent = {
       place: "nandadevi",
       story:
         "Congress governed from 2012 to 2017, a term broken by a revolt of its own MLAs and a spell of President's Rule in 2016. It fell to 11 seats in 2017 and recovered to 19 in 2022. Ganesh Godiyal, its state president, lost Srinagar in 2022 by a narrow margin.",
-      base: "Hill voters unhappy with the government, and Muslim and Dalit voters in the plains.",
+      base: "Stronger in Kumaon (40%) than Garhwal (36%) in 2022. The Lokniti-CSDS survey found over three in four Muslims voted for it, and that its share of Dalit votes doubled from 2017.",
+      sources: [
+        { label: "The Hindu / Lokniti-CSDS post-poll survey, 2022", url: "https://inkl.com/news/thakur-brahmin-combine-further-consolidated-behind-bjp-in-uttarakhand" },
+        { label: "Wikipedia: 2016 Uttarakhand political crisis", url: "https://en.wikipedia.org/wiki/2016_Uttarakhand_political_crisis" },
+      ],
     },
     {
       slug: "bsp",
@@ -78,7 +86,10 @@ export const uttarakhand: StateContent = {
       place: "harkipauri",
       story:
         "A force only in the plains. It won 3 seats in 2012, none in 2017 and 2 in 2022, all in Haridwar district, while its statewide share slid from 12% to under 5%.",
-      base: "Dalit and Muslim voters in Haridwar and Udham Singh Nagar.",
+      base: "Haridwar district, where it took 19% in 2022; no other district gave it 5%. The Lokniti-CSDS survey put its share of Dalit votes at 16%, down from 39% in 2012.",
+      sources: [
+        { label: "The Hindu / Lokniti-CSDS post-poll survey, 2022", url: "https://inkl.com/news/thakur-brahmin-combine-further-consolidated-behind-bjp-in-uttarakhand" },
+      ],
     },
     {
       slug: "aap",
@@ -93,7 +104,10 @@ export const uttarakhand: StateContent = {
       leaders: ["kejriwal"],
       place: "valley",
       story: "AAP fought almost every seat in 2022, its first assembly election in the state, and took 3.3% of the vote without winning one.",
-      base: "Scattered urban support.",
+      base: "Its best districts were Bageshwar (14%) and Udham Singh Nagar (7%). The Lokniti-CSDS survey found 14% of Sikhs voted for it.",
+      sources: [
+        { label: "The Hindu / Lokniti-CSDS post-poll survey, 2022", url: "https://inkl.com/news/thakur-brahmin-combine-further-consolidated-behind-bjp-in-uttarakhand" },
+      ],
     },
     {
       slug: "ukd",
@@ -108,7 +122,11 @@ export const uttarakhand: StateContent = {
       place: "nandadevi",
       story:
         "The party of the movement that won statehood in 2000. Splits have worn it down: a faction, UKD (P), won its last seat, Yamunotri, in 2012. Results for both factions are added together here.",
-      base: "Hill voters who want jobs, land rights and a capital in the hills.",
+      base: "Its best districts in 2022 were in the hills: Tehri Garhwal (6%), Almora and Rudraprayag (4% each). It campaigns for a capital at Gairsain and a stricter land law.",
+      sources: [
+        { label: "ThePrint: the party that fought for statehood", url: "https://theprint.in/politics/2-decades-after-state-formed-party-which-fought-for-uttarakhand-hopes-to-make-poll-comeback/828978" },
+        { label: "Wikipedia: Uttarakhand Kranti Dal", url: "https://en.wikipedia.org/wiki/Uttarakhand_Kranti_Dal" },
+      ],
     },
   ],
   swingTeaser: "Move votes between the BJP, Congress and the BSP, and watch all 70 seats recount. A few points are enough.",

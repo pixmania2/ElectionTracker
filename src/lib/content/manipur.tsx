@@ -46,7 +46,11 @@ export const manipur: StateContent = {
       place: "imakeithel",
       story:
         "The BJP had no seats in 2012. It won 21 in 2017 and formed a government with smaller parties under N. Biren Singh, then a majority of 32 in 2022. Biren Singh resigned in February 2025, and after nearly a year of President's Rule Yumnam Khemchand Singh became chief minister in February 2026.",
-      base: "Strongest in the Imphal valley, with seats in the hills too.",
+      base: "Stronger in the valley, with 42% of the vote and 25 of 40 seats in 2022, than in the hills, with 32% and 7 of 20.",
+      sources: [
+        { label: "PTI in ThePrint: Khemchand Singh sworn in", url: "https://theprint.in/india/yumnam-khemchand-singh-sworn-in-as-manipur-cm-at-imphals-lok-bhavan/2845844" },
+        { label: "Wikipedia: N. Biren Singh", url: "https://en.wikipedia.org/wiki/N._Biren_Singh" },
+      ],
     },
     {
       slug: "npp",
@@ -62,8 +66,12 @@ export const manipur: StateContent = {
       leaders: ["conrad"],
       place: "loktak",
       story:
-        "The party of Meghalaya's chief minister, Conrad Sangma. It won 4 seats in Manipur in 2017 and 7 in 2022, when it came second in votes. It has been in and out of support for the BJP government, and backs the present one.",
-      base: "Candidates with their own followings, in both the valley and the hills.",
+        "The party of Meghalaya's chief minister, Conrad Sangma. It won 4 seats in Manipur in 2017 and 7 in 2022, when it came second in votes. It withdrew support from the BJP government in November 2024, and backs the present one.",
+      base: "Won votes in both the valley (20%) and the hills (13%) in 2022.",
+      sources: [
+        { label: "The Wire: the NPP returns to the NDA in Manipur", url: "https://thewire.in/politics/it-was-biren-we-were-not-supporting-npp-returns-to-nda-fold-in-manipur" },
+        { label: "Wikipedia: National People's Party (India)", url: "https://en.wikipedia.org/wiki/National_People's_Party_(India)" },
+      ],
     },
     {
       slug: "npf",
@@ -79,7 +87,11 @@ export const manipur: StateContent = {
       place: "dzukou",
       story:
         "Based in Nagaland and led by its chief minister, Neiphiu Rio, the NPF speaks for Naga voters in Manipur's hills. It has won 4 or 5 seats at each election since 2012. Losii Dikho, one of its MLAs, is a deputy chief minister.",
-      base: "Naga voters in Ukhrul, Senapati and Tamenglong.",
+      base: "Naga-majority hill seats. It won all three seats in Ukhrul in 2022, and stood nowhere in the valley.",
+      sources: [
+        { label: "Deccan Herald: Naga issues in the hill seats", url: "https://www.deccanherald.com/india/naga-issues-in-focus-as-hill-constituencies-goes-for-polls-in-manipur-1087164.html" },
+        { label: "Wikipedia: Naga People's Front", url: "https://en.wikipedia.org/wiki/Naga_People's_Front" },
+      ],
     },
     {
       slug: "jdu",
@@ -93,8 +105,12 @@ export const manipur: StateContent = {
       allianceShort: "2027 alliances open",
       leaders: [],
       place: "imakeithel",
-      story: "Bihar's ruling party won 6 seats here in 2022, largely with candidates who had not been given tickets elsewhere. Five of the six MLAs joined the BJP within months.",
-      base: "Personal followings of its candidates.",
+      story: "Bihar's ruling party won 6 seats here in 2022 after winning none in 2017. Five of the six MLAs joined the BJP within months.",
+      base: "Took 13% of the vote in the valley and 7% in the hills in 2022, when it won four seats and two.",
+      sources: [
+        { label: "Scroll: five of six JD(U) MLAs merge with the BJP", url: "https://scroll.in/latest/1031951/scroll_in" },
+        { label: "Wikipedia: Janata Dal (United)", url: "https://en.wikipedia.org/wiki/Janata_Dal_(United)" },
+      ],
     },
     {
       slug: "inc",
@@ -110,7 +126,10 @@ export const manipur: StateContent = {
       place: "imakeithel",
       story:
         "Congress governed for 15 years under Okram Ibobi Singh and won 42 of 60 seats in 2012. It was still the largest party in 2017 but could not form a government, and fell to 5 seats in 2022. In 2024, a year after the violence began, it won both of Manipur's Lok Sabha seats.",
-      base: "Once spread across valley and hills; Thoubal district is its firmest ground.",
+      base: "Thoubal district is its firmest ground: 34% of the vote and four of its ten seats in 2022.",
+      sources: [
+        { label: "Wikipedia: 2022 Manipur Legislative Assembly election", url: "https://en.wikipedia.org/wiki/2022_Manipur_Legislative_Assembly_election" },
+      ],
     },
     {
       slug: "kpa",
@@ -126,6 +145,10 @@ export const manipur: StateContent = {
       story:
         "Formed just before the 2022 election, it stood in two seats and won both, Saikul and Singhat. It withdrew support from the BJP government in August 2023 over the violence.",
       base: "Kuki-Zo voters in the hills.",
+      sources: [
+        { label: "The Hindu: a new party eyes tribal unity", url: "https://inkl.com/news/manipur-assembly-election-new-party-eyes-non-naga-tribal-unity" },
+        { label: "Wikipedia: Kuki People's Alliance", url: "https://en.wikipedia.org/wiki/Kuki_People's_Alliance" },
+      ],
     },
   ],
   swingTeaser: "Move votes between the BJP, Congress and the NPP, and watch all 60 seats recount.",
@@ -154,7 +177,7 @@ export const manipur: StateContent = {
       title: "phases of polling in 2022",
       body: (
         <>
-          Manipur voted on 28 February and 5 March 2022, and votes were counted on 10 March. Close to nine in ten voters turned out, among
+          Manipur voted on 28 February and 5 March 2022, and votes were counted on 10 March. About nine in ten voters turned out, among
           the highest rates in India. How voting will be arranged for people displaced since 2023 is for the Election Commission to decide.
         </>
       ),
