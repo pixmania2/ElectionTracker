@@ -3,20 +3,18 @@ import { getMap, getSeat, getSeats } from "@/lib/data";
 import { FOG, FOG2, GOLD, INK, OG_SIZE, OgFrame, ogFonts } from "@/lib/og";
 import { party, partyColor } from "@/lib/parties";
 import { regionOf } from "@/lib/content";
-import { STATE_CODES, STATES, type StateCode } from "@/lib/states";
+import { STATES, type StateCode } from "@/lib/states";
 
 export const alt = "Election results for this assembly seat";
 export const size = OG_SIZE;
 export const contentType = "image/png";
 
-export function generateStaticParams() {
-  return STATE_CODES.flatMap((state) => getSeats(state).map((s) => ({ state, slug: s.slug })));
-}
-
+// Drawn when first asked for. Drawing all 690 while building took most of the build's time.
 export default async function Image({ params }: { params: Promise<{ state: StateCode; slug: string }> }) {
   const { state, slug } = await params;
   const st = STATES[state];
-  const seat = getSeat(state, slug)!;
+  const seat = st && getSeat(state, slug);
+  if (!seat) return new Response("Not found", { status: 404 });
   const all = getSeats(state);
   const map = getMap(state);
   const e = seat.elections[2];
