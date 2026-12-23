@@ -17,8 +17,8 @@ const bangla = Tiro_Bangla({ variable: "--font-bangla", subsets: ["bengali"], we
 const yatra = Yatra_One({ variable: "--font-yatra", subsets: ["devanagari", "latin"], weight: "400" });
 
 export const metadata: Metadata = {
-  // Absolute links for share images. Set NEXT_PUBLIC_SITE_URL once the site has a public address.
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
+  // Absolute links for share images. Set NEXT_PUBLIC_SITE_URL if the site moves to another address.
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://siyasat-bharat.vercel.app"),
   title: {
     default: "Siyasat Bharat: state elections, seat by seat",
     template: "%s · Siyasat Bharat",
