@@ -7,9 +7,7 @@ export type Person = { id: string; name: string; party: string; role: string; sr
 export const PLACES = images.places as Place[];
 export const PEOPLE = images.people as Person[];
 
-export const place = (id: string) => PLACES.find((p) => p.id === id);
 export const person = (id: string) => PEOPLE.find((p) => p.id === id);
-export const peopleOf = (party: string) => PEOPLE.filter((p) => p.party === party);
 
 /**
  * Where the face sits in each photo, for a round crop: x and y are percentages of the image, and
