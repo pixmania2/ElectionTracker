@@ -54,3 +54,14 @@ To hide opinion polls, for the periods around voting when they may not be shown,
 2. Add it to `src/lib/states.ts`, then write `src/lib/content/<state>.tsx` and `src/stories/<state>.tsx`. TypeScript
    lists whatever is missing.
 3. List its photos in `scripts/fetch-images.mjs` and run `npm run fetch:images`.
+
+## Licence
+
+The code is under the [MIT licence](LICENSE). That licence does not cover the material below, which belongs to others and
+keeps its own terms:
+
+- **Election, boundary and census data** in `data/` and the files generated from it in `src/data/`. `data/SOURCES.md` lists
+  the source and terms of each. TCPD's data has no published licence; TCPD asks to be cited.
+- **Photographs** in `public/images/`, from Wikimedia Commons. Each one's artist, licence and source page are in
+  `src/data/images.json`.
+- **The Bricolage Grotesque font** in `assets/fonts/`, under the SIL Open Font License 1.1.

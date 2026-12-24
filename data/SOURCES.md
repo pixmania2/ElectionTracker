@@ -1,19 +1,20 @@
 # Data sources
 
+The MIT licence in `LICENSE` covers this project's code only. Everything listed here keeps its own terms.
+
 Uttar Pradesh came first, so its files are listed one by one. Punjab, Uttarakhand, Goa and Manipur use the same
 sources and the same scripts; what differs between states is in `scripts/states.mjs`.
 
 | File | Source | Retrieved | Licence / terms |
 | --- | --- | --- | --- |
 | `raw/tcpd/Uttar_Pradesh_AE.csv.gz` | TCPD Lok Dhaba archive, <https://raw.githubusercontent.com/tcpd/tcpd-ld-data-archive/main/downloads/Uttar_Pradesh/Uttar_Pradesh_AE.csv.gz> (data as of June 2023) | 2026-12-21 | No explicit licence published. TCPD asks for the citation below and for attribution to the Trivedi Centre for Political Data. |
-| `raw/tcpd/{Punjab,Uttarakhand,Goa,Manipur}_{AE,GA,GE}.csv.gz` | The same archive's folders for those states: assembly results, Lok Sabha results by assembly segment, and by parliamentary seat | 2026-12-22 | As TCPD above |
+| `raw/tcpd/{Punjab,Uttarakhand,Goa,Manipur}_{AE,GA}.csv.gz` | The same archive's folders for those states: assembly results, and Lok Sabha results by assembly segment | 2026-12-22 | As TCPD above |
 | `raw/eci/{Punjab,Uttarakhand,Goa,Manipur}_GE2024_*.csv` | Those states' rows of the three ECI reports described below | 2026-12-22 | Government of India publication |
 | `raw/eci/{UP,Punjab,Uttarakhand,Goa,Manipur}_AE2022_results.csv` | ECI statistical reports on the 2022 assembly elections, report 10: every candidate's votes in every seat | 2026-12-22 | Government of India publication |
 | `raw/eci/{UP,Punjab,Uttarakhand,Goa,Manipur}_AE2022_voters.csv` | The same reports, report 12: electors, voters, valid votes and NOTA for every seat | 2026-12-22 | Government of India publication |
 | `raw/eci/bye_elections_2022_2025.csv` | ECI's index cards for the 32 by-elections held in these states from May 2022 to November 2025 (UP 20, Punjab 7, Uttarakhand 5; none in Goa or Manipur) | 2026-12-22 | Government of India publication |
 | `raw/boundaries/India_AC.*` | DataMeet maps, <https://github.com/datameet/maps/tree/master/assembly-constituencies> | 2026-12-21 | [CC BY 2.5 India](https://creativecommons.org/licenses/by/2.5/in/) |
 | `raw/tcpd/Uttar_Pradesh_GA.csv.gz` | TCPD Lok Dhaba archive, Lok Sabha results by assembly segment, same folder as above (`Uttar_Pradesh_GA.csv.gz`). 2014 and 2019 rows are used | 2026-12-21 | As TCPD above |
-| `raw/tcpd/Uttar_Pradesh_GE.csv.gz` | TCPD Lok Dhaba archive, Lok Sabha results by parliamentary seat (kept for checks, not read by the build) | 2026-12-21 | As TCPD above |
 | `raw/eci/UP_GE2024_AC_segments.csv` | Uttar Pradesh rows of the Election Commission of India's Lok Sabha 2024 statistical report 34, "Details of Assembly Segment of PC", <https://www.eci.gov.in/eci-backend/public/all_files/GE-2024-statistical-report/34-Details-Of-Assembly-Segment-Of-PC.xls> (12 MB, all India; not committed). Columns: PC, AC, electors, NOTA (EVM) and each candidate's EVM votes | 2026-12-21 | Government of India publication |
 | `raw/eci/UP_GE2024_AC_electors.csv` | UP rows of ECI Lok Sabha 2024 statistical report 15, "Assembly Segment Wise Information of Electors" (electors by sex, general + NRI + service) | 2026-12-21 | Government of India publication |
 | `raw/eci/UP_GE2024_PC_turnout.csv` | UP rows of ECI Lok Sabha 2024 statistical report 13, "PC Wise Voters Turn Out" (voters and turnout by sex for each Lok Sabha seat) | 2026-12-21 | Government of India publication |
