@@ -140,7 +140,7 @@ async function leadImage(article, width, override) {
   };
 }
 
-async function download(url, out) {
+async function download(url, out, quality) {
   for (let i = 0; i < 4; i++) {
     const r = await fetch(url, { headers: { "User-Agent": UA } });
     if (r.ok) {
@@ -148,7 +148,7 @@ async function download(url, out) {
       // Commons serves some portraits as PNG; store everything as real JPEG so the .jpg name holds
       // and the share-image renderer, which sniffs the bytes, can read it.
       const buf = Buffer.from(await r.arrayBuffer());
-      fs.writeFileSync(out, await sharp(buf).flatten({ background: "#12081b" }).jpeg({ quality: 85 }).toBuffer());
+      fs.writeFileSync(out, await sharp(buf).flatten({ background: "#12081b" }).jpeg({ quality, mozjpeg: true }).toBuffer());
       return;
     }
     await new Promise((res) => setTimeout(res, 1500 * (i + 1)));
@@ -157,9 +157,10 @@ async function download(url, out) {
 }
 
 const result = { places: [], people: [] };
-for (const [kind, list, width] of [
-  ["places", PLACES, 1920],
-  ["people", PEOPLE, 400],
+for (const [kind, list, width, quality] of [
+  // Backdrops sit under a dark wash, so they can be compressed harder than the portraits.
+  ["places", PLACES, 1600, 60],
+  ["people", PEOPLE, 400, 85],
 ]) {
   for (const item of list) {
     const img = await leadImage(item.article, width, item.file);
@@ -168,7 +169,7 @@ for (const [kind, list, width] of [
       continue;
     }
     const rel = `/images/${kind}/${item.id}.jpg`;
-    if (!fs.existsSync(path.join(ROOT, "public", rel))) await download(img.thumb, path.join(ROOT, "public", rel));
+    if (!fs.existsSync(path.join(ROOT, "public", rel))) await download(img.thumb, path.join(ROOT, "public", rel), quality);
     const rest = { ...item };
     delete rest.article;
     delete rest.file;

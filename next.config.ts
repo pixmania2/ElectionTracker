@@ -22,6 +22,11 @@ const nextConfig: NextConfig = {
     ];
   },
   partialPrefetching: true,
+  // Left out of the server functions, which Vercel stores with every deployment: the backdrop photos
+  // are served as static files, and nothing here resizes images on the server.
+  outputFileTracingExcludes: {
+    "/*": ["./public/images/places/**/*", "./node_modules/sharp/**/*", "./node_modules/@img/**/*"],
+  },
   turbopack: {
     rules: {
       "*.css": {
