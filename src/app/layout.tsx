@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Bricolage_Grotesque, Instrument_Sans, JetBrains_Mono, Tiro_Bangla, Tiro_Devanagari_Hindi, Tiro_Gurmukhi, Yatra_One } from "next/font/google";
 import "./globals.css";
+import LogoMark from "@/components/LogoMark";
 import PlaceBackdrop from "@/components/PlaceBackdrop";
 import { BottomNav, StateSwitcher, TopNav } from "@/components/SiteNav";
 import { PLACES } from "@/lib/media";
@@ -39,7 +40,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <header className="sticky top-0 z-30 bg-ink-950/90 backdrop-blur-xl">
           <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
             <Link href="/" className="group flex shrink-0 items-center gap-2.5 sm:gap-3" title="All states">
-              <InkMark />
+              <LogoMark height={28} className="transition group-hover:scale-110" />
               <span className="font-display text-lg font-extrabold tracking-tight">
                 Siyasat <span className="text-voter">Bharat</span>
               </span>
@@ -64,15 +65,5 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <BottomNav />
       </body>
     </html>
-  );
-}
-
-/** The indelible-ink line voters get on the left index finger. */
-function InkMark() {
-  return (
-    <svg width="14" height="22" viewBox="0 0 14 22" aria-hidden className="transition group-hover:scale-110">
-      <rect x="1" y="1" width="12" height="20" rx="6" fill="none" stroke="#74596a" strokeWidth="1.5" />
-      <rect x="6" y="4" width="2.5" height="11" rx="1.25" fill="#f2b83b" />
-    </svg>
   );
 }

@@ -4,6 +4,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { ReactNode } from "react";
+import LogoMark from "@/components/LogoMark";
 
 export const OG_SIZE = { width: 1200, height: 630 };
 
@@ -39,8 +40,10 @@ export function OgFrame({ children, accent = GOLD, footer }: { children: ReactNo
       <div style={{ height: 10, display: "flex", background: `linear-gradient(90deg, ${GOLD}, #ff9f1c, #e2457a)` }} />
       <div style={{ flex: 1, display: "flex", padding: "48px 64px 0" }}>{children}</div>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "0 64px 36px", fontSize: 26, color: FOG2 }}>
-        <div style={{ display: "flex", fontWeight: 800, color: FOG }}>
-          Siyasat<span style={{ color: GOLD, marginLeft: 8 }}>Bharat</span>
+        <div style={{ display: "flex", alignItems: "center", fontWeight: 800, color: FOG }}>
+          <LogoMark height={40} />
+          <span style={{ marginLeft: 14 }}>Siyasat</span>
+          <span style={{ color: GOLD, marginLeft: 8 }}>Bharat</span>
         </div>
         <div style={{ display: "flex" }}>{footer ?? "Every seat, every result"}</div>
       </div>
