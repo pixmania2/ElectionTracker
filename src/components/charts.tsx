@@ -142,9 +142,9 @@ export function LocatorMap({
         className="absolute right-2 top-2 w-[26%] rounded-lg bg-ink-950/85 p-1.5 ring-1 ring-ink-700"
         aria-hidden
       >
-        {map.seats.map((s) => (
-          <path key={s.no} d={s.d} fill={s.no === no ? "#f2b83b" : "#3a2049"} stroke="none" />
-        ))}
+        {/* One shared file per state: drawing every seat here made each seat page far larger. */}
+        <image href={`/${st}/outline.svg`} width={map.width} height={map.height} />
+        <path d={seat.d} fill="#f2b83b" stroke="none" />
         <rect x={vb.x} y={vb.y} width={vb.w} height={vb.h} fill="#f2b83b" fillOpacity={0.12} stroke="#f2b83b" strokeWidth={8} rx={8} />
       </svg>
 

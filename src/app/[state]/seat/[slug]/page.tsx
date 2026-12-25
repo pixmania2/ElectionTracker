@@ -16,8 +16,10 @@ import type { Contest } from "@/lib/types";
 const MONTHS = ["", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const fmt = (n: number | null | undefined) => (n == null ? "–" : n.toLocaleString("en-IN"));
 
+// Only each state's first seat is built ahead; Vercel builds and keeps the rest when first opened.
+// Building all 690 added about 700 MB to every deployment, and the free plan holds 10 GB in total.
 export function generateStaticParams() {
-  return STATE_CODES.flatMap((state) => getSeats(state).map((s) => ({ state, slug: s.slug })));
+  return STATE_CODES.map((state) => ({ state, slug: getSeats(state)[0].slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/[state]/seat/[slug]">): Promise<Metadata> {

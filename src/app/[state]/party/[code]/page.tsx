@@ -10,8 +10,9 @@ import { party, partyColor } from "@/lib/parties";
 import { getContent, profile, stateParam } from "@/lib/content";
 import { STATE_CODES } from "@/lib/states";
 
+// One party per state is built ahead and the rest when first opened, as on the seat pages.
 export function generateStaticParams() {
-  return STATE_CODES.flatMap((state) => getContent(state).profiles.map((p) => ({ state, code: p.slug })));
+  return STATE_CODES.map((state) => ({ state, code: getContent(state).profiles[0].slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/[state]/party/[code]">): Promise<Metadata> {
@@ -22,9 +23,19 @@ export async function generateMetadata({ params }: PageProps<"/[state]/party/[co
 
 export default function PartyPage({ params }: PageProps<"/[state]/party/[code]">) {
   return (
-    <Suspense fallback={<div className="min-h-screen" />}>
+    <Suspense fallback={<PartySkeleton />}>
       <PartyContent params={params} />
     </Suspense>
+  );
+}
+
+function PartySkeleton() {
+  return (
+    <div className="mx-auto min-h-screen w-full max-w-7xl animate-pulse space-y-6 px-4 py-10 sm:px-6" aria-hidden>
+      <div className="h-4 w-48 rounded bg-ink-800" />
+      <div className="h-16 w-96 max-w-full rounded-xl bg-ink-800" />
+      <div className="h-5 w-[32rem] max-w-full rounded bg-ink-800" />
+    </div>
   );
 }
 
